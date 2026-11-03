@@ -1,6 +1,6 @@
 <!-- Chosen Palette: Dark Neon Gold & Crimson -->
-<!-- Application Structure Plan: Interactive Customer SPA with Supabase cloud DB connection, voice notes, selfie capture, and dynamic order blocking when system status is closed. -->
-<!-- Visualization & Content Choices: Styled Tailwind/CSS components, FontAwesome icons, Canvas for camera, Supabase JS SDK v2. -->
+<!-- Application Structure Plan: Single-Page Application (SPA) for customers to view services, pricing, dynamic portfolio from Supabase, settings, and submit orders with voice notes & selfie verification. -->
+<!-- Visualization & Content Choices: Custom CSS Glassmorphism & Neon Design, FontAwesome icons, Canvas camera capture for live selfie verification, Supabase JS SDK v2 for real-time cloud data. -->
 <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -738,21 +738,10 @@
                 <h2 class="section-title">نماذج من أعمالنا</h2>
                 <p style="color: var(--text-muted); font-size: 0.9rem;">مشاريع تم تصميمها وتنفيذها بأعلى معايير الإتقان</p>
             </div>
-            <div class="grid-3">
-                <div class="card-modern">
-                    <div style="height: 120px; background: rgba(212,175,55,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--accent); margin-bottom: 12px;"><i class="fa-solid fa-burger"></i></div>
-                    <h3>منيو مطعم البرجر الذهبي</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">نظام طلبات تفاعلي مباشر عبر الواتساب.</p>
-                </div>
-                <div class="card-modern">
-                    <div style="height: 120px; background: rgba(212,175,55,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--accent); margin-bottom: 12px;"><i class="fa-solid fa-store"></i></div>
-                    <h3>متجر أزياء الأناقة</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">متجر إلكتروني متكامل سريع التصفح.</p>
-                </div>
-                <div class="card-modern">
-                    <div style="height: 120px; background: rgba(212,175,55,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--accent); margin-bottom: 12px;"><i class="fa-solid fa-chart-line"></i></div>
-                    <h3>لوحة تحكم شركة الشحن</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">إدارة متطورة للشحنات والتقارير المالية.</p>
+            <div class="grid-3" id="client-portfolio-grid">
+                <div style="grid-column: 1/-1; text-align:center; color:var(--text-muted); padding:30px;">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:var(--accent);"></i>
+                    <p style="margin-top:10px;">جارٍ تحميل الأعمال من السحاب...</p>
                 </div>
             </div>
         </div>
@@ -972,6 +961,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             checkSystemStatus();
+            loadClientPortfolio();
 
             const savedUser = localStorage.getItem('ma_username');
             const savedPhone = localStorage.getItem('ma_phone');
@@ -1013,6 +1003,46 @@
             }
         }
 
+        async function loadClientPortfolio() {
+            const grid = document.getElementById('client-portfolio-grid');
+            try {
+                let { data: items, error } = await _supabase.from('portfolio').select('*').order('created_at', { ascending: false });
+                
+                if (error || !items || items.length === 0) {
+                    grid.innerHTML = `
+                        <div class="card-modern">
+                            <div style="height: 120px; background: rgba(212,175,55,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--accent); margin-bottom: 12px;"><i class="fa-solid fa-burger"></i></div>
+                            <h3>منيو مطعم البرجر الذهبي</h3>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">نظام طلبات تفاعلي مباشر عبر الواتساب.</p>
+                        </div>
+                        <div class="card-modern">
+                            <div style="height: 120px; background: rgba(212,175,55,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--accent); margin-bottom: 12px;"><i class="fa-solid fa-store"></i></div>
+                            <h3>متجر أزياء الأناقة</h3>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">متجر إلكتروني متكامل سريع التصفح.</p>
+                        </div>
+                        <div class="card-modern">
+                            <div style="height: 120px; background: rgba(212,175,55,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--accent); margin-bottom: 12px;"><i class="fa-solid fa-chart-line"></i></div>
+                            <h3>لوحة تحكم شركة الشحن</h3>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">إدارة متطورة للشحنات والتقارير المالية.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = items.map(item => `
+                    <div class="card-modern">
+                        <img src="${item.img_url || 'https://via.placeholder.com/300x160'}" style="width:100%; height:140px; border-radius:12px; object-fit:cover; border:1px solid var(--accent); margin-bottom:12px;" alt="${item.title}">
+                        <h3>${item.title}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">${item.description || ''}</p>
+                        ${item.link ? `<a href="${item.link}" target="_blank" class="btn-modern" style="margin-top:12px; width:100%; justify-content:center; text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i> معاينة الموقع</a>` : ''}
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.log("خطأ في جلب الأعمال", err);
+            }
+        }
+
         function autoSaveField(field, value) {
             localStorage.setItem(`ma_${field}`, value);
             orderData[field] = value;
@@ -1039,6 +1069,8 @@
 
             const activeMobileNav = document.getElementById(`m-nav-${pageId}`);
             if(activeMobileNav) activeMobileNav.classList.add('active-link');
+
+            if (pageId === 'portfolio') loadClientPortfolio();
 
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
