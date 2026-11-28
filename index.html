@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MA Code | نخبة التطوير والحلول البرمجية (محمود وعبد الرحمن)</title>
+    <meta name="description" content="MA Code - تصميم وتطوير مواقع ومتاجر ومنيوهات تفاعلية بإشراف محمود وعبد الرحمن. معتمدون من جامعة هيروشيما اليابانية والتربية والتعليم المصرية.">
+    <meta name="theme-color" content="#030305">
+
+    <!-- الخطوط والأيقونات ومكتبة Supabase -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* ===== متغيرات الهوية البصرية الأساسية ===== */
+        :root {
+            --bg-base: #030305;
+            --surface: #0a0a0f;
+            --surface-hover: #13131c;
+            --primary: #990033;
+            --primary-glow: rgba(153, 0, 51, 0.45);
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(212, 175, 55, 0.2);
+            --glass: rgba(14, 14, 20, 0.88);
+            --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ===== الوضع النهاري (Light Mode) ===== */
+        body.light-mode {
+            --bg-base: #f0f2f5;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --primary-glow: rgba(153, 0, 51, 0.2);
+            --accent: #b8860b;
+            --accent-glow: rgba(184, 134, 11, 0.2);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(153, 0, 51, 0.15);
+            --glass: rgba(255, 255, 255, 0.92);
+        }
+
+        /* ===== التنسيقات العامة ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            transition: background-color .35s ease, color .35s ease, border-color .35s ease, transform .4s var(--ease-cinematic), box-shadow .4s var(--ease-cinematic);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            background: radial-gradient(circle at 15% 15%, rgba(153,0,51,.15) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 85%, rgba(212,175,55,.12) 0%, transparent 45%),
+                        linear-gradient(135deg, #030305 0%, #08050c 50%, #030305 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        body.light-mode {
+            background: radial-gradient(circle at 15% 15%, rgba(153,0,51,.08) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 85%, rgba(184,134,11,.08) 0%, transparent 45%),
+                        linear-gradient(135deg, #f0f2f5 0%, #e2e8f0 50%, #f0f2f5 100%);
+            background-attachment: fixed;
+        }
+
+        /* ===== خلفية الجزيئات التفاعلية ===== */
+        #particles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== المقدمة السينمائية (Cinematic Intro) ===== */
+        #cinematic-intro {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #0f0a14 0%, #030305 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            overflow: hidden;
+            transition: opacity .8s var(--ease-cinematic), visibility .8s ease, transform .8s var(--ease-cinematic);
+        }
+        #cinematic-intro.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.04);
+        }
+        .intro-skip {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            background: rgba(255,255,255,.06);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: .85rem;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .intro-skip:hover { color: #fff; border-color: var(--accent); background: rgba(212,175,55,.15); }
+        .mascot-container {
+            width: 155px;
+            height: 155px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,175,55,.3) 0%, transparent 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 22px;
+            animation: bounceMascot 2.6s infinite ease-in-out;
+            box-shadow: 0 0 40px var(--accent-glow);
+            border: 2px solid var(--accent);
+            overflow: hidden;
+            position: relative;
+        }
+        .mascot-container::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            opacity: 0;
+            animation: ringPulse 2.4s infinite ease-out;
+        }
+        .mascot-avatar { width: 138px; height: 138px; border-radius: 50%; object-fit: cover; }
+        @keyframes bounceMascot { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.05); } }
+        @keyframes ringPulse { 0% { transform: scale(.9); opacity: .75; } 100% { transform: scale(1.38); opacity: 0; } }
+        .intro-content-box { max-width: 800px; width: 100%; position: relative; z-index: 1; }
+        .intro-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(212,175,55,.2), rgba(153,0,51,.2));
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 22px;
+            border-radius: 50px;
+            font-size: .95rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            box-shadow: 0 0 22px var(--accent-glow);
+        }
+        .intro-text-typing {
+            font-size: clamp(1.2rem, 3vw, 1.55rem);
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 2.1;
+            min-height: 110px;
+            margin-bottom: 25px;
+        }
+        .intro-text-typing::after { content: '|'; color: var(--accent); animation: blink 1s infinite; margin-right: 2px; }
+        .intro-text-typing.done::after { display: none; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .intro-start-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: 2px solid var(--accent);
+            padding: 14px 42px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 30px var(--accent-glow);
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .intro-start-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 1;
+            transform: translateY(0);
+            animation: pop .6s var(--ease-cinematic);
+        }
+        @keyframes pop { 0% { opacity: 0; transform: translateY(20px) scale(.9); } 100% { opacity: 1; transform: none; } }
+
+        /* ===== شريط حالة النظام ===== */
+        .system-banner {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            font-weight: 800;
+            font-size: .9rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,.5);
+        }
+        .system-banner.delayed { display: block; background: #f97316; color: #000; }
+        .system-banner.closed { display: block; background: #ef4444; color: #fff; }
+
+        .container { width: 100%; max-width: 1150px; margin: 0 auto; padding: 0 15px; position: relative; z-index: 1; }
+
+        /* ===== شريط التنقل العائم (Navbar) ===== */
+        nav {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 1150px;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            z-index: 100;
+            box-shadow: 0 12px 35px rgba(0,0,0,.35);
+            animation: navDrop .85s var(--ease-cinematic) both;
+        }
+        @keyframes navDrop { from { opacity: 0; transform: translate(-50%, -35px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; height: 65px; padding: 0 15px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; }
+        .logo img { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--accent); object-fit: cover; box-shadow: 0 0 12px var(--accent-glow); }
+        .logo span { font-size: 1.15rem; font-weight: 900; color: var(--text-main); letter-spacing: .5px; }
+        .nav-links { display: flex; gap: 12px; list-style: none; align-items: center; }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: .82rem;
+            cursor: pointer;
+            position: relative;
+            padding: 4px 2px;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width .35s var(--ease-cinematic);
+        }
+        .nav-links a:hover::after, .nav-links a.active-link::after { width: 100%; }
+        .nav-links a:hover, .nav-links a.active-link { color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .mobile-menu-btn {
+            display: none;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .mobile-dropdown {
+            position: absolute;
+            top: 75px;
+            left: 0;
+            width: 100%;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 20px 45px rgba(0,0,0,.55);
+            z-index: 101;
+        }
+        .mobile-dropdown.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
+        .mobile-dropdown a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: .9rem;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--bg-base);
+            text-align: right;
+            cursor: pointer;
+        }
+        .mobile-dropdown a.active-link { color: var(--accent); border: 1px solid var(--accent); }
+
+        /* ===== الأزرار والتأثيرات التفاعلية ===== */
+        .btn-modern {
+            background: linear-gradient(135deg, rgba(212,175,55,.15), rgba(153,0,51,.15));
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: .9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-modern:hover {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+        .btn-modern:active { transform: translateY(0) scale(.97); }
+        .btn-primary-glow {
+            background: linear-gradient(135deg, var(--primary), #59001d);
+            border: 1.5px solid var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 22px var(--primary-glow);
+        }
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,.45);
+            transform: scale(0);
+            animation: rippleAnim .6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+        .icon-btn-modern {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .icon-btn-modern:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); transform: translateY(-2px); }
+
+        /* ===== الصفحات والانتقالات السينمائية ===== */
+        .page-view { display: none; padding: 105px 0 60px; }
+        .page-view.active-page {
+            display: block;
+            animation: cinematicIn .85s var(--ease-cinematic) both;
+        }
+        @keyframes cinematicIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(32px); filter: blur(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(35px) scale(0.98);
+            transition: opacity .85s var(--ease-cinematic), transform .85s var(--ease-cinematic), border-color .35s, box-shadow .35s, background .35s;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* ===== قسم البداية (Hero) مع نيون متحرك ===== */
+        .hero-section {
+            min-height: 72vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px;
+        }
+        .hype-badge {
+            background: linear-gradient(135deg, rgba(212,175,55,.15), rgba(153,0,51,.15));
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: .85rem;
+            margin-bottom: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 18px var(--accent-glow);
+            animation: glowPulse 3s infinite ease-in-out;
+        }
+        @keyframes glowPulse { 0%,100% { box-shadow: 0 0 12px var(--accent-glow); } 50% { box-shadow: 0 0 32px var(--accent-glow); } }
+        .hero-title {
+            font-size: clamp(1.85rem, 5vw, 2.9rem);
+            font-weight: 900;
+            margin-bottom: 14px;
+            line-height: 1.35;
+            background: linear-gradient(120deg, #fff 20%, var(--accent) 50%, #fff 80%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 5s linear infinite;
+        }
+        body.light-mode .hero-title { background-image: linear-gradient(120deg, #0f172a 20%, var(--primary) 50%, #0f172a 80%); }
+        @keyframes shine { to { background-position: 200% center; } }
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: clamp(.95rem, 3vw, 1.1rem);
+            max-width: 680px;
+            margin-bottom: 28px;
+        }
+
+        /* ===== تأثير النيون المتحرك بألوان الموقع الفاخرة ===== */
+        .search-container-glow {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #1c1c1c;
+            padding: 3px;
+            box-shadow: 0 18px 45px rgba(0,0,0,.55);
+        }
+        .search-container-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(0deg, transparent, transparent, #990033, #d4af37, #ffcc00, #990033);
+            transform-origin: bottom right;
+            animation: neonRotate 5s linear infinite;
+            z-index: 1;
+        }
+        .search-container-glow::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(0deg, transparent, transparent, #d4af37, #ff3366, #ffaa00, #d4af37);
+            transform-origin: bottom right;
+            animation: neonRotate 5s linear infinite;
+            animation-delay: -2.5s;
+            z-index: 1;
+        }
+        @keyframes neonRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .search-box-modern {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            background: linear-gradient(135deg, var(--surface), var(--surface-hover));
+            border-radius: 18px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-box-modern:focus-within {
+            box-shadow: 0 18px 45px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: .98rem;
+            font-weight: 600;
+            text-align: right;
+        }
+        .gemini-action-btn {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        .gemini-action-btn:hover { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+        .gemini-action-btn.recording { background: #ef4444; color: #fff; border-color: #ef4444; animation: recPulse 1s infinite; }
+        @keyframes recPulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,.6); } 100% { box-shadow: 0 0 0 14px rgba(239,68,68,0); } }
+        .preview-box-hero {
+            margin-top: 15px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 8px 15px;
+            max-width: 700px;
+            width: 100%;
+        }
+        .preview-box-hero.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
+        .preview-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--accent); }
+        .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+        .hero-chip {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-weight: 700;
+            font-size: .85rem;
+            color: var(--text-muted);
+            animation: floaty 4s ease-in-out infinite;
+            box-shadow: 0 6px 20px rgba(0,0,0,.25);
+        }
+        .hero-chip:hover { border-color: var(--accent); color: var(--text-main); box-shadow: 0 8px 25px var(--accent-glow); }
+        .hero-chip i { color: var(--accent); margin-left: 6px; }
+        .hero-chip:nth-child(2) { animation-delay: .6s; }
+        .hero-chip:nth-child(3) { animation-delay: 1.2s; }
+        .hero-chip:nth-child(4) { animation-delay: 1.8s; }
+        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* ===== عناوين الأقسام والبطاقات ===== */
+        .section-header { text-align: center; margin-bottom: 28px; padding: 0 10px; }
+        .section-title { font-size: clamp(1.8rem, 4vw, 2.3rem); font-weight: 900; margin-bottom: 8px; position: relative; display: inline-block; }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 48px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            margin: 6px auto 0;
+            border-radius: 2px;
+            animation: lineGrow 1s var(--ease-cinematic) both;
+        }
+        @keyframes lineGrow { from { width: 0; } to { width: 48px; } }
+
+        .grid-4, .grid-3 { display: grid; gap: 22px; }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .card-modern {
+            background: linear-gradient(145deg, var(--surface), rgba(153,0,51,.05));
+            border: 1.5px solid var(--border);
+            border-radius: 22px;
+            padding: 26px 22px;
+            box-shadow: 0 12px 32px rgba(0,0,0,.3);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,.08), transparent);
+            transform: skewX(-20deg);
+            transition: right .75s var(--ease-cinematic);
+            pointer-events: none;
+        }
+        .card-modern:hover::before { right: 150%; }
+        .card-modern:hover {
+            transform: translateY(-8px) scale(1.01) !important;
+            border-color: var(--accent);
+            background: linear-gradient(145deg, var(--surface-hover), rgba(212,175,55,.08));
+            box-shadow: 0 18px 40px var(--accent-glow);
+        }
+
+        /* ===== معرض الأعمال السينمائي (Portfolio) ===== */
+        .presentation-wrapper { position: relative; max-width: 950px; margin: 0 auto; min-height: 470px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+        .presentation-slides-container { position: relative; width: 100%; min-height: 580px; display: flex; align-items: center; justify-content: center; }
+        .presentation-slide {
+            position: absolute;
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(135deg, var(--surface), rgba(153,0,51,.08));
+            border: 2px solid var(--accent);
+            border-radius: 24px;
+            padding: 30px 25px;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(.92) translateX(35px);
+            filter: blur(4px);
+            box-shadow: 0 25px 50px rgba(0,0,0,.6);
+            transition: all .8s var(--ease-cinematic);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .presentation-slide.active-slide {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateX(0);
+            filter: blur(0);
+            box-shadow: 0 25px 60px var(--accent-glow);
+        }
+        .slide-media-wrapper { width: 100%; max-width: 650px; display: flex; align-items: center; justify-content: center; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border); background: rgba(0,0,0,.25); padding: 8px; margin-bottom: 18px; }
+        .slide-media { display: block; width: auto; max-width: 100%; height: auto; max-height: 300px; object-fit: contain; border-radius: 10px; }
+        .slide-dots { display: flex; gap: 8px; }
+        .slide-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); cursor: pointer; border: none; transition: all .4s var(--ease-cinematic); }
+        .slide-dot.active { background: var(--accent); width: 28px; border-radius: 6px; box-shadow: 0 0 10px var(--accent-glow); }
+
+        /* ===== النماذج والإعدادات ===== */
+        .settings-card {
+            background: linear-gradient(145deg, var(--surface), rgba(212,175,55,.04));
+            border: 1.5px solid var(--border);
+            border-radius: 22px;
+            padding: 26px 22px;
+            max-width: 750px;
+            margin: 0 auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,.45);
+            width: 100%;
+        }
+        .input-group { margin-bottom: 18px; text-align: right; width: 100%; }
+        .input-group label { display: block; margin-bottom: 6px; font-weight: 700; color: var(--text-main); font-size: .92rem; }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--bg-base);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: .95rem;
+            outline: none;
+        }
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+        /* ========================================================
+           صفحة طلب الموقع المطورة بالكامل (مع دمج الباقات داخل الطلب)
+           ======================================================== */
+        .order-layout-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 25px;
+            max-width: 1100px;
+            margin: 0 auto;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .order-layout-grid { grid-template-columns: 1fr; }
+        }
+
+        .order-main-form-card, .order-summary-card {
+            background: linear-gradient(145deg, var(--surface), rgba(212,175,55,.05));
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,.45);
+            position: relative;
+        }
+        .order-summary-card {
+            position: sticky;
+            top: 90px;
+            background: linear-gradient(145deg, var(--surface-hover), rgba(153,0,51,.08));
+            border-color: var(--accent);
+        }
+
+        .order-section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .chip-grid-modern {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .chip-option-modern {
+            background: var(--bg-base);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: .88rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            user-select: none;
+        }
+        .chip-option-modern i { font-size: 1.3rem; color: var(--accent); }
+        .chip-option-modern:hover, .chip-option-modern.selected {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--accent-glow), rgba(153,0,51,.3));
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+        .chip-option-modern.selected i { color: #fff; text-shadow: 0 0 10px #fff; }
+
+        .summary-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: .9rem;
+        }
+        .summary-item-row span:first-child { color: var(--text-muted); font-weight: 600; }
+        .summary-item-row span:last-child { color: var(--text-main); font-weight: 800; text-align: left; }
+
+        /* ===== نافذة الكاميرا والتحقق ===== */
+        .camera-modal { position: fixed; inset: 0; background: rgba(0,0,0,.88); backdrop-filter: blur(12px); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 15px; padding: 15px; }
+        .camera-modal.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
+        video, canvas { width: 100%; max-width: 380px; border-radius: 16px; border: 2px solid var(--accent); }
+        .verification-box { background: var(--bg-base); border: 1.5px dashed var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 18px; }
+        .selfie-preview-container { margin-top: 12px; display: none; align-items: center; justify-content: center; gap: 12px; background: var(--surface); padding: 8px; border-radius: 12px; border: 1px solid var(--accent); }
+        .selfie-preview-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--accent); }
+
+        /* ===== الأسئلة الشائعة والتقييم ===== */
+        .faq-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; margin-bottom: 10px; padding: 15px; cursor: pointer; }
+        .faq-item:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+        .faq-question { font-weight: 700; display: flex; justify-content: space-between; align-items: center; font-size: .95rem; }
+        .faq-question i { transition: transform .3s ease; }
+        .faq-item.active .faq-question i { transform: rotate(180deg); color: var(--accent); }
+        .faq-answer { margin-top: 8px; color: var(--text-muted); font-size: .88rem; display: none; }
+        .faq-item.active .faq-answer { display: block; animation: fadeUp .3s ease; }
+        .rating-stars { display: flex; justify-content: center; gap: 6px; font-size: 1.8rem; color: #64748b; cursor: pointer; margin: 15px 0; }
+        .rating-stars i:hover { transform: scale(1.25); }
+        .rating-stars i.active { color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
+
+        /* ===== زر الدعم العائم ===== */
+        .floating-support-container { position: fixed; bottom: 20px; right: 20px; z-index: 999; }
+        .floating-support-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            box-shadow: 0 8px 22px rgba(37,211,102,.45);
+            animation: waPulse 2.5s infinite;
+        }
+        @keyframes waPulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.55); } 70%,100% { box-shadow: 0 0 0 18px rgba(37,211,102,0); } }
+        .support-menu-box {
+            position: absolute;
+            bottom: 68px;
+            right: 0;
+            width: 265px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.55);
+        }
+        .support-menu-box.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
+        .support-item-btn {
+            background: var(--bg-base);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .85rem;
+        }
+        .support-item-btn:hover { border-color: var(--accent); transform: translateX(-3px); }
+
+        footer { text-align: center; padding: 22px 0; margin-top: 45px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .85rem; position: relative; z-index: 1; }
+
+        /* ===== الإشعارات العائمة (Toast) ===== */
+        #toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translate(-50%, 30px);
+            background: var(--surface);
+            border: 1.5px solid var(--accent);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: .9rem;
+            z-index: 12000;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 0 15px var(--accent-glow);
+            max-width: 90%;
+            text-align: center;
+        }
+        #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* ===== جولة الشرح التفاعلية (Guided Tour) ===== */
+        .tour { position: fixed; inset: 0; z-index: 9000; display: none; align-items: flex-end; justify-content: center; padding: 15px 15px 90px; background: linear-gradient(to top, rgba(0,0,0,.6), transparent 55%); pointer-events: none; }
+        .tour.active { display: flex; animation: tourFade .4s ease; }
+        @keyframes tourFade { from { opacity: 0; } to { opacity: 1; } }
+        .tour-card {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 640px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--accent);
+            border-radius: 24px;
+            padding: 20px 22px 18px;
+            box-shadow: 0 25px 60px rgba(0,0,0,.7), 0 0 40px var(--accent-glow);
+            animation: cardUp .6s cubic-bezier(.2,.9,.3,1.2);
+        }
+        @keyframes cardUp { from { opacity: 0; transform: translateY(60px) scale(.95); } to { opacity: 1; transform: none; } }
+        .tour-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .tour-count { color: var(--accent); font-weight: 800; font-size: .8rem; font-family: monospace; }
+        .tour-skip { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.6); color: #fca5a5; padding: 6px 16px; border-radius: 50px; font-weight: 800; font-size: .82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .tour-skip:hover { background: #ef4444; color: #fff; transform: translateY(-1px); }
+        .tour-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+        .tour-icon { width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; box-shadow: 0 6px 20px var(--primary-glow); animation: floaty 3s ease-in-out infinite; }
+        .tour-title { font-size: 1.2rem; font-weight: 900; color: var(--accent); }
+        .tour-text { color: var(--text-main); font-size: .96rem; font-weight: 600; line-height: 2; min-height: 98px; cursor: pointer; }
+        .tour-text::after { content: '▍'; color: var(--accent); animation: blink 1s infinite; }
+        .tour-text.done::after { display: none; }
+        .tour-progress { height: 4px; background: var(--border); border-radius: 4px; margin: 10px 0 12px; overflow: hidden; }
+        .tour-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; transition: width .5s ease; }
+        .tour-nav { display: flex; gap: 10px; align-items: center; }
+        .tour-nav .btn-modern { flex: 1; }
+        .tour-nav .btn-modern[disabled] { opacity: .35; pointer-events: none; }
+        .tour-highlight { outline: 2px solid var(--accent) !important; outline-offset: 5px; border-radius: 10px; animation: hl 1.2s infinite ease-in-out; }
+        @keyframes hl { 0%,100% { box-shadow: 0 0 0 0 var(--accent-glow); } 50% { box-shadow: 0 0 0 12px rgba(212,175,55,0); } }
+
+        /* ===== التجاوب مع الشاشات الصغيرة ===== */
+        @media (max-width: 950px) {
+            .nav-links { display: none !important; }
+            .mobile-menu-btn { display: flex !important; }
+            nav { width: 96%; top: 8px; }
+            .nav-container { height: 60px; padding: 0 10px; }
+            .tour { padding-bottom: 80px; }
+            .tour-text { min-height: 130px; font-size: .92rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+            #particles { display: none; }
+        }
+    
+/* ===== مربع الفكرة السميك ===== */
+.idea-box{flex-direction:column;align-items:stretch;gap:12px;padding:18px 20px;border-radius:22px}
+.idea-box .search-input{width:100%;min-height:150px;resize:vertical;line-height:1.9;font-size:1.05rem;padding:4px 2px}
+.idea-tools{display:flex;align-items:center;gap:10px;border-top:1px dashed var(--border);padding-top:12px}
+.idea-send{margin-right:auto;background:var(--primary);color:#fff;border:none;border-radius:12px;padding:0 22px;height:42px;font-weight:800;font-size:.95rem;cursor:pointer;display:flex;align-items:center;gap:8px}
+
+/* ===== جريدة المقدمة (Newspaper Story) ===== */
+#paper-story,#paper-story *{transition:none}
+#paper-story{position:fixed;inset:0;z-index:9990;background:radial-gradient(circle at 15% 10%,rgba(153,0,51,.28),transparent 45%),radial-gradient(circle at 85% 90%,rgba(212,175,55,.16),transparent 50%),var(--bg-base);color:var(--text-main);font-family:'Cairo',sans-serif;display:none;flex-direction:column;opacity:0}
+#paper-story.open{display:flex}
+#paper-story.show{opacity:1;transition:opacity .6s ease}
+#paper-story.leave{opacity:0;transition:opacity .6s ease}
+#paper-story *{font-family:'Cairo',sans-serif}
+#paper-story::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(212,175,55,.035) 0 1px,transparent 1px 4px);z-index:5}
+.pp-head{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;text-align:center;border-bottom:4px double var(--accent);position:relative;z-index:6;background:var(--glass);backdrop-filter:blur(10px)}
+.pp-bars{display:flex;gap:4px;direction:rtl;margin-bottom:8px}
+.pp-bars i{flex:1;height:3px;background:var(--border);overflow:hidden;display:block}
+.pp-bars i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent))}
+.pp-bars i.done b{width:100%}
+.pp-meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:4px;color:var(--text-muted);margin-bottom:4px}
+.pp-skip{background:none;border:1px solid var(--accent);border-radius:50px;padding:2px 14px;cursor:pointer;font-weight:700;font-size:.8rem;color:var(--accent)}
+.pp-name{font-size:clamp(2rem,9vw,3.4rem);font-weight:900;line-height:1.2;background:linear-gradient(120deg,#fff 20%,var(--accent) 50%,#fff 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.pp-name span{-webkit-text-fill-color:var(--accent)}
+.pp-sec{font-size:.85rem;font-weight:700;letter-spacing:2px;color:var(--accent)}
+.pp-stage{flex:1;position:relative;perspective:1600px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pp-pg{position:absolute;inset:0;padding:14px 18px 18px;overflow-y:auto;transform-origin:right center;backface-visibility:hidden;opacity:0;pointer-events:none;max-width:900px;margin:0 auto}
+.pp-pg.cur{opacity:1;pointer-events:auto;transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.pp-pg.gone{opacity:0;transform:rotateY(-95deg);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.pp-pg.wait{opacity:0;transform:translateX(-30px)}
+.pp-kick{display:inline-block;background:var(--primary);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:2px 14px;font-weight:800;font-size:.85rem;margin-bottom:6px}
+.pp-h{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:900;line-height:1.5;color:var(--text-main);margin:4px 0 10px}
+.pp-fig{border:1px solid var(--accent);border-radius:14px;padding:5px;background:var(--surface);box-shadow:0 10px 30px var(--primary-glow);margin:0 0 10px}
+.pp-fig .im{height:clamp(120px,24vh,230px);overflow:hidden;background:linear-gradient(135deg,var(--primary),#1a0710);border-radius:10px;position:relative}.pp-fig .im::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(3,3,5,.55)),linear-gradient(135deg,rgba(153,0,51,.28),rgba(212,175,55,.1))}
+.pp-fig img{width:100%;height:100%;object-fit:cover;filter:grayscale(.55) contrast(1.12) saturate(1.1);animation:kb 8s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.18) translate(-3%,2%)}}
+.pp-fig figcaption{font-size:.78rem;padding:4px 4px 0;color:var(--text-muted)}
+.pp-body{column-count:2;column-gap:18px;column-rule:1px solid var(--border);font-size:1.02rem;line-height:2;color:var(--text-main);text-align:justify}
+@media(max-width:600px){.pp-body{column-count:1}}
+.pp-body p:first-child::first-letter{font-size:2.8em;font-weight:700;float:right;line-height:.9;margin-left:6px;color:var(--accent)}
+.pp-body ul{list-style:none;margin:6px 0}
+.pp-body li{padding:5px 0;border-bottom:1px dashed var(--border);break-inside:avoid}
+.pp-body li b{color:var(--accent)}
+.pp-cta{display:block;width:100%;margin-top:14px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:2px solid var(--accent);border-radius:50px;padding:14px;font-size:1.15rem;font-weight:900;cursor:pointer;box-shadow:0 8px 30px var(--accent-glow)}
+.pp-hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.75rem;color:var(--text-muted);opacity:.8;z-index:6;pointer-events:none}
+</style>
+</head>
+<body id="body-theme">
+
+    <!-- خلفية الجزيئات -->
+    <canvas id="particles"></canvas>
+
+    <!-- المقدمة السينمائية -->
+    <div id="cinematic-intro">
+        <button class="intro-skip" onclick="dismissIntro(true)"><i class="fa-solid fa-forward"></i> تخطي</button>
+        <div class="intro-content-box">
+            <div class="mascot-container">
+                <img src="data:image/jpeg;base64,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" alt="MA Code Logo" class="mascot-avatar">
+            </div>
+            <div class="intro-badge"><i class="fa-solid fa-award"></i> معتمدون من جامعة هيروشيما والتربية والتعليم المصرية</div>
+            <div class="intro-text-typing" id="intro-typing-text"></div>
+            <button class="intro-start-btn" id="intro-start-btn" onclick="dismissIntro()">
+                <span>ابدأ تصفح الموقع</span> <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- جريدة المقدمة بعد شاشة الدخول -->
+    <div id="paper-story" aria-label="جريدة نخبة MA Code">
+        <header class="pp-head">
+            <div class="pp-bars" id="pp-bars"></div>
+            <div class="pp-meta"><span id="pp-date"></span><button class="pp-skip" onclick="closePaper()">تخطي ⟵</button></div>
+            <div class="pp-name">جريدة <span>MA Code</span></div>
+            <div class="pp-sec" id="pp-sec"></div>
+        </header>
+        <div class="pp-stage" id="pp-stage"></div>
+        <div class="pp-hint">اضغط يسار الشاشة للتالي • يمينها للسابق • اضغط مطولاً للإيقاف</div>
+    </div>
+
+    <div id="system-banner" class="system-banner"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="hidden-image-input" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+
+    <!-- نافذة التقاط السيلفي للتحقق -->
+    <div class="camera-modal" id="camera-modal">
+        <h3 style="color:#fff; text-align:center; font-size:1.1rem;">التقاط صورة سيلفي حية للتحقق</h3>
+        <p style="color:var(--text-muted); font-size:.8rem; text-align:center;">إشراف النخبة: محمود وعبد الرحمن (18 سنة)</p>
+        <video id="camera-feed" autoplay playsinline muted></video>
+        <canvas id="camera-canvas" style="display:none;"></canvas>
+        <div style="display:flex; gap:10px; width:100%; max-width:380px;">
+            <button class="btn-modern btn-primary-glow" onclick="takeSnapshot()" style="flex:1;"><i class="fa-solid fa-camera"></i> التقاط</button>
+            <button class="btn-modern" onclick="closeCamera()" style="background:var(--primary); color:#fff; border:none; flex:1;">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav>
+        <div class="nav-container">
+            <a onclick="switchPage('home')" class="logo">
+                <img src="data:image/jpeg;base64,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" alt="MA Code">
+                <span>MA Code</span>
+            </a>
+            <ul class="nav-links">
+                <li><a id="nav-home" onclick="switchPage('home')" class="active-link">الرئيسية</a></li>
+                <li><a id="nav-about" onclick="switchPage('about')">من نحن</a></li>
+                <li><a id="nav-tracking" onclick="switchPage('tracking')">تتبع الطلب</a></li>
+                <li><a id="nav-services" onclick="switchPage('services')">الخدمات</a></li>
+                <li><a id="nav-pricing" onclick="switchPage('pricing')">الباقات والأسعار</a></li>
+                <li><a id="nav-portfolio" onclick="switchPage('portfolio')">أعمالنا</a></li>
+                <li><a id="nav-order" onclick="switchPage('order')">طلب موقع</a></li>
+                <li><a id="nav-guide" onclick="switchPage('guide')">شرح الموقع</a></li>
+                <li><a id="nav-settings" onclick="switchPage('settings')">الإعدادات</a></li>
+                <li><a id="nav-protection" onclick="switchPage('protection')">الأمان</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="icon-btn-modern" id="tour-btn" onclick="startTour()" title="جولة شرح الموقع"><i class="fa-solid fa-circle-play"></i></button>
+                <button class="icon-btn-modern" id="theme-btn" onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+                <a onclick="switchPage('order')" class="btn-modern btn-primary-glow" style="padding:8px 12px; font-size:.8rem;"><i class="fa-solid fa-rocket"></i> اطلب</a>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="القائمة"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+        <div class="mobile-dropdown" id="mobile-dropdown">
+            <a id="m-nav-home" onclick="switchPage('home'); toggleMobileMenu();">الرئيسية</a>
+            <a id="m-nav-about" onclick="switchPage('about'); toggleMobileMenu();">من نحن</a>
+            <a id="m-nav-tracking" onclick="switchPage('tracking'); toggleMobileMenu();">تتبع الطلب</a>
+            <a id="m-nav-services" onclick="switchPage('services'); toggleMobileMenu();">الخدمات</a>
+            <a id="m-nav-pricing" onclick="switchPage('pricing'); toggleMobileMenu();">الباقات والأسعار</a>
+            <a id="m-nav-portfolio" onclick="switchPage('portfolio'); toggleMobileMenu();">أعمالنا</a>
+            <a id="m-nav-order" onclick="switchPage('order'); toggleMobileMenu();">طلب موقع</a>
+            <a id="m-nav-guide" onclick="switchPage('guide'); toggleMobileMenu();">شرح الموقع</a>
+            <a id="m-nav-settings" onclick="switchPage('settings'); toggleMobileMenu();">الإعدادات</a>
+            <a id="m-nav-protection" onclick="switchPage('protection'); toggleMobileMenu();">الأمان</a>
+            <a onclick="toggleMobileMenu(); startTour();" style="color:var(--accent);"><i class="fa-solid fa-circle-play"></i> جولة شرح الموقع</a>
+        </div>
+    </nav>
+
+    <!-- زر الدعم المباشر العائم -->
+    <div class="floating-support-container" id="support-container">
+        <div class="support-menu-box" id="support-menu">
+            <div style="font-weight:800; border-bottom:1px solid var(--border); padding-bottom:6px; font-size:.85rem;">دعم النخبة (محمود وعبد الرحمن):</div>
+            <a href="https://wa.me/201148041323" target="_blank" rel="noopener" class="support-item-btn"><span>عبد الرحمن</span><span style="color:var(--accent); font-family:monospace;">01148041323</span></a>
+            <a href="https://wa.me/201279364446" target="_blank" rel="noopener" class="support-item-btn"><span>محمود</span><span style="color:var(--accent); font-family:monospace;">01279364446</span></a>
+        </div>
+        <button class="floating-support-btn" id="support-btn" onclick="toggleSupportMenu()" title="الدعم المباشر"><i class="fa-brands fa-whatsapp"></i></button>
+    </div>
+
+    <!-- 1. الصفحة الرئيسية -->
+    <div id="page-home" class="page-view active-page">
+        <section class="container hero-section">
+            <div class="hype-badge"><i class="fa-solid fa-award"></i> معتمدون من جامعة هيروشيما اليابانية والتربية والتعليم المصرية</div>
+            <h1 class="hero-title">من أين نبدأ مشروعك القادم؟</h1>
+            <p class="hero-subtitle">نصمم ونطور مواقع ومتاجر احترافية بأحدث لغات العصر (HTML, CSS, JavaScript) بخبرة مؤسسين عمرهما 18 عاماً وبدآ رحلتهما منذ 2026.</p>
+
+            <div class="search-container-glow">
+                <div class="search-box-modern idea-box">
+                    <textarea id="home-input" class="search-input" rows="5" placeholder="اكتب فكرة موقعك هنا... (نوع المشروع، الألوان، الأقسام اللي نفسك فيها)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitHomeIdea()}"></textarea>
+                    <div class="idea-tools">
+                        <button class="gemini-action-btn" onclick="triggerImageUpload()" title="إرفاق صورة"><i class="fa-solid fa-plus"></i></button>
+                        <button class="gemini-action-btn" id="mic-btn" onclick="toggleVoiceRecording()" title="تسجيل صوتي"><i class="fa-solid fa-microphone" id="mic-icon"></i></button>
+                        <button class="idea-send" onclick="submitHomeIdea()" title="إرسال">أرسل فكرتك <i class="fa-solid fa-arrow-left"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-box-hero" id="hero-preview-box">
+                <img id="hero-thumb" class="preview-thumb" src="" alt="معاينة" style="display:none;">
+                <div id="hero-voice-player" style="display:none; align-items:center; gap:8px; flex:1;">
+                    <button class="icon-btn-modern" onclick="playRecordedAudio()" style="width:32px; height:32px;"><i class="fa-solid fa-play"></i></button>
+                    <span style="font-size:.8rem; color:var(--accent); font-family:monospace;">فويس نوت جاهز</span>
+                </div>
+                <span id="hero-preview-text" style="font-size:.8rem; color:var(--text-muted); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                <button class="icon-btn-modern" onclick="removeHeroAttachment()" style="width:26px; height:26px; background:rgba(255,51,102,.2); color:#ff3366; border:none;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="hero-chips">
+                <span class="hero-chip"><i class="fa-solid fa-certificate"></i> شهادة هيروشيما والتعليم</span>
+                <span class="hero-chip"><i class="fa-solid fa-code"></i> HTML, CSS, JavaScript</span>
+                <span class="hero-chip"><i class="fa-solid fa-user-graduate"></i> خبراء بعمر 18 سنة</span>
+                <span class="hero-chip"><i class="fa-solid fa-headset"></i> دعم مباشر</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- صفحة من نحن -->
+    <div id="page-about" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">من نحن في MA Code</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">قصة نجاح وشغف تقني بإشراف محمود وعبد الرحمن</p>
+            </div>
+            <div class="settings-card reveal" style="max-width:850px; text-align:right;">
+                <div style="background:linear-gradient(135deg, rgba(212,175,55,.14), rgba(153,0,51,.12)); border:1.5px solid var(--accent); border-radius:18px; padding:18px 20px; margin-bottom:24px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:14px;">
+                    <div style="flex:1; min-width:0;">
+                        <div style="color:var(--accent); font-weight:900; font-size:1.15rem; margin-bottom:6px;">ختم الاعتماد الرسمي (SVG Vector Seal)</div>
+                        <div style="color:var(--text-muted); font-size:.9rem; line-height:1.7;">شهادة هندسة البرمجيات وتطوير الويب — جامعة هيروشيما اليابانية × وزارة التربية والتعليم المصرية.</div>
+                    </div>
+                    <div style="flex-shrink:0; width:96px; height:96px; display:flex; align-items:center; justify-content:center;">
+                        <svg viewBox="0 0 120 120" width="96" height="96" xmlns="http://www.w3.org/2000/svg" aria-label="CERTIFIED 2026">
+                            <defs>
+                                <linearGradient id="goldSealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f3d267"/>
+                                    <stop offset="50%" stop-color="#d4af37"/>
+                                    <stop offset="100%" stop-color="#9e7816"/>
+                                </linearGradient>
+                            </defs>
+                            <polygon points="60,4 71,12 85,10 92,22 106,26 107,40 116,51 112,65 116,79 107,90 106,104 92,108 85,120 71,118 60,120 49,118 35,120 28,108 14,104 13,90 4,79 8,65 4,51 13,40 14,26 28,22 35,10 49,12" transform="scale(0.95) translate(3,3)" fill="rgba(212,175,55,0.12)" stroke="url(#goldSealGrad)" stroke-width="2.5"/>
+                            <circle cx="60" cy="60" r="42" fill="#09070c" stroke="url(#goldSealGrad)" stroke-width="2"/>
+                            <path d="M41 52 L54 65 L79 40" fill="none" stroke="#22c55e" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="24" y="72" width="72" height="17" rx="5" fill="#17121c" stroke="url(#goldSealGrad)" stroke-width="1.2"/>
+                            <text x="60" y="83.5" text-anchor="middle" fill="#f3d267" font-family="sans-serif" font-size="7.8" font-weight="800" letter-spacing="0.6">CERTIFIED 2026</text>
+                        </svg>
+                    </div>
+                </div>
+                <h3 style="color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-award"></i> الاعتماد الدولي والأكاديمي</h3>
+                <p style="color:var(--text-muted); font-size:.95rem; margin-bottom:20px; line-height:1.8;">
+                    نحن حاصلون على شهادة معتمدة دولياً من <b>جامعة هيروشيما اليابانية</b> بالاتفاق مع <b>وزارة التربية والتعليم المصرية</b>، مما يضمن التزامنا بأعلى معايير الجودة والاحترافية العالمية في هندسة البرمجيات وتطوير الويب.
+                </p>
+                <h3 style="color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-laptop-code"></i> خبراتنا التقنية وتخصصنا</h3>
+                <p style="color:var(--text-muted); font-size:.95rem; margin-bottom:20px; line-height:1.8;">
+                    خبراء في لغات وبرمجيات الويب المتعددة وأهمها الأساسيات المتقدمة: <b>HTML, CSS, JavaScript</b>، إلى جانب دمج أحدث تقنيات التصميم وهندسة واجهات المستخدم الحديثة (UI/UX) لضمان تجربة مستخدم مبهرة وسريعة.
+                </p>
+                <h3 style="color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-hourglass-start"></i> رحلتنا في عالم التطوير</h3>
+                <p style="color:var(--text-muted); font-size:.95rem; line-height:1.8;">
+                    نحن مؤسسان شابان (عمرنا <b>18 عاماً</b>)، بدأنا رحلتنا الاحترافية في التطوير والبرمجة منذ سنة ثانية بكالوريا (<b>2026</b>) ومستمرون بشغف وإصرار لنقدم لعملائنا أفضل الحلول الرقمية بمعايير عالمية.
+                </p>
+                <div id="about-video-box" style="display:none; margin-top:26px; padding-top:20px; border-top:1px solid var(--border);">
+                    <h3 style="color:var(--accent); margin-bottom:14px;"><i class="fa-solid fa-circle-play"></i> فيديو تعريفي</h3>
+                    <div id="about-video-player"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. صفحة تتبع الطلب -->
+    <div id="page-tracking" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">تتبع حالة طلبك الفوري</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">أدخل رقم هاتفك أو رقم الطلب لمعرفة حالة التنفيذ</p>
+            </div>
+            <div class="settings-card reveal" style="max-width:650px;">
+                <div class="input-group">
+                    <label>رقم الهاتف أو رقم الطلب (مثل ORD-12345):</label>
+                    <input type="text" id="track-query" placeholder="أدخل رقم هاتفك أو رقم الطلب..." onkeydown="if(event.key==='Enter') searchOrderStatus()">
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                    <button type="button" class="btn-modern" onclick="fillLastOrderId()" style="flex:1; font-size:.85rem; padding:8px 12px;"><i class="fa-solid fa-clock-rotate-left"></i> استخدام آخر رقم أوردر</button>
+                </div>
+                <button class="btn-modern btn-primary-glow" onclick="searchOrderStatus()" style="width:100%;"><i class="fa-solid fa-magnifying-glass"></i> بحث عن الطلب</button>
+                <div id="tracking-result-box" style="margin-top:20px; display:none; background:var(--bg-base); padding:15px; border-radius:12px; border:1px solid var(--accent);">
+                    <h4 style="color:var(--accent); margin-bottom:8px;">نتيجة البحث:</h4>
+                    <p id="track-status-text" style="font-size:.9rem;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. صفحة دليل شرح الموقع -->
+    <div id="page-guide" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">دليل الشرح والتنقل في الموقع</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">إشراف نخبة المطورين: محمود وعبد الرحمن (18 سنة)</p>
+            </div>
+            <div class="grid-3" style="margin-bottom:30px;">
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-compass" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                    <h3>شرح التنقل بين الصفحات</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:8px;">
+                        • <b>الرئيسية:</b> لطرح فكرتك فوراً.<br>
+                        • <b>من نحن:</b> لمعرفة شهادة هيروشيما وقصتنا.<br>
+                        • <b>الباقات والأسعار:</b> لاستعراض الأسعار والتفاصيل.
+                    </p>
+                </div>
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-circle-check" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                    <h3>كيف تعرف أن طلبك قُبل؟</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:8px;">يتم توليد رقم طلب آلي (مثل ORD-XXXXX) وحفظه في النظام فور إرساله عبر الواتساب، ويتواصل معك محمود أو عبد الرحمن مباشرة.</p>
+                </div>
+                <div class="card-modern reveal" style="border-color:var(--primary);">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size:1.8rem; color:#f97316; margin-bottom:12px;"></i>
+                    <h3>طوارئ السيرفر والدعم</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:8px;">عند حدوث أي طارئ، تواصل فوراً عبر زر الواتساب العائم أسفل الشاشة مع محمود أو عبد الرحمن.</p>
+                </div>
+            </div>
+            <div style="text-align:center;">
+                <button class="btn-modern btn-primary-glow" onclick="startTour()"><i class="fa-solid fa-circle-play"></i> شغّل جولة الشرح التفاعلية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. صفحة الخدمات -->
+    <div id="page-services" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">خدماتنا البرمجية</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">حلول متكاملة مصممة خصيصاً لمشروعك بأحدث التقنيات</p>
+            </div>
+            <div class="grid-4">
+                <div class="card-modern reveal"><i class="fa-solid fa-utensils" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>مطاعم وكافيهات</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">منيو تفاعلي وإدارة طلبات سريعة عبر الواتساب.</p></div>
+                <div class="card-modern reveal"><i class="fa-solid fa-cart-shopping" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>متاجر إلكترونية</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">واجهات متاجر سريعة بـ HTML, CSS, JS لزيادة المبيعات.</p></div>
+                <div class="card-modern reveal"><i class="fa-solid fa-gauge-high" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>لوحات تحكم</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">إدارة سلسة للمنتجات والأقسام والعملاء.</p></div>
+                <div class="card-modern reveal"><i class="fa-solid fa-laptop-code" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>مواقع تعريفية</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">بورتفوليو سينمائي لتعزيز هويتك الرقمية.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. صفحة الباقات والأسعار الجديدة -->
+    <div id="page-pricing" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">الباقات والأسعار البرمجية</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">بإشراف معتمد دولياً من جامعة هيروشيما والتربية والتعليم المصرية</p>
+            </div>
+            <div class="grid-3">
+                <div class="card-modern reveal">
+                    <h3>الباقة الأساسية</h3>
+                    <p style="color:var(--accent); font-weight:700; margin:8px 0; font-size:1.2rem;">3,500 جنيه</p>
+                    <p style="color:var(--text-muted); font-size:.85rem;">للمشاريع الناشئة والصفحات التعريفية</p>
+                    <ul style="list-style:none; color:var(--text-muted); font-size:.85rem; margin:15px 0; display:flex; flex-direction:column; gap:6px;">
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> موقع تعريفي سريع وفاخر</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> كود منظم بـ HTML, CSS, JS</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> ربط مباشر بالواتساب</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> دعم فني لمدة شهر</li>
+                    </ul>
+                    <button class="btn-modern btn-primary-glow" onclick="selectPackageFromPricing('الباقة الأساسية')" style="width:100%;">طلب هذه الباقة</button>
+                </div>
+                <div class="card-modern reveal" style="border-color:var(--primary);">
+                    <div style="background:var(--primary); color:#fff; font-size:.7rem; padding:3px 8px; border-radius:8px; display:inline-block; margin-bottom:8px;">الأكثر طلباً 🔥</div>
+                    <h3>الباقة الاحترافية</h3>
+                    <p style="color:var(--accent); font-weight:700; margin:8px 0; font-size:1.2rem;">7,500 جنيه</p>
+                    <p style="color:var(--text-muted); font-size:.85rem;">للمطاعم والمتاجر الإلكترونية</p>
+                    <ul style="list-style:none; color:var(--text-muted); font-size:.85rem; margin:15px 0; display:flex; flex-direction:column; gap:6px;">
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> متجر أو منيو تفاعلي متكامل</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> لوحة تحكم مخصصة</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> تصميم عصري متجاوب</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> دعم فني 3 أشهر</li>
+                    </ul>
+                    <button class="btn-modern btn-primary-glow" onclick="selectPackageFromPricing('الباقة الاحترافية')" style="width:100%;">طلب هذه الباقة</button>
+                </div>
+                <div class="card-modern reveal">
+                    <h3>الباقة الشاملة</h3>
+                    <p style="color:var(--accent); font-weight:700; margin:8px 0; font-size:1.2rem;">14,000 جنيه+</p>
+                    <p style="color:var(--text-muted); font-size:.85rem;">للشركات الكبرى والمنصات المتقدمة</p>
+                    <ul style="list-style:none; color:var(--text-muted); font-size:.85rem; margin:15px 0; display:flex; flex-direction:column; gap:6px;">
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> منصة ويب متكاملة ومخصصة</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> أعلى معايير الحماية والأمان</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> دعم لغات متعددة</li>
+                        <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> دعم فني شامل لمدة سنة</li>
+                    </ul>
+                    <button class="btn-modern btn-primary-glow" onclick="selectPackageFromPricing('الباقة الشاملة')" style="width:100%;">طلب هذه الباقة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. صفحة معرض الأعمال -->
+    <div id="page-portfolio" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">معرض الأعمال السينمائي</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">استعرض نماذج أعمالنا مع زر المعاينة المباشرة</p>
+            </div>
+            <div class="presentation-wrapper">
+                <div class="presentation-slides-container" id="presentation-slides">
+                    <div style="text-align:center; color:var(--text-muted);">
+                        <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:var(--accent);"></i>
+                        <p style="margin-top:10px;">جارٍ تجهيز العرض السينمائي...</p>
+                    </div>
+                </div>
+                <div class="slide-dots" id="slide-dots"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. صفحة الإعدادات -->
+    <div id="page-settings" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">إعدادات الحساب والعرض</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">إدارة حساب المستخدم وتفضيلات البيانات</p>
+            </div>
+            <div class="settings-card reveal">
+                <div style="margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+                    <h3 style="color:var(--accent); font-size:1.1rem;"><i class="fa-solid fa-user-gear"></i> بيانات حساب المستخدم (حفظ تلقائي)</h3>
+                </div>
+                <div class="input-group"><label>اسم المستخدم:</label><input type="text" id="set-username" placeholder="مثال: محمود عماد" oninput="autoSaveField('username', this.value)"></div>
+                <div class="input-group"><label>رقم الهاتف / الواتساب:</label><input type="tel" id="set-phone" placeholder="01XXXXXXXXX" oninput="autoSaveField('phone', this.value)"></div>
+                <div class="input-group"><label>البريد الإلكتروني:</label><input type="email" id="set-email" placeholder="example@domain.com" oninput="autoSaveField('email', this.value)"></div>
+                <button class="btn-modern btn-primary-glow" onclick="saveSettingsData()" style="width:100%;"><i class="fa-solid fa-floppy-disk"></i> حفظ ومتابعة للطلب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. صفحة طلب موقع خطوة بخطوة -->
+    <div id="page-order" class="page-view">
+        <div class="container" style="max-width:780px;">
+            <div class="section-header" style="margin-bottom:20px;">
+                <h2 class="section-title" style="font-size:clamp(1.75rem, 5vw, 2.5rem); line-height:1.35;">طلب تصميم موقع خطوة بخطوة</h2>
+                <p style="color:var(--text-muted); font-size:.92rem; margin-top:8px;">أكمل كل مرحلة واضغط «تم» للانتقال تلقائياً للمرحلة التالية حتى يصدر تقريرك ورقم طلبك</p>
+            </div>
+
+            <style>
+                .wizard-stepper-card {
+                    background: linear-gradient(145deg, var(--surface), rgba(153,0,51,.06));
+                    border: 1.5px solid var(--border);
+                    border-radius: 22px;
+                    padding: 18px 20px 14px;
+                    margin-bottom: 22px;
+                    box-shadow: 0 14px 32px rgba(0,0,0,.35);
+                }
+                .wizard-steps-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                }
+                .wizard-step-pill {
+                    flex: 1;
+                    height: 52px;
+                    border-radius: 14px;
+                    background: var(--bg-base);
+                    border: 1.5px solid var(--border);
+                    color: var(--text-muted);
+                    font-weight: 900;
+                    font-size: 1rem;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .wizard-step-pill.active {
+                    border: 2px solid var(--accent);
+                    color: var(--accent);
+                    background: linear-gradient(145deg, rgba(212,175,55,.16), rgba(153,0,51,.22));
+                    box-shadow: 0 0 20px var(--accent-glow);
+                    transform: translateY(-2px);
+                }
+                .wizard-step-pill.done {
+                    border-color: rgba(34,197,94,.55);
+                    color: #4ade80;
+                }
+                .wizard-progress-track {
+                    width: 100%;
+                    height: 6px;
+                    background: rgba(255,255,255,.08);
+                    border-radius: 999px;
+                    overflow: hidden;
+                }
+                .wizard-progress-fill {
+                    height: 100%;
+                    width: 20%;
+                    background: linear-gradient(90deg, var(--primary), var(--accent));
+                    border-radius: 999px;
+                    transition: width .4s var(--ease-cinematic);
+                }
+                .wizard-panel-card {
+                    background: linear-gradient(145deg, var(--surface), rgba(212,175,55,.04));
+                    border: 1.5px solid var(--border);
+                    border-radius: 24px;
+                    padding: 24px 20px;
+                    box-shadow: 0 18px 45px rgba(0,0,0,.45);
+                }
+                .wizard-stage-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    margin-bottom: 16px;
+                }
+                .wizard-stage-title {
+                    font-size: 1.25rem;
+                    font-weight: 900;
+                    color: var(--accent);
+                    line-height: 1.5;
+                }
+                .wizard-stage-badge {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 12px;
+                    background: rgba(212,175,55,.12);
+                    border: 1px solid var(--border);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: var(--accent);
+                    font-size: 1.2rem;
+                    flex-shrink: 0;
+                }
+                .wizard-hint-box {
+                    background: rgba(212,175,55,.07);
+                    border: 1px solid rgba(212,175,55,.22);
+                    border-radius: 16px;
+                    padding: 14px 16px;
+                    color: var(--text-main);
+                    font-size: .92rem;
+                    font-weight: 700;
+                    margin-bottom: 18px;
+                    line-height: 1.7;
+                }
+                .wizard-pkg-card {
+                    background: var(--bg-base);
+                    border: 1.5px solid var(--border);
+                    border-radius: 18px;
+                    padding: 20px 16px;
+                    text-align: center;
+                    cursor: pointer;
+                    margin-bottom: 14px;
+                }
+                .wizard-pkg-card:hover, .wizard-pkg-card.selected {
+                    border-color: var(--accent);
+                    background: linear-gradient(145deg, rgba(212,175,55,.16), rgba(153,0,51,.18));
+                    box-shadow: 0 10px 28px var(--accent-glow);
+                    transform: translateY(-2px);
+                }
+                .wizard-pkg-icon {
+                    font-size: 1.6rem;
+                    color: var(--accent);
+                    margin-bottom: 8px;
+                }
+                .wizard-pkg-name {
+                    font-size: 1.25rem;
+                    font-weight: 900;
+                    color: var(--text-main);
+                    margin-bottom: 4px;
+                }
+                .wizard-pkg-price {
+                    font-size: 1.15rem;
+                    font-weight: 800;
+                    color: var(--accent);
+                    margin-bottom: 6px;
+                }
+                .wizard-pkg-desc {
+                    font-size: .88rem;
+                    color: var(--text-muted);
+                }
+                .wizard-done-btn, .wizard-next-green {
+                    background: linear-gradient(135deg, #22c55e, #15803d) !important;
+                    border: 1.5px solid #4ade80 !important;
+                    color: #ffffff !important;
+                    box-shadow: 0 6px 22px rgba(34, 197, 94, 0.35) !important;
+                }
+                .wizard-done-btn:hover, .wizard-next-green:hover {
+                    background: linear-gradient(135deg, #16a34a, #166534) !important;
+                    box-shadow: 0 8px 28px rgba(34, 197, 94, 0.5) !important;
+                }
+                .wizard-done-btn {
+                    width: 100%;
+                    padding: 14px 20px;
+                    font-size: 1.05rem;
+                    font-weight: 900;
+                    margin-top: 16px;
+                }
+                .wizard-report-box {
+                    background: var(--bg-base);
+                    border: 1.5px solid var(--accent);
+                    border-radius: 18px;
+                    padding: 18px;
+                    margin-bottom: 16px;
+                }
+            </style>
+
+            <!-- شريط المراحل 1 إلى 5 -->
+            <div class="wizard-stepper-card">
+                <div class="wizard-steps-row" id="wizard-steps-row">
+                    <button type="button" class="wizard-step-pill active" onclick="goWizardStep(1)">1</button>
+                    <button type="button" class="wizard-step-pill" onclick="goWizardStep(2)">2</button>
+                    <button type="button" class="wizard-step-pill" onclick="goWizardStep(3)">3</button>
+                    <button type="button" class="wizard-step-pill" onclick="goWizardStep(4)">4</button>
+                    <button type="button" class="wizard-step-pill" onclick="goWizardStep(5)">5</button>
+                </div>
+                <div class="wizard-progress-track">
+                    <div class="wizard-progress-fill" id="wizard-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- المرحلة 1: اختيار الباقة -->
+            <div class="wizard-panel-card wizard-stage-panel" id="wizard-step-1">
+                <div class="wizard-stage-header">
+                    <div class="wizard-stage-title">المرحلة 1 من 4: اختر الباقة المناسبة لميزانيتك</div>
+                    <div class="wizard-stage-badge"><i class="fa-solid fa-box-open"></i></div>
+                </div>
+                <div class="wizard-hint-box">اضغط على الباقة التي تناسب مشروعك، ثم اضغط على زر «تم» بالأسفل.</div>
+
+                <div class="wizard-pkg-card" data-pkg="الباقة الأساسية (3,500 جنيه)" onclick="pickWizardPackage(this, 'الباقة الأساسية (3,500 جنيه)')">
+                    <div class="wizard-pkg-icon"><i class="fa-solid fa-seedling"></i></div>
+                    <div class="wizard-pkg-name">الباقة الأساسية</div>
+                    <div class="wizard-pkg-price">3,500 جنيه</div>
+                    <div class="wizard-pkg-desc">موقع تعريفي سريع + ربط واتساب</div>
+                </div>
+
+                <div class="wizard-pkg-card selected" data-pkg="الباقة الاحترافية (7,500 جنيه)" onclick="pickWizardPackage(this, 'الباقة الاحترافية (7,500 جنيه)')">
+                    <div class="wizard-pkg-icon"><i class="fa-solid fa-layer-group" style="color:#e11d48;"></i></div>
+                    <div class="wizard-pkg-name">الباقة الاحترافية</div>
+                    <div class="wizard-pkg-price">7,500 جنيه</div>
+                    <div class="wizard-pkg-desc">متجر أو منيو تفاعلي + لوحة تحكم ودعم 3 أشهر</div>
+                </div>
+
+                <div class="wizard-pkg-card" data-pkg="الباقة الشاملة (14,000+ جنيه)" onclick="pickWizardPackage(this, 'الباقة الشاملة (14,000+ جنيه)')">
+                    <div class="wizard-pkg-icon"><i class="fa-solid fa-crown"></i></div>
+                    <div class="wizard-pkg-name">الباقة الشاملة</div>
+                    <div class="wizard-pkg-price">14,000+ جنيه</div>
+                    <div class="wizard-pkg-desc">منصة ويب متكاملة + حماية متقدمة + دعم سنة</div>
+                </div>
+
+                <button type="button" class="btn-modern btn-primary-glow wizard-done-btn" onclick="completeWizardStep(1)">
+                    <i class="fa-solid fa-check"></i> تم — الانتقال للمرحلة 2
+                </button>
+            </div>
+
+            <!-- المرحلة 2: نوع المشروع -->
+            <div class="wizard-panel-card wizard-stage-panel" id="wizard-step-2" style="display:none;">
+                <div class="wizard-stage-header">
+                    <div class="wizard-stage-title">المرحلة 2 من 4: حدد نوع المشروع</div>
+                    <div class="wizard-stage-badge"><i class="fa-solid fa-laptop-code"></i></div>
+                </div>
+                <div class="wizard-hint-box">اختر نوع المشروع أو اكتب فكرتك الخاصة، ثم اضغط «تم».</div>
+
+                <div class="chip-grid-modern" id="project-type-grid">
+                    <div class="chip-option-modern selected" onclick="setProjectType(this, 'متجر إلكتروني')">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>متجر إلكتروني</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="setProjectType(this, 'مطعم / كافيه')">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span>مطعم / كافيه</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="setProjectType(this, 'لوحة تحكم')">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span>لوحة تحكم</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="setProjectType(this, 'موقع تعريفي')">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>موقع تعريفي</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>أو اكتب وصفاً دقيقاً لفكرتك:</label>
+                    <input type="text" id="order-type-custom" placeholder="مثال: منصة حجز أو متجر منتجات..." oninput="updateLiveSummary()">
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-modern" onclick="goWizardStep(1)" style="flex:0.45;"><i class="fa-solid fa-arrow-right"></i> السابق</button>
+                    <button type="button" class="btn-modern wizard-next-green" onclick="completeWizardStep(2)" style="flex:1; padding:14px; font-size:1.02rem;"><i class="fa-solid fa-check"></i> تم — الانتقال للمرحلة 3</button>
+                </div>
+            </div>
+
+            <!-- المرحلة 3: المميزات المطلوبة -->
+            <div class="wizard-panel-card wizard-stage-panel" id="wizard-step-3" style="display:none;">
+                <div class="wizard-stage-header">
+                    <div class="wizard-stage-title">المرحلة 3 من 4: اختر المميزات المطلوبة</div>
+                    <div class="wizard-stage-badge"><i class="fa-solid fa-sliders"></i></div>
+                </div>
+                <div class="wizard-hint-box">حدد المميزات التي ترغب بإضافتها لموقعك، ثم اضغط «تم».</div>
+
+                <div class="chip-grid-modern" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+                    <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'طلب مباشر عبر الواتساب')">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span>طلب واتساب</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'إدارة الأقسام والمنيو')">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                        <span>إدارة الأقسام</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'تنبيهات صوتية للطلبات')">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>تنبيهات صوتية</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'دعم لغات متعددة')">
+                        <i class="fa-solid fa-language"></i>
+                        <span>متعدد اللغات</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'نظام حسابات وصلاحيات')">
+                        <i class="fa-solid fa-user-lock"></i>
+                        <span>نظام حسابات</span>
+                    </div>
+                    <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'بوابة دفع إلكترونية')">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <span>بوابة دفع</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-modern" onclick="goWizardStep(2)" style="flex:0.45;"><i class="fa-solid fa-arrow-right"></i> السابق</button>
+                    <button type="button" class="btn-modern wizard-next-green" onclick="completeWizardStep(3)" style="flex:1; padding:14px; font-size:1.02rem;"><i class="fa-solid fa-check"></i> تم — الانتقال للمرحلة 4</button>
+                </div>
+            </div>
+
+            <!-- المرحلة 4: بيانات التواصل والتحقق بالسيلفي -->
+            <div class="wizard-panel-card wizard-stage-panel" id="wizard-step-4" style="display:none;">
+                <div class="wizard-stage-header">
+                    <div class="wizard-stage-title">المرحلة 4 من 4: بيانات التواصل والتحقق</div>
+                    <div class="wizard-stage-badge"><i class="fa-solid fa-user-check"></i></div>
+                </div>
+                <div class="wizard-hint-box">أدخل اسمك ورقم هاتفك والتقط صورة سيلفي للتحقق، ثم اضغط «تم» لإصدار التقرير ورقم الطلب.</div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                    <div class="input-group">
+                        <label>الاسم الكامل:</label>
+                        <input type="text" id="client-name" placeholder="اسمك الكريم" oninput="updateLiveSummary()">
+                    </div>
+                    <div class="input-group">
+                        <label>رقم الهاتف / الواتساب:</label>
+                        <input type="tel" id="client-phone" placeholder="01XXXXXXXXX" oninput="updateLiveSummary()">
+                    </div>
+                </div>
+
+                <div class="verification-box">
+                    <p style="margin-bottom:8px; font-weight:700; font-size:.9rem;"><i class="fa-solid fa-camera-retro" style="color:var(--accent);"></i> التحقق عبر السيلفي (مطلوب لجدية الطلب):</p>
+                    <button type="button" class="btn-modern btn-primary-glow" onclick="openCamera()" style="width:100%;"><i class="fa-solid fa-camera"></i> التقاط سيلفي مباشر</button>
+                    <div class="selfie-preview-container" id="selfie-preview-box">
+                        <img id="captured-selfie-img" class="selfie-preview-img" src="" alt="سيلفي">
+                        <div>
+                            <p style="font-size:.8rem; color:var(--accent); font-weight:700;">تم الالتقاط بنجاح ✅</p>
+                            <button type="button" onclick="retakeSelfie()" style="background:none; border:none; color:#ff3366; font-size:.75rem; cursor:pointer;"><i class="fa-solid fa-rotate-right"></i> إعادة التقاط</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>ملاحظات إضافية أو تفاصيل خاصة:</label>
+                    <textarea id="client-notes" rows="2" placeholder="اكتب أي توجيهات برمجية إضافية..." oninput="updateLiveSummary()"></textarea>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-modern" onclick="goWizardStep(3)" style="flex:0.45;"><i class="fa-solid fa-arrow-right"></i> السابق</button>
+                    <button type="button" class="btn-modern wizard-next-green" onclick="completeWizardStep(4)" style="flex:1; padding:14px; font-size:1.02rem;"><i class="fa-solid fa-check"></i> تم — إصدار التقرير (5)</button>
+                </div>
+            </div>
+
+            <!-- الخطوة 5: التقرير النهائي ورقم الطلب والإرسال -->
+            <div class="wizard-panel-card wizard-stage-panel" id="wizard-step-5" style="display:none;">
+                <div class="wizard-stage-header">
+                    <div class="wizard-stage-title">تقرير الطلب النهائي وإصدار رقم الطلب</div>
+                    <div class="wizard-stage-badge"><i class="fa-solid fa-receipt"></i></div>
+                </div>
+                <div class="wizard-hint-box">تم تجهيز تقرير طلبك. راجع التفاصيل ثم أرسل الطلب مباشرة إلى عبد الرحمن أو محمود عبر الواتساب.</div>
+
+                <div id="assigned-order-banner" style="display:none; background:linear-gradient(135deg, rgba(34,197,94,.18), rgba(212,175,55,.14)); border:2px solid #22c55e; border-radius:18px; padding:18px; margin-bottom:16px; text-align:center; box-shadow:0 10px 28px rgba(34,197,94,.25);">
+                    <div style="color:#4ade80; font-size:.92rem; font-weight:800; margin-bottom:4px;"><i class="fa-solid fa-circle-check"></i> تم تسجيل طلبك وإرساله بنجاح!</div>
+                    <div style="color:var(--text-muted); font-size:.85rem; margin-bottom:6px;">رقم الأوردر الخاص بك:</div>
+                    <div id="assigned-order-code" style="color:var(--accent); font-size:1.75rem; font-weight:900; font-family:monospace; letter-spacing:1.5px; margin-bottom:10px;"></div>
+                    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                        <button type="button" class="btn-modern" onclick="copyAssignedOrderCode()" style="padding:8px 14px; font-size:.85rem;"><i class="fa-solid fa-copy"></i> نسخ رقم الأوردر</button>
+                        <button type="button" class="btn-modern" onclick="trackAssignedOrder()" style="padding:8px 14px; font-size:.85rem;"><i class="fa-solid fa-magnifying-glass"></i> تتبع الأوردر الآن</button>
+                    </div>
+                </div>
+
+                <div class="wizard-report-box">
+                    <div class="summary-item-row">
+                        <span>الباقة المختارة:</span>
+                        <span id="summary-package" style="color:var(--accent); font-weight:900;">الباقة الاحترافية (7,500 جنيه)</span>
+                    </div>
+                    <div class="summary-item-row">
+                        <span>نوع المشروع:</span>
+                        <span id="summary-type">متجر إلكتروني</span>
+                    </div>
+                    <div class="summary-item-row">
+                        <span>المميزات المحددة:</span>
+                        <span id="summary-features" style="font-size:.82rem;">لا توجد مميزات إضافية</span>
+                    </div>
+                    <div class="summary-item-row">
+                        <span>اسم العميل:</span>
+                        <span id="summary-name">غير مدخل</span>
+                    </div>
+                    <div class="summary-item-row">
+                        <span>رقم الهاتف:</span>
+                        <span id="summary-phone">غير مدخل</span>
+                    </div>
+                    <div class="summary-item-row">
+                        <span>حالة التقرير:</span>
+                        <span id="wizard-order-code-preview" style="color:#22c55e;">جاهز للإصدار عند الإرسال 🚀</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <button type="button" class="btn-modern btn-primary-glow" onclick="sendOrder('201148041323')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
+                        <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> إرسال الطلب لعبد الرحمن
+                    </button>
+                    <button type="button" class="btn-modern btn-primary-glow" onclick="sendOrder('201279364446')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
+                        <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> إرسال الطلب لمحمود
+                    </button>
+                    <button type="button" class="btn-modern" onclick="goWizardStep(1)" style="width:100%;"><i class="fa-solid fa-rotate-right"></i> تعديل المراحل من البداية</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. صفحة الأمان والأسئلة الشائعة والتقييم -->
+    <div id="page-protection" class="page-view">
+        <div class="container">
+            <div class="section-header"><h2 class="section-title">الأمان والأسئلة الشائعة والتقييم</h2></div>
+            <div style="margin-bottom:30px;" class="reveal">
+                <h3 style="font-size:1.2rem; margin-bottom:12px; color:var(--accent);">الأسئلة الشائعة</h3>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">كم يستغرق تسليم الموقع عادة؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">يتراوح وقت التسليم بين 3 إلى 7 أيام عمل حسب حجم المشروع.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">هل الشهادات والخبرات موثوقة؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">نعم، نحن حاصلون على شهادة معتمدة دولياً من جامعة هيروشيما اليابانية بالاتفاق مع التربية والتعليم المصرية.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">لماذا أحتاج لصورة سيلفي عند الطلب؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">للتحقق من هوية صاحب الطلب وضمان جدية الطلبات. الصورة تُرسل مع الطلب فقط.</div>
+                </div>
+            </div>
+            <div class="reveal" style="text-align:center; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:25px 15px;">
+                <h3 style="font-size:1.3rem; margin-bottom:6px; color:var(--accent);"><i class="fa-solid fa-star"></i> تقييمك لخدماتنا</h3>
+                <div class="rating-stars" id="rating-stars">
+                    <i class="fa-solid fa-star" onclick="setRating(1)"></i>
+                    <i class="fa-solid fa-star" onclick="setRating(2)"></i>
+                    <i class="fa-solid fa-star" onclick="setRating(3)"></i>
+                    <i class="fa-solid fa-star" onclick="setRating(4)"></i>
+                    <i class="fa-solid fa-star" onclick="setRating(5)"></i>
+                </div>
+                <button class="btn-modern btn-primary-glow" onclick="submitRating()" style="width:100%; max-width:250px;">إرسال التقييم</button>
+                <p id="thank-you-msg" style="margin-top:10px; color:var(--accent); font-weight:700; display:none;">⭐ شكراً لتقييمك وملاحظاتك القيمة!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer><div class="container">جميع الحقوق محفوظة لنخبة المطورين (محمود وعبد الرحمن - 18 سنة) &copy; 2026</div></footer>
+
+    <!-- جولة الشرح التفاعلية (Guided Tour) -->
+    <div class="tour" id="tour" role="dialog" aria-label="جولة شرح الموقع">
+        <div class="tour-card">
+            <div class="tour-top">
+                <span class="tour-count" id="tour-count"></span>
+                <button class="tour-skip" onclick="endTour()"><i class="fa-solid fa-forward"></i> تخطي الشرح</button>
+            </div>
+            <div class="tour-head">
+                <div class="tour-icon"><i id="tour-icon" class="fa-solid fa-hand-sparkles"></i></div>
+                <div class="tour-title" id="tour-title"></div>
+            </div>
+            <p class="tour-text" id="tour-text" title="اضغط لإظهار النص كاملاً"></p>
+            <div class="tour-progress"><div class="tour-bar" id="tour-bar"></div></div>
+            <div class="tour-nav">
+                <button class="btn-modern" id="tour-prev" onclick="tourPrev()"><i class="fa-solid fa-arrow-right"></i> السابق</button>
+                <button class="btn-modern btn-primary-glow" id="tour-next" onclick="tourNext()">التالي <i class="fa-solid fa-arrow-left"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========== تهيئة Supabase ========== */
+        const SUPABASE_URL = 'https://qmvnobnkzdqgasollkzv.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_AETlvXHTGMEtQPQCQOhEKQ_Bn7tJX0K';
+        let _supabase = null;
+        try { _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.warn('Supabase unavailable', e); }
+
+        /* ========== متغيرات الحالة ========== */
+        const orderData = {
+            selectedPackage: 'الباقة الاحترافية (7,500 ج)',
+            type: 'متجر إلكتروني',
+            features: [],
+            selfieTaken: false,
+            selfieDataUrl: null,
+            username: '',
+            phone: ''
+        };
+        let videoStream = null;
+        let uploadedImageAttached = false, uploadedImageDataUrl = null, voiceNoteAttached = false;
+        let mediaRecorder, audioChunks = [], audioBlobUrl = null, audioElement = null, isRecording = false;
+        let portfolioItems = [], currentSlideIndex = 0, autoPlayTimer = null;
+        let introDone = false;
+
+        /* دوال الحماية والمساعدة */
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeUrl = u => /^(https?:\/\/|#)/i.test(u || '') ? u : '#';
+        /* رابط الصورة: يقبل https و data:image/ والمسارات النسبية، ويدعم أسماء أعمدة مختلفة */
+        const safeImg = u => {
+            u = String(u || '').trim();
+            if (/^(https?:\/\/|\/\/|data:image\/|blob:)/i.test(u)) return u;
+            if (u && !/^(javascript|vbscript|data):/i.test(u)) return u;
+            return '';
+        };
+        const pickImg = item => safeImg(item.img_url || item.image_url || item.image || item.img || item.photo || item.thumbnail || item.cover);
+        const IMG_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="650" height="240"><rect width="100%" height="100%" fill="#13131c"/><text x="50%" y="50%" fill="#d4af37" font-size="22" text-anchor="middle" font-family="sans-serif">MA Code</text></svg>');
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => t.classList.remove('show'), 3200);
+        }
+
+        function set(id, v) {
+            const el = document.getElementById(id);
+            if (el) el.value = v;
+        }
+
+        /* ========== التشغيل عند التحميل ========== */
+        window.addEventListener('DOMContentLoaded', () => {
+            checkSystemStatus();
+            loadClientPortfolio();
+            startIntroTyping();
+            initParticles();
+            initReveal();
+            initRipple();
+
+            const savedUser = localStorage.getItem('ma_username');
+            const savedPhone = localStorage.getItem('ma_phone');
+            const savedEmail = localStorage.getItem('ma_email');
+            if (savedUser) { set('set-username', savedUser); set('client-name', savedUser); orderData.username = savedUser; }
+            if (savedPhone) { set('set-phone', savedPhone); set('client-phone', savedPhone); orderData.phone = savedPhone; }
+            if (savedEmail) set('set-email', savedEmail);
+            if (localStorage.getItem('ma_theme') === 'light') toggleTheme(true);
+            updateLiveSummary();
+        });
+
+        /* ========== المقدمة السينمائية ========== */
+        let introTimer = null;
+        function startIntroTyping() {
+            const text = "أهلاً بك في عالم MA Code! 🚀 معتمدون من جامعة هيروشيما والتربية والتعليم. خبرة HTML, CSS, JS ومؤسسان في عمر 18 عاماً بدأنا رحلتنا في 2026.";
+            const el = document.getElementById('intro-typing-text');
+            const btn = document.getElementById('intro-start-btn');
+            let i = 0;
+            (function tick() {
+                if (introDone) return;
+                if (i < text.length) {
+                    el.textContent += text.charAt(i++);
+                    introTimer = setTimeout(tick, 35);
+                } else {
+                    el.classList.add('done');
+                    btn.classList.add('show');
+                }
+            })();
+        }
+
+        function dismissIntro(skipped) {
+            if (introDone) return;
+            introDone = true;
+            clearTimeout(introTimer);
+            document.getElementById('cinematic-intro').classList.add('fade-out');
+            setTimeout(openPaper, 500);
+        }
+
+
+        /* ========== جريدة المقدمة ========== */
+        const PAPER=[
+          {sec:'مقدمة',k:'العدد الخاص',h:'فكرتك تستاهل أكتر من مجرد كلام',img:'photo-1519389950473-47ba0277781c',cap:'كل مشروع كبير بدأ بفكرة واحدة',
+           body:'<p>مفيش فكرة صغيرة. المتجر اللي في دماغك، المنيو، أو الموقع اللي نفسك تعرّف بيه الناس، كلها بداية حقيقية. إحنا نخبة MA Code، معتمدون من جامعة هيروشيما والتربية والتعليم، وشغلنا إننا نحوّل كلامك لموقع شغّال يفرّق معاك.</p><p>اكتب فكرتك زي ما هي، حتى لو لسه مش واضحة. إحنا هنرتبها معاك.</p>'},
+          {sec:'عرض التفاصيل ١ من ٣',k:'كيف نرد عليك',h:'بنسمعك الأول، وبعدين بنرد',img:'photo-1553877522-43269d4ea984',cap:'ردنا بيوصلك مباشرة على واتساب',
+           body:'<p>أول ما توصلنا فكرتك بنقراها بنفسنا، مش رد آلي. بنرجعلك بأسئلة بسيطة وتصوّر مبدئي واضح لشكل المشروع.</p><ul><li><b>١.</b> تكتب الفكرة نص أو صورة أو فويس</li><li><b>٢.</b> نراجعها ونرد عليك بالتفاصيل</li><li><b>٣.</b> نتفق على الباقة والشكل</li></ul>'},
+          {sec:'عرض التفاصيل ٢ من ٣',k:'نظامنا',h:'نظام واضح من أول طلب لحد التسليم',img:'photo-1498050108023-c5249f4df085',cap:'باقات واضحة وتتبع لحظي لطلبك',
+           body:'<p>اشتغلنا على نظام مفيهوش لخبطة: كل حاجة مكتوبة قدامك من الأول.</p><ul><li><b>باقات وأسعار</b> معلنة بدون مفاجآت</li><li><b>تتبع الطلب</b> برقم هاتفك أو رقم الطلب</li><li><b>دعم مباشر</b> في أي وقت تحتاجنا</li></ul>'},
+          {sec:'عرض التفاصيل ٣ من ٣',k:'طريقة شغلنا',h:'إزاي بنشتغل على فكرتك خطوة بخطوة',img:'photo-1517694712202-14dd9538aa97',cap:'من الورقة للكود للإطلاق',
+           body:'<p>فكرتك بتمر بأربع محطات، وإنت معانا في كل واحدة.</p><ul><li><b>نفهم:</b> نحدد هدفك وجمهورك</li><li><b>نصمم:</b> شكل يعبّر عنك</li><li><b>نبرمج:</b> HTML وCSS وJavaScript بأعلى جودة</li><li><b>نسلّم:</b> موقع جاهز وبنفضل جنبك بعد التسليم</li></ul>'},
+          {sec:'نهاية',k:'الخلاصة',h:'دورك دلوقتي: اكتب فكرتك',img:'photo-1522202176988-66273c2fd55f',cap:'الخطوة الجاية عليك، والباقي علينا',
+           body:'<p>خدت فكرة عن طريقتنا. الباقي سهل: ادخل الموقع واكتب فكرتك في المربع الكبير، وإحنا هنبدأ معاك من هناك.</p>',cta:true}
+        ];
+        const PP_MS=7000;
+        let ppI=0,ppT=0,ppPause=false,ppRaf=null,ppLast=0,ppOpen=false;
+        function openPaper(){
+            const el=document.getElementById('paper-story'),st=document.getElementById('pp-stage'),bars=document.getElementById('pp-bars');
+            document.getElementById('pp-date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+            st.innerHTML=PAPER.map((p,i)=>`<article class="pp-pg wait"><span class="pp-kick">${p.k}</span><h2 class="pp-h">${p.h}</h2><figure class="pp-fig"><div class="im"><img src="https://images.unsplash.com/${p.img}?w=900&q=70" alt="" loading="lazy" onerror="this.remove()"></div><figcaption>${p.cap}</figcaption></figure><div class="pp-body">${p.body}</div>${p.cta?'<button class="pp-cta" onclick="closePaper()">ادخل الموقع واكتب فكرتك ⟵</button>':''}</article>`).join('');
+            bars.innerHTML=PAPER.map(()=>'<i><b></b></i>').join('');
+            el.classList.add('open');requestAnimationFrame(()=>el.classList.add('show'));
+            ppOpen=true;ppI=0;ppT=0;ppShow(0,true);ppLast=performance.now();ppRaf=requestAnimationFrame(ppTick);
+            let down=0;
+            st.onpointerdown=e=>{down=Date.now();ppPause=true};
+            const up=e=>{
+                if(!ppPause)return;ppPause=false;
+                if(Date.now()-down>260||e.target.closest('button'))return;
+                const r=st.getBoundingClientRect();
+                (e.clientX-r.left<r.width/2)?ppGo(ppI+1):ppGo(ppI-1); /* يسار = التالي، يمين = السابق (اتجاه القراءة العربي) */
+            };
+            st.onpointerup=up;st.onpointercancel=()=>{ppPause=false};
+        }
+        function ppShow(n,first){
+            document.querySelectorAll('.pp-pg').forEach((p,i)=>{p.className='pp-pg '+(i===n?'cur':(i<n?'gone':'wait'));if(i===n)p.scrollTop=0});
+            document.querySelectorAll('#pp-bars i').forEach((b,i)=>{b.className=i<n?'done':'';b.firstChild.style.width=i===n?'0%':''});
+            document.getElementById('pp-sec').textContent='— '+PAPER[n].sec+' —';
+        }
+        function ppGo(n){
+            if(n<0)n=0;if(n>=PAPER.length)return;
+            if(n===ppI)return;ppI=n;ppT=0;ppShow(n);
+        }
+        function ppTick(t){
+            if(!ppOpen)return;
+            const dt=t-ppLast;ppLast=t;
+            if(!ppPause&&ppI<PAPER.length-1){
+                ppT+=dt;
+                const b=document.querySelectorAll('#pp-bars i')[ppI];if(b)b.firstChild.style.width=Math.min(100,ppT/PP_MS*100)+'%';
+                if(ppT>=PP_MS)ppGo(ppI+1);
+            }
+            ppRaf=requestAnimationFrame(ppTick);
+        }
+        function closePaper(){
+            if(!ppOpen)return;ppOpen=false;cancelAnimationFrame(ppRaf);
+            const el=document.getElementById('paper-story');el.classList.add('leave');
+            setTimeout(()=>{el.classList.remove('open','show','leave');window.scrollTo(0,0)},620);
+            if(!localStorage.getItem('ma_tour_done'))setTimeout(startTour,900);
+        }
+        document.addEventListener('keydown',e=>{if(!ppOpen)return;
+            if(e.key==='ArrowLeft')ppGo(ppI+1);else if(e.key==='ArrowRight')ppGo(ppI-1);else if(e.key==='Escape')closePaper();});
+
+        /* ========== حالة النظام ========== */
+        function checkSystemStatus() {
+            const status = localStorage.getItem('am_system_status') || 'open';
+            const banner = document.getElementById('system-banner');
+            if (status === 'delayed') {
+                banner.className = 'system-banner delayed';
+                banner.innerText = '🟡 تنبيه: الطلبات تعمل حالياً ولكن قد تستغرق وقتاً أكثر في التسليم.';
+            } else if (status === 'closed') {
+                banner.className = 'system-banner closed';
+                banner.innerText = '🔴 تنبيه: تم إيقاف استقبال الطلبات الجديدة مؤقتاً لحين انتهاء الطلبات الحالية.';
+            }
+        }
+
+        /* ========== معرض الأعمال السينمائي ========== */
+        async function loadClientPortfolio() {
+            const fallback = [
+                {
+                    title: "منيو مطعم البرجر الذهبي",
+                    description: "نظام طلبات تفاعلي مباشر عبر الواتساب.",
+                    img_url: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=800&q=80",
+                    link: "#"
+                },
+                {
+                    title: "متجر أزياء الأناقة",
+                    description: "واجهة متجر إلكتروني عصرية سريعة بـ HTML & JS.",
+                    img_url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80",
+                    link: "#"
+                }
+            ];
+            try {
+                const { data } = await _supabase.from('portfolio').select('*').order('created_at', { ascending: false });
+                portfolioItems = (data && data.length) ? data : fallback;
+            } catch (err) {
+                portfolioItems = fallback;
+            }
+            renderPresentation();
+        }
+
+        function showSlide(i) {
+            currentSlideIndex = i;
+            document.querySelectorAll('.presentation-slide').forEach((s, idx) => s.classList.toggle('active-slide', idx === i));
+            document.querySelectorAll('.slide-dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
+        }
+
+        function startAutoplay() {
+            clearInterval(autoPlayTimer);
+            if (portfolioItems.length > 1) {
+                autoPlayTimer = setInterval(() => showSlide((currentSlideIndex + 1) % portfolioItems.length), 5000);
+            }
+        }
+
+        function renderPresentation() {
+            const c = document.getElementById('presentation-slides');
+            c.innerHTML = portfolioItems.map((item, i) => `
+                <div class="presentation-slide ${i === 0 ? 'active-slide' : ''}">
+                    <div class="slide-media-wrapper"><img src="${esc(pickImg(item) || IMG_FALLBACK)}" class="slide-media" alt="${esc(item.title)}" onerror="this.onerror=null;this.src=IMG_FALLBACK"></div>
+                    <h3>${esc(item.title)}</h3>
+                    <p style="color:var(--text-muted); font-size:.9rem;">${esc(item.description || '')}</p>
+                    <a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener" class="btn-modern btn-primary-glow" style="margin-top:10px;"><i class="fa-solid fa-arrow-up-right-from-square"></i> معاينة مباشرة</a>
+                </div>`).join('');
+            document.getElementById('slide-dots').innerHTML = portfolioItems.map((_, i) => `<button class="slide-dot ${i === 0 ? 'active' : ''}" aria-label="شريحة ${i + 1}" onclick="showSlide(${i}); startAutoplay();"></button>`).join('');
+            currentSlideIndex = 0;
+            startAutoplay();
+        }
+
+        /* ========== التنقل بين الصفحات والإضاءة ========== */
+        /* ========== فيديو "من نحن" (من Supabase) ========== */
+        async function loadAboutVideo() {
+            const box = document.getElementById('about-video-box');
+            if (!box || !_supabase) return;
+            try {
+                const { data, error } = await _supabase.from('settings').select('key, value').in('key', ['about_videos', 'about_video_url', 'about_video_title']);
+                if (error) throw error;
+                const m = {};
+                (data || []).forEach(r => m[r.key] = r.value);
+                let list = [];
+                try { list = JSON.parse(m.about_videos || '[]'); } catch (e) { list = []; }
+                if (!Array.isArray(list)) list = [];
+                /* توافق مع الفيديو القديم (لو لسه ماتحفظش بالنظام الجديد) */
+                if (m.about_videos === undefined && m.about_video_url) list = [{ title: m.about_video_title || '', url: m.about_video_url }];
+                list = list.filter(v => v && /^https?:\/\//i.test(String(v.url || '').trim()));
+                if (!list.length) { box.style.display = 'none'; return; }
+                document.getElementById('about-video-player').innerHTML = list.map(v =>
+                    '<div style="margin-bottom:16px;">' +
+                    '<div style="font-size:1.35rem;font-weight:900;color:var(--text-main);line-height:1.5;">' + esc((v.title || '').trim() || 'فيديو') + '</div>' +
+                    '<a href="' + esc(String(v.url).trim()) + '" target="_blank" rel="noopener" style="color:#22b8e0;word-break:break-all;font-weight:700;text-decoration:underline;">' + esc(String(v.url).trim()) + '</a>' +
+                    '</div>').join('');
+                box.style.display = 'block';
+            } catch (e) { console.warn('about video', e); }
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('.nav-links a, .mobile-dropdown a').forEach(a => a.classList.remove('active-link'));
+            const page = document.getElementById(`page-${pageId}`);
+            if (!page) return;
+            page.classList.add('active-page');
+            ['nav-', 'm-nav-'].forEach(p => {
+                const a = document.getElementById(p + pageId);
+                if (a) a.classList.add('active-link');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (pageId === 'about') loadAboutVideo();
+        }
+
+        function toggleMobileMenu() { document.getElementById('mobile-dropdown').classList.toggle('active'); }
+        function toggleSupportMenu() { document.getElementById('support-menu').classList.toggle('active'); }
+
+        function toggleTheme(silent) {
+            const body = document.getElementById('body-theme');
+            body.classList.toggle('light-mode');
+            const light = body.classList.contains('light-mode');
+            document.getElementById('theme-icon').className = light ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            try { localStorage.setItem('ma_theme', light ? 'light' : 'dark'); } catch (e) {}
+        }
+
+        /* ========== الإعدادات والحفظ التلقائي ========== */
+        function autoSaveField(field, value) {
+            localStorage.setItem(`ma_${field}`, value);
+            orderData[field] = value;
+            if (field === 'username') set('client-name', value);
+            if (field === 'phone') set('client-phone', value);
+            updateLiveSummary();
+        }
+
+        function saveSettingsData() {
+            orderData.username = document.getElementById('set-username').value.trim();
+            orderData.phone = document.getElementById('set-phone').value.trim();
+            if (!orderData.username || !orderData.phone) {
+                toast('يرجى إدخال اسم المستخدم ورقم الهاتف أولاً!');
+                return;
+            }
+            localStorage.setItem('ma_username', orderData.username);
+            localStorage.setItem('ma_phone', orderData.phone);
+            toast('✅ تم حفظ بياناتك بنجاح');
+            switchPage('order');
+            updateLiveSummary();
+        }
+
+        /* ========== مرفقات الرئيسية (صورة وصوت) ========== */
+        function triggerImageUpload() { document.getElementById('hidden-image-input').click(); }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                uploadedImageDataUrl = e.target.result;
+                const th = document.getElementById('hero-thumb');
+                th.src = uploadedImageDataUrl;
+                th.style.display = 'block';
+                document.getElementById('hero-preview-text').innerText = `صورة: ${file.name}`;
+                document.getElementById('hero-preview-box').classList.add('active');
+                uploadedImageAttached = true;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function toggleVoiceRecording() {
+            const micBtn = document.getElementById('mic-btn');
+            const micIcon = document.getElementById('mic-icon');
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        stream.getTracks().forEach(t => t.stop());
+                        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                        audioBlobUrl = URL.createObjectURL(blob);
+                        audioElement = new Audio(audioBlobUrl);
+                        document.getElementById('hero-voice-player').style.display = 'flex';
+                        document.getElementById('hero-preview-box').classList.add('active');
+                        voiceNoteAttached = true;
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    micBtn.classList.add('recording');
+                    micIcon.className = 'fa-solid fa-stop';
+                } catch (err) {
+                    toast('يرجى السماح بالوصول للميكروفون!');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                micIcon.className = 'fa-solid fa-microphone';
+            }
+        }
+
+        function playRecordedAudio() { if (audioElement) audioElement.play(); }
+
+        function removeHeroAttachment() {
+            document.getElementById('hero-preview-box').classList.remove('active');
+            document.getElementById('hero-thumb').style.display = 'none';
+            document.getElementById('hero-voice-player').style.display = 'none';
+            document.getElementById('hero-preview-text').innerText = '';
+            uploadedImageAttached = false;
+            voiceNoteAttached = false;
+            uploadedImageDataUrl = null;
+        }
+
+        function submitHomeIdea() {
+            const val = document.getElementById('home-input').value.trim();
+            if (!val && !uploadedImageAttached && !voiceNoteAttached) {
+                toast('يرجى كتابة فكرة موقعك أولاً!');
+                return;
+            }
+            if (val) {
+                orderData.type = val;
+                set('order-type-custom', val);
+            }
+            switchPage('order');
+            updateLiveSummary();
+        }
+
+        /* ========== منطق طلب الموقع خطوة بخطوة (1 إلى 5) ========== */
+        let currentWizardStep = 1;
+
+        function fillLastOrderId() {
+            const last = orderData.lastOrderId || localStorage.getItem('ma_last_order');
+            if (!last) {
+                toast('لا يوجد رقم أوردر محفوظ على هذا الجهاز بعد.');
+                return;
+            }
+            set('track-query', last);
+            searchOrderStatus();
+        }
+
+        function goWizardStep(stepNum) {
+            currentWizardStep = Math.max(1, Math.min(5, stepNum));
+            if (currentWizardStep === 1) {
+                const banner = document.getElementById('assigned-order-banner');
+                const previewEl = document.getElementById('wizard-order-code-preview');
+                if (banner) banner.style.display = 'none';
+                if (previewEl) {
+                    previewEl.textContent = 'جاهز للإصدار عند الإرسال 🚀';
+                    previewEl.style.color = '#22c55e';
+                }
+            }
+            document.querySelectorAll('.wizard-stage-panel').forEach((panel, idx) => {
+                panel.style.display = (idx + 1 === currentWizardStep) ? 'block' : 'none';
+            });
+            document.querySelectorAll('#wizard-steps-row .wizard-step-pill').forEach((pill, idx) => {
+                const s = idx + 1;
+                pill.classList.remove('active', 'done');
+                if (s === currentWizardStep) pill.classList.add('active');
+                else if (s < currentWizardStep) pill.classList.add('done');
+            });
+            const fill = document.getElementById('wizard-progress-fill');
+            if (fill) fill.style.width = `${(currentWizardStep / 5) * 100}%`;
+            updateLiveSummary();
+            const orderEl = document.getElementById('page-order');
+            if (orderEl) orderEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function pickWizardPackage(el, name) {
+            document.querySelectorAll('.wizard-pkg-card').forEach(c => c.classList.remove('selected'));
+            if (el) el.classList.add('selected');
+            orderData.selectedPackage = name;
+            updateLiveSummary();
+        }
+
+        function completeWizardStep(stepNum) {
+            if (stepNum === 4) {
+                const name = document.getElementById('client-name')?.value.trim();
+                const phone = document.getElementById('client-phone')?.value.trim();
+                if (!name || !phone) {
+                    toast('يرجى إدخال الاسم ورقم الهاتف قبل الانتقال للتقرير!');
+                    return;
+                }
+            }
+            if (stepNum < 5) {
+                goWizardStep(stepNum + 1);
+            }
+        }
+
+        function selectPackageFromPricing(pkg) {
+            const mapPkg = {
+                'الباقة الأساسية': 'الباقة الأساسية (3,500 جنيه)',
+                'الباقة الاحترافية': 'الباقة الاحترافية (7,500 جنيه)',
+                'الباقة الشاملة': 'الباقة الشاملة (14,000+ جنيه)'
+            };
+            const fullPkg = mapPkg[pkg] || pkg;
+            orderData.selectedPackage = fullPkg;
+            toast(`تم اختيار: ${fullPkg}`);
+            switchPage('order');
+            document.querySelectorAll('.wizard-pkg-card').forEach(c => {
+                c.classList.toggle('selected', c.getAttribute('data-pkg') === fullPkg || c.textContent.includes(pkg.split(' ')[0]));
+            });
+            goWizardStep(1);
+            updateLiveSummary();
+        }
+
+        function setProjectType(el, name) {
+            document.querySelectorAll('#project-type-grid .chip-option-modern').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            orderData.type = name;
+            const customInput = document.getElementById('order-type-custom');
+            if (customInput) customInput.value = '';
+            updateLiveSummary();
+        }
+
+        function toggleFeatureItem(el, name) {
+            el.classList.toggle('selected');
+            orderData.features = orderData.features.includes(name)
+                ? orderData.features.filter(f => f !== name)
+                : [...orderData.features, name];
+            updateLiveSummary();
+        }
+
+        function updateLiveSummary() {
+            const customVal = document.getElementById('order-type-custom')?.value.trim();
+            if (customVal) {
+                orderData.type = customVal;
+            }
+            document.getElementById('summary-package').textContent = orderData.selectedPackage || 'غير محددة';
+            document.getElementById('summary-type').textContent = orderData.type || 'غير محدد';
+            document.getElementById('summary-features').textContent = orderData.features.length ? orderData.features.join('، ') : 'لا توجد مميزات إضافية';
+            
+            const nameVal = document.getElementById('client-name')?.value.trim() || 'غير مدخل';
+            const phoneVal = document.getElementById('client-phone')?.value.trim() || 'غير مدخل';
+            document.getElementById('summary-name').textContent = nameVal;
+            document.getElementById('summary-phone').textContent = phoneVal;
+            orderData.username = nameVal;
+            orderData.phone = phoneVal;
+        }
+
+        /* ========== الكاميرا والتحقق السيلفي ========== */
+        async function openCamera() {
+            const modal = document.getElementById('camera-modal');
+            const video = document.getElementById('camera-feed');
+            modal.classList.add('active');
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                video.srcObject = videoStream;
+            } catch (e) {
+                toast('تعذر فتح الكاميرا.');
+                modal.classList.remove('active');
+            }
+        }
+
+        function takeSnapshot() {
+            const video = document.getElementById('camera-feed');
+            const canvas = document.getElementById('camera-canvas');
+            const w = video.videoWidth || 320, h = video.videoHeight || 240;
+            const max = 480, scale = Math.min(1, max / w);
+            canvas.width = w * scale;
+            canvas.height = h * scale;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            orderData.selfieDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            document.getElementById('captured-selfie-img').src = orderData.selfieDataUrl;
+            document.getElementById('selfie-preview-box').style.display = 'flex';
+            orderData.selfieTaken = true;
+            closeCamera();
+            toast('✅ تم التقاط السيلفي بنجاح');
+        }
+
+        function retakeSelfie() {
+            document.getElementById('selfie-preview-box').style.display = 'none';
+            openCamera();
+        }
+
+        function closeCamera() {
+            document.getElementById('camera-modal').classList.remove('active');
+            if (videoStream) {
+                videoStream.getTracks().forEach(t => t.stop());
+                videoStream = null;
+            }
+        }
+
+        /* ========== الأسئلة الشائعة والتقييم ========== */
+        function toggleFaq(el) { el.classList.toggle('active'); }
+
+        let currentRating = 0;
+        function setRating(s) {
+            currentRating = s;
+            document.querySelectorAll('#rating-stars i').forEach((st, i) => st.classList.toggle('active', i < s));
+        }
+
+        function submitRating() {
+            if (!currentRating) {
+                toast('حدد عدد النجوم أولاً!');
+                return;
+            }
+            document.getElementById('thank-you-msg').style.display = 'block';
+            localStorage.setItem('ma_rating', currentRating);
+            toast('⭐ شكراً لتقييمك!');
+        }
+
+        /* ========== تتبع الطلب وإرساله عبر واتساب و Supabase ========== */
+        async function searchOrderStatus() {
+            const q = document.getElementById('track-query').value.trim();
+            if (!q) {
+                toast('أدخل رقم الهاتف أو رقم الطلب للبحث!');
+                return;
+            }
+            const clean = q.replace(/[,()%*]/g, '');
+            const box = document.getElementById('tracking-result-box');
+            const txt = document.getElementById('track-status-text');
+            box.style.display = 'block';
+            txt.textContent = 'جارٍ البحث...';
+            try {
+                const { data, error } = await _supabase
+                    .from('orders')
+                    .select('*')
+                    .or(`phone.eq.${clean},desc.ilike.%${clean}%`)
+                    .order('timestamp', { ascending: false });
+                if (error) throw error;
+                if (data && data.length) {
+                    const o = data[0];
+                    txt.innerHTML = `✅ تم العثور على الطلب!<br><b>الحالة الحالية:</b> ${esc(o.status || 'قيد المراجعة')}<br><b>التفاصيل:</b> ${esc(o.desc)}`;
+                } else {
+                    txt.textContent = '🔍 لم نجد طلباً بهذه البيانات. تأكد من الرقم أو تواصل مع الدعم عبر الواتساب.';
+                }
+            } catch (e) {
+                txt.textContent = '🔍 تعذر الوصول للنظام حالياً، تواصل مع محمود أو عبد الرحمن عبر الواتساب لمعرفة حالة طلبك.';
+            }
+        }
+
+        async function sendOrder(phoneTarget) {
+            updateLiveSummary();
+            const name = document.getElementById('client-name').value.trim();
+            const clientPhone = document.getElementById('client-phone').value.trim();
+            const notes = document.getElementById('client-notes').value.trim();
+
+            if (!name || !clientPhone) {
+                toast('يرجى إدخال الاسم ورقم الهاتف لإرسال الطلب!');
+                return;
+            }
+            const orderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
+            orderData.lastOrderId = orderId;
+            showAssignedOrderOnPage(orderId);
+            try {
+                await _supabase.from('orders').insert([{
+                    name,
+                    phone: clientPhone,
+                    desc: `${orderData.selectedPackage} | ${orderData.type} | ${orderId} | مميزات: ${orderData.features.join(', ')} | ملاحظات: ${notes}`,
+                    status: 'جديد',
+                    avatar: orderData.selfieDataUrl || 'https://via.placeholder.com/50',
+                    timestamp: Date.now()
+                }]);
+            } catch (e) {}
+            localStorage.setItem('ma_last_order', orderId);
+
+            let msg = `🚀 *طلب جديد عبر MA Code*
+
+🔖 *رقم الطلب:* ${orderId}
+👤 الاسم: ${name}
+📞 الهاتف: ${clientPhone}
+
+📦 الباقة المختارة: ${orderData.selectedPackage}
+💻 نوع المشروع: ${orderData.type}
+✨ المميزات: ${orderData.features.join(', ') || 'غير محددة'}
+`;
+            if (notes) msg += `📝 ملاحظات: ${notes}
+`;
+            if (voiceNoteAttached) msg += `🎤 *ملاحظة صوتية:* تم تسجيل فويس نوت على الموقع (سيتم إرفاقه/توضيحه في المحادثة)
+`;
+            if (uploadedImageAttached) msg += `🖼️ *مرجع بصري:* تم إرفاق صورة فكرة على الموقع
+`;
+            showAssignedOrderOnPage(orderId);
+            window.open(`https://wa.me/${phoneTarget}?text=${encodeURIComponent(msg)}`, '_blank');
+            toast(`✅ تم إرسال الطلب بنجاح! رقم طلبك: ${orderId}`);
+        }
+
+        function showAssignedOrderOnPage(orderId) {
+            const banner = document.getElementById('assigned-order-banner');
+            const codeEl = document.getElementById('assigned-order-code');
+            const previewEl = document.getElementById('wizard-order-code-preview');
+            if (codeEl) codeEl.textContent = orderId;
+            if (previewEl) {
+                previewEl.textContent = `رقم الطلب: ${orderId} ✅`;
+                previewEl.style.color = '#4ade80';
+            }
+            if (banner) {
+                banner.style.display = 'block';
+                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function copyAssignedOrderCode() {
+            const code = document.getElementById('assigned-order-code')?.textContent?.trim() || orderData.lastOrderId;
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => toast(`تم نسخ رقم الأوردر: ${code}`)).catch(() => toast(`رقم الأوردر: ${code}`));
+            } else {
+                toast(`رقم الأوردر: ${code}`);
+            }
+        }
+
+        function trackAssignedOrder() {
+            const code = document.getElementById('assigned-order-code')?.textContent?.trim() || orderData.lastOrderId;
+            if (!code) return;
+            switchPage('tracking');
+            set('track-query', code);
+            searchOrderStatus();
+        }
+
+        /* ========== التأثيرات البصرية والجزيئات ========== */
+        function initReveal() {
+            if (!('IntersectionObserver' in window)) {
+                document.querySelectorAll('.reveal').forEach(e => e.classList.add('visible'));
+                return;
+            }
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(en => {
+                    if (en.isIntersecting) {
+                        en.target.classList.add('visible');
+                        io.unobserve(en.target);
+                    }
+                });
+            }, { threshold: .12 });
+            document.querySelectorAll('.grid-3, .grid-4').forEach(g => [...g.children].forEach((c, i) => c.style.transitionDelay = `${i * 0.1}s`));
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+        }
+
+        function initRipple() {
+            document.addEventListener('click', e => {
+                const b = e.target.closest('.btn-modern, .intro-start-btn');
+                if (!b) return;
+                const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+                const s = document.createElement('span');
+                s.className = 'ripple';
+                s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+                b.appendChild(s);
+                setTimeout(() => s.remove(), 600);
+            });
+        }
+
+        function initParticles() {
+            const c = document.getElementById('particles'), ctx = c.getContext('2d');
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            let w, h, pts = [];
+            const resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+            resize();
+            addEventListener('resize', resize);
+            const n = innerWidth < 700 ? 28 : 55;
+            for (let i = 0; i < n; i++) {
+                pts.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2 + .5,
+                    vx: (Math.random() - .5) * .3,
+                    vy: -Math.random() * .4 - .1,
+                    a: Math.random() * .5 + .2,
+                    gold: Math.random() > .35
+                });
+            }
+            (function loop() {
+                ctx.clearRect(0, 0, w, h);
+                pts.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
+                    if (p.x < -5) p.x = w + 5;
+                    if (p.x > w + 5) p.x = -5;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, 6.283);
+                    ctx.fillStyle = p.gold ? `rgba(212,175,55,${p.a})` : `rgba(190,20,80,${p.a})`;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = p.gold ? 'rgba(212,175,55,.8)' : 'rgba(190,20,80,.8)';
+                    ctx.fill();
+                });
+                requestAnimationFrame(loop);
+            })();
+        }
+
+        /* ========== جولة الشرح التفاعلية (Guided Tour) ========== */
+        const TOUR_STEPS = [
+            {
+                page: 'home', target: null, icon: 'fa-hand-sparkles', title: 'أهلاً بك في MA Code',
+                text: 'دي جولة سريعة هنشرح فيها كل جزء في الموقع خطوة بخطوة. معتمدون من جامعة هيروشيما ومصر وبإشراف محمود وعبد الرحمن.'
+            },
+            {
+                page: 'about', target: '#nav-about', icon: 'fa-award', title: 'قسم من نحن والشهادات',
+                text: 'هنا تفاصيل اعتمادنا من جامعة هيروشيما والتربية والتعليم المصرية، وقصتنا من سن 18 ومنذ عام 2026.'
+            },
+            {
+                page: 'pricing', target: '#nav-pricing', icon: 'fa-tags', title: 'الباقات والأسعار المحدثة',
+                text: 'يمكنك الاطلاع على أسعار الباقات (الأساسية 3,500ج، الاحترافية 7,500ج، الشاملة 14,000ج+) واختيار ما يناسبك.'
+            },
+            {
+                page: 'order', target: '#nav-order', icon: 'fa-rocket', title: 'طلب الموقع الفوري',
+                text: 'اختار باقتك، حدد مميزاتك، التقط سيلفي للتحقق، وابعت طلبك مباشرة لمحمود أو عبد الرحمن عبر الواتساب!'
+            }
+        ];
+
+        let tourIdx = 0, tourActive = false, typeTimer = null, typing = false, fullText = '';
+
+        function startTour() {
+            tourActive = true;
+            tourIdx = 0;
+            document.getElementById('mobile-dropdown').classList.remove('active');
+            document.getElementById('tour').classList.add('active');
+            renderTour();
+        }
+
+        function renderTour() {
+            const s = TOUR_STEPS[tourIdx], n = TOUR_STEPS.length;
+            switchPage(s.page);
+            document.querySelectorAll('.tour-highlight').forEach(e => e.classList.remove('tour-highlight'));
+            if (s.target) {
+                document.querySelectorAll(s.target).forEach(e => {
+                    if (e.offsetParent !== null) e.classList.add('tour-highlight');
+                });
+            }
+            document.getElementById('tour-icon').className = `fa-solid ${s.icon}`;
+            document.getElementById('tour-title').textContent = s.title;
+            document.getElementById('tour-count').textContent = `${tourIdx + 1} / ${n}`;
+            document.getElementById('tour-bar').style.width = `${((tourIdx + 1) / n) * 100}%`;
+            document.getElementById('tour-prev').disabled = tourIdx === 0;
+            const last = tourIdx === n - 1;
+            document.getElementById('tour-next').innerHTML = last ? 'ابدأ <i class="fa-solid fa-check"></i>' : 'التالي <i class="fa-solid fa-arrow-left"></i>';
+            typeTour(s.text);
+        }
+
+        function typeTour(text) {
+            const el = document.getElementById('tour-text');
+            clearTimeout(typeTimer);
+            fullText = text;
+            typing = true;
+            el.classList.remove('done');
+            el.textContent = '';
+            let i = 0;
+            (function tick() {
+                if (!typing) return;
+                if (i < text.length) {
+                    el.textContent += text.charAt(i++);
+                    typeTimer = setTimeout(tick, 18);
+                } else {
+                    finishTyping();
+                }
+            })();
+        }
+
+        function finishTyping() {
+            typing = false;
+            clearTimeout(typeTimer);
+            const el = document.getElementById('tour-text');
+            el.textContent = fullText;
+            el.classList.add('done');
+        }
+
+        function tourNext() {
+            if (typing) { finishTyping(); return; }
+            if (tourIdx < TOUR_STEPS.length - 1) {
+                tourIdx++;
+                renderTour();
+            } else {
+                endTour();
+            }
+        }
+
+        function tourPrev() { if (tourIdx > 0) { tourIdx--; renderTour(); } }
+
+        function endTour() {
+            tourActive = false;
+            typing = false;
+            clearTimeout(typeTimer);
+            document.getElementById('tour').classList.remove('active');
+            document.querySelectorAll('.tour-highlight').forEach(e => e.classList.remove('tour-highlight'));
+            try { localStorage.setItem('ma_tour_done', '1'); } catch (e) {}
+            switchPage('home');
+        }
+
+        document.getElementById('tour-text').addEventListener('click', () => { if (typing) finishTyping(); });
+
+        document.addEventListener('keydown', e => {
+            if (!tourActive) {
+                if (e.key === 'Escape') closeCamera();
+                return;
+            }
+            if (e.key === 'Escape') endTour();
+            else if (e.key === 'ArrowLeft' || e.key === 'Enter') tourNext();
+            else if (e.key === 'ArrowRight') tourPrev();
+        });
+    </script>
+</body>
+</html>
