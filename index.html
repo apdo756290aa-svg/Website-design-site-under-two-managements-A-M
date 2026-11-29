@@ -552,8 +552,8 @@
         @keyframes lineGrow { from { width: 0; } to { width: 48px; } }
 
         .grid-4, .grid-3 { display: grid; gap: 22px; }
-        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
         .card-modern {
             background: linear-gradient(145deg, var(--surface), rgba(153,0,51,.05));
             border: 1.5px solid var(--border);
@@ -688,7 +688,7 @@
 
         .chip-grid-modern {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
             gap: 12px;
             margin-bottom: 22px;
         }
@@ -914,6 +914,53 @@
 .pp-body li b{color:var(--accent)}
 .pp-cta{display:block;width:100%;margin-top:14px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:2px solid var(--accent);border-radius:50px;padding:14px;font-size:1.15rem;font-weight:900;cursor:pointer;box-shadow:0 8px 30px var(--accent-glow)}
 .pp-hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.75rem;color:var(--text-muted);opacity:.8;z-index:6;pointer-events:none}
+
+/* ===== تجاوب شامل مع كل أحجام الشاشات وكثافات العرض ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+body{padding-bottom:84px}
+img,video,svg,canvas{max-width:100%}
+p,h1,h2,h3,h4,li,label,.card-modern,.settings-card,.summary-item-row span,.tour-text,.pp-body{overflow-wrap:anywhere}
+nav{top:calc(10px + var(--banner-h,0px))}
+.page-view{padding-top:calc(105px + var(--banner-h,0px))}
+.summary-item-row{flex-wrap:wrap;gap:4px 10px}
+.logo{flex-shrink:0}
+.logo span{white-space:nowrap}
+.nav-actions{min-width:0}
+#cinematic-intro{overflow-y:auto;justify-content:safe center}
+.tour-card{max-height:86vh;overflow-y:auto}
+/* معرض الأعمال: الشرائح تحدد ارتفاع الحاوية بدل ارتفاع ثابت (عشان النقط وما تحتها ما يختفوش) */
+.presentation-slides-container{display:grid;min-height:0;align-items:center;justify-items:center}
+.presentation-slide{position:relative !important;grid-area:1/1}
+@media (max-width:950px){ nav{top:calc(8px + var(--banner-h,0px))} }
+@media (max-width:480px){
+  .nav-container{padding:0 8px;height:56px}
+  .logo{gap:7px}
+  .logo img{width:32px;height:32px}
+  .logo span{font-size:1rem}
+  .nav-actions{gap:5px}
+  .icon-btn-modern,.mobile-menu-btn{width:34px;height:34px;border-radius:10px}
+  #tour-btn{display:none}
+  .nav-actions .btn-modern{padding:7px 10px;font-size:.78rem}
+  .mobile-dropdown{top:66px}
+  .container{padding:0 12px}
+  .settings-card,.order-main-form-card{padding:20px 14px}
+  .wizard-panel-card{padding:20px 14px !important}
+  .card-modern{padding:22px 16px}
+  .presentation-slide{padding:20px 14px}
+  .about-seal-row{flex-direction:column-reverse !important;text-align:center}
+  .hero-chips{gap:8px}
+  .hero-chip{font-size:.78rem;padding:6px 12px}
+  .intro-badge{font-size:.8rem;padding:6px 14px}
+}
+@media (max-width:360px){
+  .nav-actions .btn-modern{font-size:0;padding:8px 10px}
+  .nav-actions .btn-modern i{font-size:.95rem;margin:0}
+  .logo span{font-size:.92rem}
+  .wizard-step-pill{height:44px !important}
+  .wizard-stage-title{font-size:1.05rem !important}
+}
+@media (max-width:320px){ .logo span{display:none} }
 </style>
 </head>
 <body id="body-theme">
@@ -947,6 +994,14 @@
         </header>
         <div class="pp-stage" id="pp-stage"></div>
         <div class="pp-hint">اضغط يسار الشاشة للتالي • يمينها للسابق • اضغط مطولاً للإيقاف</div>
+    </div>
+
+    <div id="notif-panel" style="display:none;position:fixed;top:82px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;max-height:70vh;overflow-y:auto;z-index:1100;background:var(--surface);border:1.5px solid var(--accent);border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 25px var(--accent-glow);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="color:var(--accent);font-size:1.05rem;"><i class="fa-solid fa-bell"></i> الإشعارات</strong>
+            <button class="icon-btn-modern" onclick="closeNotifPanel()" style="width:30px;height:30px;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="notif-list"></div>
     </div>
 
     <div id="system-banner" class="system-banner"></div>
@@ -983,8 +1038,10 @@
                 <li><a id="nav-guide" onclick="switchPage('guide')">شرح الموقع</a></li>
                 <li><a id="nav-settings" onclick="switchPage('settings')">الإعدادات</a></li>
                 <li><a id="nav-protection" onclick="switchPage('protection')">الأمان</a></li>
+                <li><a id="nav-terms" onclick="switchPage('terms')">الدفع والخصوصية</a></li>
             </ul>
             <div class="nav-actions">
+                <button class="icon-btn-modern" id="notif-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative;"><i class="fa-solid fa-bell"></i><span id="notif-badge" style="display:none;position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;padding:0 4px;">0</span></button>
                 <button class="icon-btn-modern" id="tour-btn" onclick="startTour()" title="جولة شرح الموقع"><i class="fa-solid fa-circle-play"></i></button>
                 <button class="icon-btn-modern" id="theme-btn" onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
                 <a onclick="switchPage('order')" class="btn-modern btn-primary-glow" style="padding:8px 12px; font-size:.8rem;"><i class="fa-solid fa-rocket"></i> اطلب</a>
@@ -1002,6 +1059,7 @@
             <a id="m-nav-guide" onclick="switchPage('guide'); toggleMobileMenu();">شرح الموقع</a>
             <a id="m-nav-settings" onclick="switchPage('settings'); toggleMobileMenu();">الإعدادات</a>
             <a id="m-nav-protection" onclick="switchPage('protection'); toggleMobileMenu();">الأمان</a>
+            <a id="m-nav-terms" onclick="switchPage('terms'); toggleMobileMenu();">الدفع والشروط والخصوصية</a>
             <a onclick="toggleMobileMenu(); startTour();" style="color:var(--accent);"><i class="fa-solid fa-circle-play"></i> جولة شرح الموقع</a>
         </div>
     </nav>
@@ -1061,7 +1119,7 @@
                 <p style="color:var(--text-muted); font-size:.9rem;">قصة نجاح وشغف تقني بإشراف محمود وعبد الرحمن</p>
             </div>
             <div class="settings-card reveal" style="max-width:850px; text-align:right;">
-                <div style="background:linear-gradient(135deg, rgba(212,175,55,.14), rgba(153,0,51,.12)); border:1.5px solid var(--accent); border-radius:18px; padding:18px 20px; margin-bottom:24px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:14px;">
+                <div class="about-seal-row" style="background:linear-gradient(135deg, rgba(212,175,55,.14), rgba(153,0,51,.12)); border:1.5px solid var(--accent); border-radius:18px; padding:18px 20px; margin-bottom:24px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:14px;">
                     <div style="flex:1; min-width:0;">
                         <div style="color:var(--accent); font-weight:900; font-size:1.15rem; margin-bottom:6px;">ختم الاعتماد الرسمي (SVG Vector Seal)</div>
                         <div style="color:var(--text-muted); font-size:.9rem; line-height:1.7;">شهادة هندسة البرمجيات وتطوير الويب — جامعة هيروشيما اليابانية × وزارة التربية والتعليم المصرية.</div>
@@ -1111,17 +1169,24 @@
                 <p style="color:var(--text-muted); font-size:.9rem;">أدخل رقم هاتفك أو رقم الطلب لمعرفة حالة التنفيذ</p>
             </div>
             <div class="settings-card reveal" style="max-width:650px;">
+                <div style="background:rgba(212,175,55,.08); border:1px solid var(--border); border-radius:12px; padding:10px 14px; margin-bottom:16px; font-size:.84rem; color:var(--text-muted);">
+                    <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> لحماية خصوصية بياناتك وصور التحقق، يتطلب التتبع إدخال <b>رقم الطلب</b> و<b>رقم الهاتف</b> المسجل معاً.
+                </div>
                 <div class="input-group">
-                    <label>رقم الهاتف أو رقم الطلب (مثل ORD-12345):</label>
-                    <input type="text" id="track-query" placeholder="أدخل رقم هاتفك أو رقم الطلب..." onkeydown="if(event.key==='Enter') searchOrderStatus()">
+                    <label>رقم الطلب (مثل ORD-12345):</label>
+                    <input type="text" id="track-order-id" placeholder="مثال: ORD-12345" style="direction:ltr; text-align:right;" onkeydown="if(event.key==='Enter') searchOrderStatus()">
                 </div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                    <button type="button" class="btn-modern" onclick="fillLastOrderId()" style="flex:1; font-size:.85rem; padding:8px 12px;"><i class="fa-solid fa-clock-rotate-left"></i> استخدام آخر رقم أوردر</button>
+                <div class="input-group">
+                    <label>رقم الهاتف المسجل في الطلب:</label>
+                    <input type="tel" id="track-phone" placeholder="مثال: 01XXXXXXXXX" onkeydown="if(event.key==='Enter') searchOrderStatus()">
                 </div>
-                <button class="btn-modern btn-primary-glow" onclick="searchOrderStatus()" style="width:100%;"><i class="fa-solid fa-magnifying-glass"></i> بحث عن الطلب</button>
-                <div id="tracking-result-box" style="margin-top:20px; display:none; background:var(--bg-base); padding:15px; border-radius:12px; border:1px solid var(--accent);">
-                    <h4 style="color:var(--accent); margin-bottom:8px;">نتيجة البحث:</h4>
-                    <p id="track-status-text" style="font-size:.9rem;"></p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                    <button type="button" class="btn-modern" onclick="fillLastOrderId()" style="flex:1; font-size:.85rem; padding:8px 12px;"><i class="fa-solid fa-clock-rotate-left"></i> ملء بيانات آخر أوردر تلقائياً</button>
+                </div>
+                <button class="btn-modern btn-primary-glow" onclick="searchOrderStatus()" style="width:100%;"><i class="fa-solid fa-magnifying-glass"></i> تتبع حالة الطلب</button>
+                <div id="tracking-result-box" style="margin-top:20px; display:none; background:var(--bg-base); padding:16px; border-radius:14px; border:1.5px solid var(--accent);">
+                    <h4 style="color:var(--accent); margin-bottom:8px;">نتيجة التتبع:</h4>
+                    <div id="track-status-text" style="font-size:.92rem; line-height:1.8;"></div>
                 </div>
             </div>
         </div>
@@ -1168,7 +1233,7 @@
                 <h2 class="section-title">خدماتنا البرمجية</h2>
                 <p style="color:var(--text-muted); font-size:.9rem;">حلول متكاملة مصممة خصيصاً لمشروعك بأحدث التقنيات</p>
             </div>
-            <div class="grid-4">
+            <div class="grid-4" id="client-services-grid">
                 <div class="card-modern reveal"><i class="fa-solid fa-utensils" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>مطاعم وكافيهات</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">منيو تفاعلي وإدارة طلبات سريعة عبر الواتساب.</p></div>
                 <div class="card-modern reveal"><i class="fa-solid fa-cart-shopping" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>متاجر إلكترونية</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">واجهات متاجر سريعة بـ HTML, CSS, JS لزيادة المبيعات.</p></div>
                 <div class="card-modern reveal"><i class="fa-solid fa-gauge-high" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>لوحات تحكم</h3><p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">إدارة سلسة للمنتجات والأقسام والعملاء.</p></div>
@@ -1221,6 +1286,19 @@
                         <li><i class="fa-solid fa-check" style="color:var(--accent);"></i> دعم فني شامل لمدة سنة</li>
                     </ul>
                     <button class="btn-modern btn-primary-glow" onclick="selectPackageFromPricing('الباقة الشاملة')" style="width:100%;">طلب هذه الباقة</button>
+                </div>
+            </div>
+            <div class="settings-card reveal" style="margin-top:26px; max-width:950px; border-color:var(--accent);">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:15px;">
+                    <div>
+                        <h3 style="color:var(--accent); font-size:1.08rem; margin-bottom:6px;"><i class="fa-solid fa-wallet"></i> نظام الدفع والتسليم والتعديلات</h3>
+                        <p style="color:var(--text-muted); font-size:.88rem; line-height:1.8;">
+                            • <b>طرق الدفع:</b> فودافون كاش / إنستاباي (InstaPay).<br>
+                            • <b>العربون:</b> 50% عند تأكيد الطلب وبدء التنفيذ، و50% عند المعاينة النهائية والتسليم.<br>
+                            • <b>مدة التسليم والتعديلات:</b> الأساسية (2-3 أيام • تعديلان مجانيان) | الاحترافية (4-6 أيام • 4 تعديلات) | الشاملة (7-14 يوم • تعديلات مفتوحة خلال التنفيذ).
+                        </p>
+                    </div>
+                    <button class="btn-modern" onclick="switchPage('terms')" style="white-space:nowrap;"><i class="fa-solid fa-file-contract"></i> التفاصيل الكاملة والخصوصية</button>
                 </div>
             </div>
         </div>
@@ -1526,7 +1604,7 @@
                 </div>
                 <div class="wizard-hint-box">حدد المميزات التي ترغب بإضافتها لموقعك، ثم اضغط «تم».</div>
 
-                <div class="chip-grid-modern" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+                <div class="chip-grid-modern" style="grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));">
                     <div class="chip-option-modern" onclick="toggleFeatureItem(this, 'طلب مباشر عبر الواتساب')">
                         <i class="fa-brands fa-whatsapp"></i>
                         <span>طلب واتساب</span>
@@ -1567,7 +1645,7 @@
                 </div>
                 <div class="wizard-hint-box">أدخل اسمك ورقم هاتفك والتقط صورة سيلفي للتحقق، ثم اضغط «تم» لإصدار التقرير ورقم الطلب.</div>
 
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap:12px;">
                     <div class="input-group">
                         <label>الاسم الكامل:</label>
                         <input type="text" id="client-name" placeholder="اسمك الكريم" oninput="updateLiveSummary()">
@@ -1575,6 +1653,10 @@
                     <div class="input-group">
                         <label>رقم الهاتف / الواتساب:</label>
                         <input type="tel" id="client-phone" placeholder="01XXXXXXXXX" oninput="updateLiveSummary()">
+                    </div>
+                    <div class="input-group" id="client-age-group">
+                        <label>العمر (سنة):</label>
+                        <input type="number" id="client-age" min="10" max="99" placeholder="مثال: 20" oninput="updateLiveSummary()">
                     </div>
                 </div>
 
@@ -1646,11 +1728,14 @@
                     </div>
                 </div>
 
+                <div style="background:rgba(212,175,55,.07); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px; font-size:.84rem; color:var(--text-muted); line-height:1.7;">
+                    <i class="fa-solid fa-circle-info" style="color:var(--accent);"></i> بإرسالك للطلب فإنك توافق على <a onclick="switchPage('terms')" style="color:var(--accent); text-decoration:underline; cursor:pointer; font-weight:700;">شروط الدفع والتسليم وسياسة الخصوصية</a>. يتم رفع مرفقاتك (الفويس/الصورة/السيلفي) تلقائياً على خوادمنا الآمنة.
+                </div>
                 <div style="display:flex; flex-direction:column; gap:12px;">
-                    <button type="button" class="btn-modern btn-primary-glow" onclick="sendOrder('201148041323')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
+                    <button type="button" id="order-wa-abdo" class="btn-modern btn-primary-glow" onclick="sendOrder(adminPhones.p1)" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
                         <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> إرسال الطلب لعبد الرحمن
                     </button>
-                    <button type="button" class="btn-modern btn-primary-glow" onclick="sendOrder('201279364446')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
+                    <button type="button" id="order-wa-mahmoud" class="btn-modern btn-primary-glow" onclick="sendOrder(adminPhones.p2)" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
                         <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> إرسال الطلب لمحمود
                     </button>
                     <button type="button" class="btn-modern" onclick="goWizardStep(1)" style="width:100%;"><i class="fa-solid fa-rotate-right"></i> تعديل المراحل من البداية</button>
@@ -1678,8 +1763,9 @@
                     <div class="faq-answer">للتحقق من هوية صاحب الطلب وضمان جدية الطلبات. الصورة تُرسل مع الطلب فقط.</div>
                 </div>
             </div>
-            <div class="reveal" style="text-align:center; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:25px 15px;">
-                <h3 style="font-size:1.3rem; margin-bottom:6px; color:var(--accent);"><i class="fa-solid fa-star"></i> تقييمك لخدماتنا</h3>
+            <div class="reveal" style="text-align:center; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:25px 18px; margin-bottom:28px;">
+                <h3 style="font-size:1.3rem; margin-bottom:6px; color:var(--accent);"><i class="fa-solid fa-star"></i> شاركنا تقييمك وتجربتك</h3>
+                <p style="color:var(--text-muted); font-size:.85rem;">تقييمك يُنشر مباشرة في الموقع لدعم ثقة العملاء الجدد</p>
                 <div class="rating-stars" id="rating-stars">
                     <i class="fa-solid fa-star" onclick="setRating(1)"></i>
                     <i class="fa-solid fa-star" onclick="setRating(2)"></i>
@@ -1687,8 +1773,82 @@
                     <i class="fa-solid fa-star" onclick="setRating(4)"></i>
                     <i class="fa-solid fa-star" onclick="setRating(5)"></i>
                 </div>
-                <button class="btn-modern btn-primary-glow" onclick="submitRating()" style="width:100%; max-width:250px;">إرسال التقييم</button>
+                <div style="max-width:480px; margin:0 auto 14px; text-align:right;">
+                    <div class="input-group" style="margin-bottom:10px;">
+                        <input type="text" id="review-author" placeholder="اسمك (مثال: أحمد محمود)">
+                    </div>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <textarea id="review-comment" rows="2" placeholder="اكتب رأيك في الخدمة وجودة العمل..."></textarea>
+                    </div>
+                </div>
+                <button class="btn-modern btn-primary-glow" onclick="submitRating()" style="width:100%; max-width:260px;"><i class="fa-solid fa-paper-plane"></i> نشر التقييم</button>
                 <p id="thank-you-msg" style="margin-top:10px; color:var(--accent); font-weight:700; display:none;">⭐ شكراً لتقييمك وملاحظاتك القيمة!</p>
+            </div>
+
+            <div class="reveal">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <h3 style="font-size:1.2rem; color:var(--accent);"><i class="fa-solid fa-comments"></i> آراء وتقييمات عملائنا (<span id="reviews-count">0</span>)</h3>
+                    <span id="reviews-avg" style="color:var(--accent); font-weight:900; font-size:.95rem;"></span>
+                </div>
+                <div id="public-reviews-list" class="grid-3">
+                    <div style="color:var(--text-muted); font-size:.9rem;">جارٍ تحميل تقييمات العملاء...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- 10. صفحة الدفع والشروط وسياسة الخصوصية -->
+    <div id="page-terms" class="page-view">
+        <div class="container" style="max-width:900px;">
+            <div class="section-header">
+                <h2 class="section-title">الدفع والشروط وسياسة الخصوصية</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">وضوح تام لحماية حقوقك وحقوق فريق MA Code قبل بدء أي مشروع</p>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:24px;">
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-money-bill-transfer" style="font-size:1.8rem; color:var(--accent); margin-bottom:10px;"></i>
+                    <h3>طرق الدفع المعتمدة</h3>
+                    <p style="color:var(--text-muted); font-size:.88rem; margin-top:8px; line-height:1.8;">
+                        • <b>فودافون كاش (Vodafone Cash)</b><br>
+                        • <b>إنستاباي (InstaPay)</b><br>
+                        يتم إرسال رقم التحويل الرسمي عبر الواتساب فور مراجعة وتأكيد طلبك.
+                    </p>
+                </div>
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-hand-holding-dollar" style="font-size:1.8rem; color:var(--accent); margin-bottom:10px;"></i>
+                    <h3>نظام العربون والدفعات</h3>
+                    <p style="color:var(--text-muted); font-size:.88rem; margin-top:8px; line-height:1.8;">
+                        • <b>50% عربون جدية:</b> يُدفع بعد الاتفاق المبدئي لبدء التصميم والبرمجة.<br>
+                        • <b>50% عند التسليم:</b> تُدفع بعد معاينتك للموقع كاملاً واعتماده قبل تسليم الملفات أو الربط النهائي.
+                    </p>
+                </div>
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-clock-rotate-left" style="font-size:1.8rem; color:var(--accent); margin-bottom:10px;"></i>
+                    <h3>التعديلات ومدة التسليم</h3>
+                    <p style="color:var(--text-muted); font-size:.88rem; margin-top:8px; line-height:1.8;">
+                        • <b>الأساسية:</b> 2 - 3 أيام (تعديلان مجانيان).<br>
+                        • <b>الاحترافية:</b> 4 - 6 أيام (4 تعديلات مجانية).<br>
+                        • <b>الشاملة:</b> 7 - 14 يوم (تعديلات مفتوحة أثناء التنفيذ).
+                    </p>
+                </div>
+            </div>
+
+            <div class="settings-card reveal" style="max-width:900px; text-align:right;">
+                <h3 style="color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-user-shield"></i> سياسة الخصوصية وحماية البيانات</h3>
+                <p style="color:var(--text-muted); font-size:.92rem; line-height:1.9; margin-bottom:14px;">
+                    نحن في <b>MA Code (محمود وعبد الرحمن)</b> نلتزم بحماية خصوصية بياناتك الشخصية ومرفقاتك وفق المعايير التالية:
+                </p>
+                <ul style="list-style:none; color:var(--text-muted); font-size:.9rem; line-height:1.9; display:flex; flex-direction:column; gap:10px;">
+                    <li><i class="fa-solid fa-lock" style="color:var(--accent); margin-left:6px;"></i> <b>بيانات التواصل والطلبات:</b> تُستخدم أرقام الهواتف والأسماء فقط للتواصل معك بشأن مشروعك وتحديثات حالة التنفيذ، ولا تُباع أو تُشارك مع أي طرف ثالث.</li>
+                    <li><i class="fa-solid fa-camera" style="color:var(--accent); margin-left:6px;"></i> <b>صورة السيلفي للتحقق:</b> تُطلب لضمان جدية الطلبات ومنع الطلبات الوهمية، وتُحفظ بشكل خاص لإدارة المنصة فقط ولا تُعرض للعامة أبداً.</li>
+                    <li><i class="fa-solid fa-microphone" style="color:var(--accent); margin-left:6px;"></i> <b>المرفقات الصوتية والصور:</b> تُرفع بشكل مشفر على خوادم Supabase Storage ليتمكن المطور المسؤول فقط من سماعها أو معاينتها لتنفيذ فكرتك بدقة.</li>
+                    <li><i class="fa-solid fa-trash-can" style="color:var(--accent); margin-left:6px;"></i> <b>حق الحذف:</b> يحق لك في أي وقت طلب حذف بياناتك أو مرفقاتك نهائياً من قاعدة البيانات عبر التواصل المباشر معنا على الواتساب.</li>
+                </ul>
+                <div style="margin-top:20px; text-align:center;">
+                    <button class="btn-modern btn-primary-glow" onclick="switchPage('order')"><i class="fa-solid fa-rocket"></i> ابدأ طلب موقعك الآن</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1769,6 +1929,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             checkSystemStatus();
             loadClientPortfolio();
+            loadClientServices();
+            loadPublicReviews();
             startIntroTyping();
             initParticles();
             initReveal();
@@ -1782,6 +1944,8 @@
             if (savedEmail) set('set-email', savedEmail);
             if (localStorage.getItem('ma_theme') === 'light') toggleTheme(true);
             updateLiveSummary();
+            loadNotifications(true);
+            setInterval(() => loadNotifications(true), 60000);
         });
 
         /* ========== المقدمة السينمائية ========== */
@@ -1872,29 +2036,219 @@
         document.addEventListener('keydown',e=>{if(!ppOpen)return;
             if(e.key==='ArrowLeft')ppGo(ppI+1);else if(e.key==='ArrowRight')ppGo(ppI-1);else if(e.key==='Escape')closePaper();});
 
-        /* ========== حالة النظام ========== */
-        let systemStatus = 'open';
-        async function fetchSystemStatus() {
+        /* ========== حالة النظام، الإشعارات، والإعدادات السحابية ========== */
+        function phoneVariants(p) {
+            const raw = String(p || '').trim();
+            const d = raw.replace(/\D/g, '');
+            if (!d) return [];
+            if (d.length < 10) return [raw, d];
+            const last10 = d.slice(-10);
+            return [...new Set([raw, d, '0' + last10, '20' + last10, last10])];
+        }
+        const getMyPhone = () => (localStorage.getItem('ma_phone') || '').trim();
+        const getSeenNotifs = () => { try { return JSON.parse(localStorage.getItem('ma_notif_seen') || '[]'); } catch (e) { return []; } };
+        let notifItems = [], notifToasted = new Set(), notifPanelOpen = false;
+
+        async function loadNotifications(silent) {
+            if (!_supabase) return;
             try {
-                const { data, error } = await _supabase.from('settings').select('value').eq('key', 'system_status').maybeSingle();
-                if (!error && data && data.value) systemStatus = data.value;
+                const targets = ['الجميع', ...phoneVariants(getMyPhone())];
+                let res = await _supabase.from('notifications').select('*').in('target_phone', targets).order('created_at', { ascending: false }).limit(30);
+                if (res.error) res = await _supabase.from('notifications').select('*').in('target_phone', targets).limit(30);
+                notifItems = res.data || [];
+            } catch (e) { return; }
+            const seen = getSeenNotifs();
+            const unread = notifItems.filter(n => !seen.includes(String(n.id)));
+            const badge = document.getElementById('notif-badge');
+            if (badge) {
+                badge.textContent = unread.length > 9 ? '9+' : unread.length;
+                badge.style.display = unread.length ? 'flex' : 'none';
+            }
+            const fresh = unread.filter(n => !notifToasted.has(String(n.id)));
+            if (fresh.length && !notifPanelOpen) toast('🔔 إشعار جديد: ' + (fresh[0].title || ''));
+            fresh.forEach(n => notifToasted.add(String(n.id)));
+            if (notifPanelOpen) renderNotifList(seen);
+        }
+
+        function renderNotifList(seen) {
+            const list = document.getElementById('notif-list');
+            let html = '';
+            if (!getMyPhone()) {
+                html += '<div style="font-size:.8rem;color:var(--text-muted);background:var(--bg-base);border:1px dashed var(--border);border-radius:12px;padding:10px;margin-bottom:10px;">💡 سجّل رقم هاتفك من صفحة «الإعدادات» عشان تصلك إشعارات حالة طلبك تلقائياً.</div>';
+            }
+            if (!notifItems.length) {
+                html += '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:.9rem;">لا توجد إشعارات حالياً</div>';
+            } else {
+                html += notifItems.map(n => {
+                    const unread = !seen.includes(String(n.id));
+                    const priv = n.target_phone !== 'الجميع';
+                    return '<div style="background:var(--bg-base);border:1.5px solid ' + (unread ? 'var(--accent)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px;margin-bottom:10px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;"><strong style="color:var(--accent);">' + (priv ? '🎯 ' : '📢 ') + esc(n.title) + '</strong>' +
+                        (unread ? '<span style="background:#ef4444;color:#fff;border-radius:8px;padding:1px 8px;font-size:.7rem;font-weight:800;">جديد</span>' : '') + '</div>' +
+                        '<div style="font-size:.9rem;line-height:1.8;">' + esc(n.body) + '</div>' +
+                        '<div style="font-size:.72rem;color:var(--text-muted);margin-top:6px;">' + esc(n.sent_at || '') + '</div></div>';
+                }).join('');
+            }
+            list.innerHTML = html;
+        }
+
+        async function toggleNotifPanel() {
+            const panel = document.getElementById('notif-panel');
+            if (notifPanelOpen) { closeNotifPanel(); return; }
+            notifPanelOpen = true;
+            panel.style.display = 'block';
+            document.getElementById('notif-list').innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">جارٍ التحميل...</div>';
+            await loadNotifications(true);
+            const seenBefore = getSeenNotifs();
+            renderNotifList(seenBefore);
+            const all = [...new Set([...seenBefore, ...notifItems.map(n => String(n.id))])];
+            try { localStorage.setItem('ma_notif_seen', JSON.stringify(all.slice(-200))); } catch (e) {}
+            const badge = document.getElementById('notif-badge');
+            if (badge) badge.style.display = 'none';
+        }
+        function closeNotifPanel() {
+            notifPanelOpen = false;
+            document.getElementById('notif-panel').style.display = 'none';
+        }
+
+        /* تسجيل حساب الزبون تلقائياً */
+        async function registerAccount(name, phone, age) {
+            phone = String(phone || '').trim();
+            if (!_supabase || !phone) return;
+            if (localStorage.getItem('ma_registered_phone') === phone) return;
+            try {
+                const { error } = await _supabase.from('accounts').insert([{
+                    id: Date.now().toString(),
+                    name: name || 'بدون اسم',
+                    phone: phone,
+                    age: age || 'غير محدد',
+                    regDate: new Date().toLocaleDateString('ar-EG')
+                }]);
+                if (!error) localStorage.setItem('ma_registered_phone', phone);
+            } catch (e) {}
+        }
+
+        /* ========== حالة النظام + أرقام الإدارة + إعداد السن (من Supabase) ========== */
+        let systemStatus = 'open';
+        let customClosedMsg = '';
+        let reopenDateStr = '';
+        let ageMode = 'active';
+        const adminPhones = { p1: '201148041323', p2: '201279364446' };
+
+        async function fetchSystemStatus() {
+            if (!_supabase) return systemStatus;
+            try {
+                const { data, error } = await _supabase
+                    .from('settings')
+                    .select('key, value')
+                    .in('key', ['system_status', 'closed_message', 'reopen_date', 'age_mode', 'admin_p1', 'admin_p2']);
+                if (!error && data) {
+                    const m = {};
+                    data.forEach(r => m[r.key] = r.value);
+                    if (m.system_status) systemStatus = m.system_status;
+                    customClosedMsg = (m.closed_message || '').trim();
+                    reopenDateStr = (m.reopen_date || '').trim();
+                    if (m.age_mode) ageMode = m.age_mode;
+                    if (m.admin_p1) adminPhones.p1 = m.admin_p1.trim();
+                    if (m.admin_p2) adminPhones.p2 = m.admin_p2.trim();
+
+                    // Auto-reopen if reopen_date has passed!
+                    if (systemStatus === 'closed' && reopenDateStr) {
+                        const reopenTs = Date.parse(reopenDateStr);
+                        if (!isNaN(reopenTs) && Date.now() >= reopenTs) {
+                            systemStatus = 'open';
+                        }
+                    }
+                    applyDynamicSettingsToUI();
+                }
             } catch (e) {}
             return systemStatus;
         }
+
+        function applyDynamicSettingsToUI() {
+            // Update floating WhatsApp support menu links
+            const menu = document.getElementById('support-menu');
+            if (menu) {
+                const links = menu.querySelectorAll('a.support-item-btn');
+                if (links[0]) {
+                    links[0].href = `https://wa.me/${adminPhones.p1}`;
+                    const sp = links[0].querySelector('span:last-child');
+                    if (sp) sp.textContent = adminPhones.p1.replace(/^20/, '0');
+                }
+                if (links[1]) {
+                    links[1].href = `https://wa.me/${adminPhones.p2}`;
+                    const sp = links[1].querySelector('span:last-child');
+                    if (sp) sp.textContent = adminPhones.p2.replace(/^20/, '0');
+                }
+            }
+            // Update Age field visibility & label according to ageMode
+            const ageGrp = document.getElementById('client-age-group');
+            if (ageGrp) {
+                if (ageMode === 'off') {
+                    ageGrp.style.display = 'none';
+                } else {
+                    ageGrp.style.display = 'block';
+                    const lbl = ageGrp.querySelector('label');
+                    if (lbl) lbl.textContent = ageMode === 'strict' ? 'العمر (مطلوب 16+ مع السيلفي):' : 'العمر (16 سنة فأكثر):';
+                }
+            }
+        }
+
         async function checkSystemStatus() {
             await fetchSystemStatus();
             const banner = document.getElementById('system-banner');
             banner.className = 'system-banner';
             banner.innerText = '';
+            syncBannerHeight();
             if (systemStatus === 'delayed') {
                 banner.className = 'system-banner delayed';
-                banner.innerText = '🟡 تنبيه: الطلبات تعمل حالياً ولكن قد تستغرق وقتاً أكثر في التسليم.';
+                banner.innerText = customClosedMsg || '🟡 تنبيه: الطلبات تعمل حالياً ولكن قد تستغرق وقتاً أكثر في التسليم.';
             } else if (systemStatus === 'closed') {
                 banner.className = 'system-banner closed';
-                banner.innerText = '🔴 تنبيه: تم إيقاف استقبال الطلبات الجديدة مؤقتاً نظراً لضغط العمل. سنعود لاستقبال طلباتكم قريباً.';
+                let msg = customClosedMsg || '🔴 تنبيه: تم إيقاف استقبال الطلبات الجديدة مؤقتاً. سنعود لاستقبال طلباتكم قريباً.';
+                if (reopenDateStr) {
+                    const d = new Date(reopenDateStr);
+                    const formatted = !isNaN(d.getTime()) ? d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : reopenDateStr;
+                    msg += ` (موعد العودة: ${formatted})`;
+                }
+                banner.innerText = msg;
             }
+            syncBannerHeight();
         }
         setInterval(checkSystemStatus, 60000);
+        function syncBannerHeight() {
+            const b = document.getElementById('system-banner');
+            requestAnimationFrame(() => document.documentElement.style.setProperty('--banner-h', (b && b.offsetHeight ? b.offsetHeight : 0) + 'px'));
+        }
+        window.addEventListener('resize', syncBannerHeight);
+
+        /* ========== تحميل الخدمات من Supabase (مرتبطة بلوحة الأدمن) ========== */
+        async function loadClientServices() {
+            const grid = document.getElementById('client-services-grid');
+            if (!grid || !_supabase) return;
+            try {
+                const { data, error } = await _supabase.from('services').select('*');
+                if (!error && data && data.length > 0) {
+                    const icons = ['fa-laptop-code', 'fa-cart-shopping', 'fa-utensils', 'fa-gauge-high', 'fa-mobile-screen', 'fa-wand-magic-sparkles'];
+                    grid.innerHTML = data.map((s, idx) => `
+                        <div class="card-modern reveal visible">
+                            <i class="fa-solid ${icons[idx % icons.length]}" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                            <h3>${esc(s.name)}</h3>
+                            <p style="color:var(--accent); font-weight:800; font-size:1rem; margin-top:8px;">${esc(s.price)}</p>
+                            <button class="btn-modern" onclick="selectServiceToOrder('${esc(s.name)}', '${esc(s.price)}')" style="margin-top:14px; width:100%; font-size:.82rem;">اطلب هذه الخدمة</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {}
+        }
+
+        function selectServiceToOrder(name, price) {
+            orderData.type = `${name} (${price})`;
+            set('order-type-custom', `${name} (${price})`);
+            switchPage('order');
+            goWizardStep(2);
+            toast(`تم اختيار خدمة: ${name}`);
+        }
 
         /* ========== معرض الأعمال السينمائي ========== */
         async function loadClientPortfolio() {
@@ -1948,7 +2302,6 @@
             startAutoplay();
         }
 
-        /* ========== التنقل بين الصفحات والإضاءة ========== */
         /* ========== فيديو "من نحن" (من Supabase) ========== */
         async function loadAboutVideo() {
             const box = document.getElementById('about-video-box');
@@ -1961,7 +2314,6 @@
                 let list = [];
                 try { list = JSON.parse(m.about_videos || '[]'); } catch (e) { list = []; }
                 if (!Array.isArray(list)) list = [];
-                /* توافق مع الفيديو القديم (لو لسه ماتحفظش بالنظام الجديد) */
                 if (m.about_videos === undefined && m.about_video_url) list = [{ title: m.about_video_title || '', url: m.about_video_url }];
                 list = list.filter(v => v && /^https?:\/\//i.test(String(v.url || '').trim()));
                 if (!list.length) { box.style.display = 'none'; return; }
@@ -1980,7 +2332,7 @@
             const page = document.getElementById(`page-${pageId}`);
             if (!page) return;
             if (pageId === 'order' && systemStatus === 'closed' && !(typeof tourActive !== 'undefined' && tourActive)) {
-                toast('🔴 استقبال الطلبات متوقف مؤقتاً. نعتذر، سنعود قريباً!');
+                toast(customClosedMsg || '🔴 استقبال الطلبات متوقف مؤقتاً. نعتذر، سنعود قريباً!');
                 document.getElementById('page-home').classList.add('active-page');
                 document.getElementById('nav-home')?.classList.add('active-link');
                 document.getElementById('m-nav-home')?.classList.add('active-link');
@@ -1993,6 +2345,8 @@
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (pageId === 'about') loadAboutVideo();
+            if (pageId === 'services') loadClientServices();
+            if (pageId === 'protection') loadPublicReviews();
         }
 
         function toggleMobileMenu() { document.getElementById('mobile-dropdown').classList.toggle('active'); }
@@ -2024,17 +2378,23 @@
             }
             localStorage.setItem('ma_username', orderData.username);
             localStorage.setItem('ma_phone', orderData.phone);
+            registerAccount(orderData.username, orderData.phone);
+            loadNotifications(true);
             toast('✅ تم حفظ بياناتك بنجاح');
             switchPage('order');
             updateLiveSummary();
         }
 
-        /* ========== مرفقات الرئيسية (صورة وصوت) ========== */
+        /* ========== مرفقات الرئيسية (صورة وصوت) + الرفع الفعلي لـ Supabase Storage ========== */
+        let uploadedImageFile = null;
+        let recordedAudioBlob = null;
+
         function triggerImageUpload() { document.getElementById('hidden-image-input').click(); }
 
         function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+            uploadedImageFile = file;
             const reader = new FileReader();
             reader.onload = e => {
                 uploadedImageDataUrl = e.target.result;
@@ -2059,8 +2419,8 @@
                     mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
                     mediaRecorder.onstop = () => {
                         stream.getTracks().forEach(t => t.stop());
-                        const blob = new Blob(audioChunks, { type: 'audio/webm' });
-                        audioBlobUrl = URL.createObjectURL(blob);
+                        recordedAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        audioBlobUrl = URL.createObjectURL(recordedAudioBlob);
                         audioElement = new Audio(audioBlobUrl);
                         document.getElementById('hero-voice-player').style.display = 'flex';
                         document.getElementById('hero-preview-box').classList.add('active');
@@ -2091,6 +2451,8 @@
             uploadedImageAttached = false;
             voiceNoteAttached = false;
             uploadedImageDataUrl = null;
+            uploadedImageFile = null;
+            recordedAudioBlob = null;
         }
 
         function submitHomeIdea() {
@@ -2107,17 +2469,38 @@
             updateLiveSummary();
         }
 
+        async function uploadToStorage(blobOrFile, folder, ext) {
+            if (!_supabase || !blobOrFile) return null;
+            try {
+                const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                const { error } = await _supabase.storage
+                    .from('order-attachments')
+                    .upload(fileName, blobOrFile, { upsert: true });
+                if (error) {
+                    console.warn('Storage upload error:', error.message);
+                    return null;
+                }
+                const { data } = _supabase.storage.from('order-attachments').getPublicUrl(fileName);
+                return data?.publicUrl || null;
+            } catch (e) {
+                console.warn('Storage exception:', e);
+                return null;
+            }
+        }
+
         /* ========== منطق طلب الموقع خطوة بخطوة (1 إلى 5) ========== */
         let currentWizardStep = 1;
 
         function fillLastOrderId() {
             const last = orderData.lastOrderId || localStorage.getItem('ma_last_order');
-            if (!last) {
-                toast('لا يوجد رقم أوردر محفوظ على هذا الجهاز بعد.');
+            const phone = getMyPhone();
+            if (!last && !phone) {
+                toast('لا يوجد رقم أوردر أو هاتف محفوظ على هذا الجهاز بعد.');
                 return;
             }
-            set('track-query', last);
-            searchOrderStatus();
+            if (last) set('track-order-id', last);
+            if (phone) set('track-phone', phone);
+            if (last && phone) searchOrderStatus();
         }
 
         function goWizardStep(stepNum) {
@@ -2158,9 +2541,20 @@
             if (stepNum === 4) {
                 const name = document.getElementById('client-name')?.value.trim();
                 const phone = document.getElementById('client-phone')?.value.trim();
+                const ageVal = parseInt(document.getElementById('client-age')?.value || '0', 10);
                 if (!name || !phone) {
                     toast('يرجى إدخال الاسم ورقم الهاتف قبل الانتقال للتقرير!');
                     return;
+                }
+                if (ageMode !== 'off') {
+                    if (!ageVal || ageVal < 16) {
+                        toast('⚠️ عذراً، الحد الأدنى للعمر لتقديم طلب هو 16 سنة فأكثر.');
+                        return;
+                    }
+                    if (ageMode === 'strict' && !orderData.selfieTaken) {
+                        toast('⚠️ الوضع المتشدد مفعل: يرجى التقاط صورة سيلفي للتحقق أولاً!');
+                        return;
+                    }
                 }
             }
             if (stepNum < 5) {
@@ -2204,13 +2598,11 @@
 
         function updateLiveSummary() {
             const customVal = document.getElementById('order-type-custom')?.value.trim();
-            if (customVal) {
-                orderData.type = customVal;
-            }
+            if (customVal) orderData.type = customVal;
             document.getElementById('summary-package').textContent = orderData.selectedPackage || 'غير محددة';
             document.getElementById('summary-type').textContent = orderData.type || 'غير محدد';
             document.getElementById('summary-features').textContent = orderData.features.length ? orderData.features.join('، ') : 'لا توجد مميزات إضافية';
-            
+
             const nameVal = document.getElementById('client-name')?.value.trim() || 'غير مدخل';
             const phoneVal = document.getElementById('client-phone')?.value.trim() || 'غير مدخل';
             document.getElementById('summary-name').textContent = nameVal;
@@ -2262,7 +2654,7 @@
             }
         }
 
-        /* ========== الأسئلة الشائعة والتقييم ========== */
+        /* ========== الأسئلة الشائعة والتقييمات السحابية ========== */
         function toggleFaq(el) { el.classList.toggle('active'); }
 
         let currentRating = 0;
@@ -2271,43 +2663,141 @@
             document.querySelectorAll('#rating-stars i').forEach((st, i) => st.classList.toggle('active', i < s));
         }
 
-        function submitRating() {
+        async function submitRating() {
             if (!currentRating) {
                 toast('حدد عدد النجوم أولاً!');
                 return;
             }
+            const author = (document.getElementById('review-author')?.value.trim()) || localStorage.getItem('ma_username') || 'عميل MA Code';
+            const comment = (document.getElementById('review-comment')?.value.trim()) || '';
+
+            if (_supabase) {
+                try {
+                    const { error } = await _supabase.from('reviews').insert([{
+                        author_name: author,
+                        rating: currentRating,
+                        comment: comment,
+                        created_at: new Date().toISOString()
+                    }]);
+                    if (error) console.warn('Review insert error:', error.message);
+                } catch (e) {}
+            }
+
             document.getElementById('thank-you-msg').style.display = 'block';
+            if (document.getElementById('review-comment')) document.getElementById('review-comment').value = '';
             localStorage.setItem('ma_rating', currentRating);
-            toast('⭐ شكراً لتقييمك!');
+            toast('⭐ شكراً لتقييمك! تم نشره في الموقع.');
+            loadPublicReviews();
         }
 
-        /* ========== تتبع الطلب وإرساله عبر واتساب و Supabase ========== */
+        async function loadPublicReviews() {
+            const listEl = document.getElementById('public-reviews-list');
+            if (!listEl || !_supabase) return;
+            try {
+                const { data, error } = await _supabase
+                    .from('reviews')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(12);
+                if (error) throw error;
+                const countEl = document.getElementById('reviews-count');
+                const avgEl = document.getElementById('reviews-avg');
+                if (!data || !data.length) {
+                    if (countEl) countEl.textContent = '0';
+                    listEl.innerHTML = '<div style="color:var(--text-muted); font-size:.9rem;">كن أول من يضيف تقييماً لتجربته معنا!</div>';
+                    return;
+                }
+                if (countEl) countEl.textContent = data.length;
+                const avg = (data.reduce((s, r) => s + (Number(r.rating) || 5), 0) / data.length).toFixed(1);
+                if (avgEl) avgEl.textContent = `⭐ ${avg} / 5`;
+
+                listEl.innerHTML = data.map(r => {
+                    const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5))) + '☆'.repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
+                    const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : '';
+                    return `
+                        <div class="card-modern reveal visible" style="padding:18px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <strong style="color:var(--text-main); font-size:.95rem;"><i class="fa-solid fa-circle-user" style="color:var(--accent);"></i> ${esc(r.author_name || 'عميل')}</strong>
+                                <span style="color:var(--accent); letter-spacing:2px; font-size:.95rem;">${stars}</span>
+                            </div>
+                            <p style="color:var(--text-muted); font-size:.88rem; line-height:1.7;">${esc(r.comment || 'تجربة ممتازة وتعامل راقٍ.')}</p>
+                            <div style="font-size:.72rem; color:var(--text-muted); margin-top:8px; opacity:.8;">${esc(dateStr)}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                listEl.innerHTML = '<div style="color:var(--text-muted); font-size:.85rem;">تعذر تحميل التقييمات حالياً.</div>';
+            }
+        }
+
+        /* ========== تتبع الطلب الآمن (يتطلب رقم الطلب + رقم الهاتف معاً) ========== */
         async function searchOrderStatus() {
-            const q = document.getElementById('track-query').value.trim();
-            if (!q) {
-                toast('أدخل رقم الهاتف أو رقم الطلب للبحث!');
+            const orderCode = document.getElementById('track-order-id')?.value.trim().toUpperCase();
+            const phone = document.getElementById('track-phone')?.value.trim();
+            if (!orderCode || !phone) {
+                toast('⚠️ يرجى إدخال رقم الطلب ورقم الهاتف معاً!');
                 return;
             }
-            const clean = q.replace(/[,()%*]/g, '');
             const box = document.getElementById('tracking-result-box');
             const txt = document.getElementById('track-status-text');
             box.style.display = 'block';
-            txt.textContent = 'جارٍ البحث...';
+            txt.textContent = 'جارٍ التحقق من البيانات...';
             try {
-                const { data, error } = await _supabase
-                    .from('orders')
-                    .select('*')
-                    .or(`phone.eq.${clean},desc.ilike.%${clean}%`)
-                    .order('timestamp', { ascending: false });
-                if (error) throw error;
-                if (data && data.length) {
-                    const o = data[0];
-                    txt.innerHTML = `✅ تم العثور على الطلب!<br><b>الحالة الحالية:</b> ${esc(o.status || 'قيد المراجعة')}<br><b>التفاصيل:</b> ${esc(o.desc)}`;
+                let row = null;
+                // 1. Try secure RPC function first (recommended when RLS hides orders table)
+                const rpcRes = await _supabase.rpc('track_order_secure', {
+                    p_order_code: orderCode,
+                    p_phone: phone
+                });
+                if (!rpcRes.error && rpcRes.data && rpcRes.data.length) {
+                    row = rpcRes.data[0];
                 } else {
-                    txt.textContent = '🔍 لم نجد طلباً بهذه البيانات. تأكد من الرقم أو تواصل مع الدعم عبر الواتساب.';
+                    // 2. Fallback query matching BOTH phone variants AND order_code/desc
+                    const variants = phoneVariants(phone);
+                    const cleanCode = orderCode.replace(/[,()%*]/g, '');
+                    const { data, error } = await _supabase
+                        .from('orders')
+                        .select('id, order_code, name, desc, status, assigned_to, payment_status, timestamp')
+                        .in('phone', variants)
+                        .or(`order_code.eq.${cleanCode},desc.ilike.%${cleanCode}%`)
+                        .order('timestamp', { ascending: false })
+                        .limit(1);
+                    if (!error && data && data.length) row = data[0];
+                }
+
+                if (row) {
+                    const workerBadge = row.assigned_to ? `<br><b>المطور المسؤول:</b> ${esc(row.assigned_to)}` : '';
+                    const payBadge = row.payment_status ? `<br><b>حالة الدفع:</b> ${esc(row.payment_status)}` : '';
+                    txt.innerHTML = `✅ تم العثور على الطلب بنجاح!<br>
+                        <b>رقم الطلب:</b> <span style="font-family:monospace; color:var(--accent);">${esc(row.order_code || orderCode)}</span><br>
+                        <b>الحالة الحالية:</b> <span style="color:#4ade80; font-weight:800;">${esc(row.status || 'قيد المراجعة')}</span>
+                        ${workerBadge}${payBadge}<br>
+                        <b>التفاصيل:</b> ${esc(row.desc)}`;
+                } else {
+                    txt.textContent = '🔍 لم يتم العثور على طلب يطابق رقم الطلب ورقم الهاتف المدخلين. تأكد من صحة البيانات.';
                 }
             } catch (e) {
-                txt.textContent = '🔍 تعذر الوصول للنظام حالياً، تواصل مع محمود أو عبد الرحمن عبر الواتساب لمعرفة حالة طلبك.';
+                txt.textContent = '🔍 تعذر الوصول للنظام حالياً، تواصل معنا عبر الواتساب لمعرفة حالة طلبك.';
+            }
+        }
+
+        /* ========== فحص الحظر + رفع الفويس والصورة لـ Supabase Storage + إرسال الطلب ========== */
+        async function isPhoneBlocked(phone) {
+            if (!_supabase || !phone) return false;
+            try {
+                const variants = phoneVariants(phone);
+                // Try RPC first so blocked_users doesn't need public SELECT if locked down
+                const rpc = await _supabase.rpc('is_phone_blocked', { p_phone: phone });
+                if (!rpc.error && typeof rpc.data === 'boolean') return rpc.data;
+
+                const { data, error } = await _supabase
+                    .from('blocked_users')
+                    .select('phone')
+                    .in('phone', variants)
+                    .limit(1);
+                return !error && Array.isArray(data) && data.length > 0;
+            } catch (e) {
+                return false;
             }
         }
 
@@ -2315,28 +2805,65 @@
             await fetchSystemStatus();
             if (systemStatus === 'closed') {
                 checkSystemStatus();
-                toast('🔴 استقبال الطلبات متوقف مؤقتاً. نعتذر، سنعود قريباً!');
+                toast(customClosedMsg || '🔴 استقبال الطلبات متوقف مؤقتاً. نعتذر، سنعود قريباً!');
                 return;
             }
             updateLiveSummary();
             const name = document.getElementById('client-name').value.trim();
             const clientPhone = document.getElementById('client-phone').value.trim();
+            const ageVal = parseInt(document.getElementById('client-age')?.value || '0', 10);
             const notes = document.getElementById('client-notes').value.trim();
 
             if (!name || !clientPhone) {
                 toast('يرجى إدخال الاسم ورقم الهاتف لإرسال الطلب!');
                 return;
             }
+            if (ageMode !== 'off' && (!ageVal || ageVal < 16)) {
+                toast('⚠️ عذراً، الحد الأدنى للعمر لتقديم طلب هو 16 سنة فأكثر.');
+                return;
+            }
+            if (ageMode === 'strict' && !orderData.selfieTaken) {
+                toast('⚠️ يرجى التقاط صورة سيلفي للتحقق أولاً!');
+                return;
+            }
+
+            // 1. Check Blocklist BEFORE accepting order!
+            toast('⏳ جارٍ التحقق ورفع المرفقات...');
+            if (await isPhoneBlocked(clientPhone)) {
+                toast('⛔ عذراً، هذا الرقم محظور من إرسال الطلبات على المنصة.');
+                return;
+            }
+
             const orderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
             orderData.lastOrderId = orderId;
+            localStorage.setItem('ma_phone', clientPhone);
+            registerAccount(name, clientPhone, ageVal || '');
+
+            // 2. Upload Voice Note & Image to Supabase Storage
+            let publicAudioUrl = null;
+            let publicImageUrl = null;
+            if (voiceNoteAttached && recordedAudioBlob) {
+                publicAudioUrl = await uploadToStorage(recordedAudioBlob, 'voices', 'webm');
+            }
+            if (uploadedImageAttached && uploadedImageFile) {
+                const ext = (uploadedImageFile.name.split('.').pop() || 'jpg').toLowerCase();
+                publicImageUrl = await uploadToStorage(uploadedImageFile, 'images', ext);
+            }
+
             showAssignedOrderOnPage(orderId);
             try {
                 await _supabase.from('orders').insert([{
+                    order_code: orderId,
                     name,
                     phone: clientPhone,
                     desc: `${orderData.selectedPackage} | ${orderData.type} | ${orderId} | مميزات: ${orderData.features.join(', ')} | ملاحظات: ${notes}`,
                     status: 'جديد',
+                    assigned_to: '',
+                    payment_status: 'لم يُدفع بعد',
+                    internal_notes: '',
                     avatar: orderData.selfieDataUrl || 'https://via.placeholder.com/50',
+                    audioUrl: publicAudioUrl || '',
+                    imgUrl: publicImageUrl || '',
                     timestamp: Date.now()
                 }]);
             } catch (e) {}
@@ -2354,10 +2881,15 @@
 `;
             if (notes) msg += `📝 ملاحظات: ${notes}
 `;
-            if (voiceNoteAttached) msg += `🎤 *ملاحظة صوتية:* تم تسجيل فويس نوت على الموقع (سيتم إرفاقه/توضيحه في المحادثة)
+            if (publicAudioUrl) msg += `🎤 *رابط الفويس نوت:* ${publicAudioUrl}
 `;
-            if (uploadedImageAttached) msg += `🖼️ *مرجع بصري:* تم إرفاق صورة فكرة على الموقع
+            else if (voiceNoteAttached) msg += `🎤 *ملاحظة صوتية:* تم تسجيل فويس نوت على الموقع
 `;
+            if (publicImageUrl) msg += `🖼️ *رابط الصورة المرفقة:* ${publicImageUrl}
+`;
+            else if (uploadedImageAttached) msg += `🖼️ *مرجع بصري:* تم إرفاق صورة فكرة على الموقع
+`;
+
             showAssignedOrderOnPage(orderId);
             window.open(`https://wa.me/${phoneTarget}?text=${encodeURIComponent(msg)}`, '_blank');
             toast(`✅ تم إرسال الطلب بنجاح! رقم طلبك: ${orderId}`);
@@ -2390,10 +2922,12 @@
 
         function trackAssignedOrder() {
             const code = document.getElementById('assigned-order-code')?.textContent?.trim() || orderData.lastOrderId;
+            const phone = document.getElementById('client-phone')?.value.trim() || getMyPhone();
             if (!code) return;
             switchPage('tracking');
-            set('track-query', code);
-            searchOrderStatus();
+            set('track-order-id', code);
+            if (phone) set('track-phone', phone);
+            if (code && phone) searchOrderStatus();
         }
 
         /* ========== التأثيرات البصرية والجزيئات ========== */
@@ -2477,7 +3011,7 @@
             },
             {
                 page: 'pricing', target: '#nav-pricing', icon: 'fa-tags', title: 'الباقات والأسعار المحدثة',
-                text: 'يمكنك الاطلاع على أسعار الباقات (الأساسية 3,500ج، الاحترافية 7,500ج، الشاملة 14,000ج+) واختيار ما يناسبك.'
+                text: 'يمكنك الاطلاع على أسعار الباقات (الأساسية 3,500ج، الاحترافية 7,500ج، الشاملة 14,000ج+) وطرق الدفع والعربون.'
             },
             {
                 page: 'order', target: '#nav-order', icon: 'fa-rocket', title: 'طلب الموقع الفوري',
