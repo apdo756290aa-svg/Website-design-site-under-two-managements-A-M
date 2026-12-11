@@ -2338,7 +2338,7 @@
                     <div class="pf-cover-aurora"><span></span><span></span><span></span></div>
                     <div class="pf-cover-grid"></div>
                     <button class="pf-cover-btn" onclick="pfPick('cover')"><i class="fa-solid fa-image"></i> تغيير الغلاف</button>
-                    <div class="pf-cover-mark">&lt;/&gt; MA CODE — 2026</div>
+                    <div class="pf-cover-mark">&lt;/&gt; 2026</div>
                 </div>
 
                 <div class="pf-head">
@@ -2352,7 +2352,7 @@
                     </div>
 
                     <div class="pf-identity">
-                        <h1 class="pf-name" id="pf-name"><span id="pf-name-t">MA Code</span><span class="pf-badge-slot" id="pf-name-badge"></span></h1>
+                        <h1 class="pf-name" id="pf-name"><span id="pf-name-t">زائر</span><span class="pf-badge-slot" id="pf-name-badge"></span></h1>
                         <div class="pf-role" id="pf-role">نخبة التطوير والحلول البرمجية</div>
                         <p class="pf-tagline" id="pf-tagline">إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.</p>
                         <div class="pf-badges">
@@ -3401,6 +3401,16 @@
             verified: true
         };
         const PF_LS = { profile: 'ma_profile_v1', reviews: 'ma_reviews_v1', orders: 'ma_my_orders_v1' };
+        /* اسم صاحب الملف: الاسم اللي المستخدم بيكتبه في الموقع، والزائر الجديد بياخد اسم محايد */
+        const PF_GUEST_NAME = 'زائر';
+        function pfDisplayName() {
+            const n = String(pfProfile.name || '').trim();
+            return (!n || n === PF_BRAND) ? PF_GUEST_NAME : n;
+        }
+        function pfDisplayRole() {
+            const r = String(pfProfile.role || '').trim();
+            return (!r || r === PF_DEFAULT.role) ? '' : r;
+        }
         let pfProfile = Object.assign({}, PF_DEFAULT);
         let pfReviews = [], pfOrders = [], pfPickMode = 'avatar', pfStars = 5, pfCurrentTab = 'reviews';
 
@@ -3434,16 +3444,17 @@
             const p = pfProfile;
             const nameT = document.getElementById('pf-name-t');
             const nameBadge = document.getElementById('pf-name-badge');
-            if (nameT) nameT.textContent = PF_BRAND;
+            if (nameT) nameT.textContent = pfDisplayName();
             if (nameBadge) nameBadge.innerHTML = p.verified ? VERIFIED_BADGE : '';
-            document.getElementById('pf-role').textContent = p.role || '';
+            const roleEl = document.getElementById('pf-role');
+            if (roleEl) { const rRole = pfDisplayRole(); roleEl.textContent = rRole; roleEl.style.display = rRole ? '' : 'none'; }
             document.getElementById('pf-tagline').innerHTML = String(PF_BRAND_TAG || '')
                 .split(/\s+/).filter(Boolean)
                 .map(w => `<span class="pf-w">${esc(w)}</span>`).join(' ');
 
             const initial = document.getElementById('pf-avatar-initial');
             const img = document.getElementById('pf-avatar-img');
-            initial.textContent = PF_BRAND.charAt(0);
+            initial.textContent = pfDisplayName().charAt(0);
             const avatarSrc = String(p.avatar || '').trim() || PF_DEFAULT_AVATAR;
             img.onerror = function () { img.style.display = 'none'; img.removeAttribute('src'); initial.style.display = 'block'; };
             img.onload = function () { img.style.display = 'block'; initial.style.display = 'none'; };
@@ -3460,7 +3471,7 @@
             wa.href = digits ? `https://wa.me/20${digits.replace(/^20/, '')}` : 'https://wa.me/201279364446';
 
             const rows = [
-                ['fa-user', 'الاسم', p.name || '—'],
+                ['fa-user', 'الاسم', pfDisplayName()],
                 ['fa-briefcase', 'الشغل', p.role || '—'],
                 ['fa-location-dot', 'المدينة', p.city || '—'],
                 ['fa-phone', 'واتساب', p.phone || '—'],
