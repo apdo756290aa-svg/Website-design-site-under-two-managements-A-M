@@ -2354,7 +2354,7 @@
                     <div class="pf-identity">
                         <h1 class="pf-name" id="pf-name"><span id="pf-name-t">MA Code</span><span class="pf-badge-slot" id="pf-name-badge"></span></h1>
                         <div class="pf-role" id="pf-role">نخبة التطوير والحلول البرمجية</div>
-                        <p class="pf-tagline" id="pf-tagline">بابني مواقع سريعة وواضحة تخلّي شغل أي حد يبان جد.</p>
+                        <p class="pf-tagline" id="pf-tagline">إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.</p>
                         <div class="pf-badges">
                             <span class="pf-badge gold"><i class="fa-solid fa-certificate"></i> معتمد من جامعة هيروشيما</span>
                             <span class="pf-badge"><i class="fa-solid fa-shield-halved"></i> التربية والتعليم المصرية</span>
@@ -3387,10 +3387,11 @@
            الملف الشخصي (نمط فيسبوك) — البيانات والتشغيل
            ========================================================== */
         const PF_BRAND = 'MA Code';
+        const PF_BRAND_TAG = 'إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.';
         const PF_DEFAULT = {
             name: PF_BRAND,
             role: 'نخبة التطوير والحلول البرمجية',
-            bio: 'بابني مواقع سريعة وواضحة تخلّي شغل أي حد يبان جد.',
+            bio: 'إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.',
             phone: '01279364446',
             email: '',
             city: 'الإسكندرية، مصر',
@@ -3436,7 +3437,7 @@
             if (nameT) nameT.textContent = PF_BRAND;
             if (nameBadge) nameBadge.innerHTML = p.verified ? VERIFIED_BADGE : '';
             document.getElementById('pf-role').textContent = p.role || '';
-            document.getElementById('pf-tagline').innerHTML = String(p.bio || '')
+            document.getElementById('pf-tagline').innerHTML = String(PF_BRAND_TAG || '')
                 .split(/\s+/).filter(Boolean)
                 .map(w => `<span class="pf-w">${esc(w)}</span>`).join(' ');
 
@@ -3486,7 +3487,7 @@
             },
             {
                 name: 'عبد الرحمن',
-                role: 'مؤسس MA Code — تطوير ومتابعة العملاء',
+                role: 'مؤسس MA Code — مطور مواقع ومتاجر',
                 bio: 'مسؤول المتابعة والتسليم، وبيتابع كل طلب من أول رسالة لحد ما الموقع يشتغل.',
                 photo: '', whatsapp: '01148041323', email: '', social: '', verified: true  /* photo مقصود: مفيش صورة لسه، فالكارت بيعرض الحرف الأول */
             }
