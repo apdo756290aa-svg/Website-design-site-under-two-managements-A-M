@@ -5238,6 +5238,8 @@ async function acctLogout() {
     acctUser = null;
     /* بعد الخروج مفيش بيانات حد تفضل ظاهرة على الجهاز */
     try { localStorage.removeItem('ma_phone'); localStorage.removeItem('ma_username'); } catch (e) {}
+    /* الخروج الوحيد اللي بيمسح الجلسة المحفوظة */
+    try { localStorage.removeItem('ma_session_backup'); } catch (e) {}
     acctRender();
     toast('خرجت من حسابك');
 }
@@ -5245,7 +5247,27 @@ async function acctLogout() {
 (function acctInit() {
     if (!_supabase) return;
     const AUTH_KEY = 'sb-qmvnobnkzdqgasollkzv-auth-token';
+    const BACKUP_KEY = 'ma_session_backup';
     const apply = (session) => { acctUser = session ? session.user : null; acctRender(); };
+    /* نسخة احتياطية من توكن التجديد: لو المكتبة مسحت الجلسة بعد محاولة تجديد فاشلة
+       (نت ضعيف مثلًا) بنرجّعها بدل ما نطلب منه يدخل تاني — ما لم يكن هو اللي ضغط خروج */
+    const saveBackup = (session) => {
+        try {
+            if (session && session.refresh_token) {
+                localStorage.setItem(BACKUP_KEY, JSON.stringify({ refresh_token: session.refresh_token, at: Date.now() }));
+            }
+        } catch (e) {}
+    };
+    const readBackup = () => {
+        try {
+            const raw = localStorage.getItem(BACKUP_KEY);
+            if (!raw) return null;
+            const b = JSON.parse(raw);
+            if (!b || !b.refresh_token) return null;
+            if (b.at && (Date.now() - b.at) > 30 * 24 * 3600 * 1000) return null;
+            return b;
+        } catch (e) { return null; }
+    };
     (async () => {
         let session = null;
         try {
@@ -5271,13 +5293,25 @@ async function acctLogout() {
                     }
                 } catch (e) {}
             }
+            /* آخر محاولة: النسخة الاحتياطية من توكن التجديد */
+            if (!session) {
+                const b = readBackup();
+                if (b) {
+                    try {
+                        const r = await _supabase.auth.refreshSession({ refresh_token: b.refresh_token });
+                        if (r && r.data && r.data.session) session = r.data.session;
+                        else localStorage.removeItem(BACKUP_KEY);
+                    } catch (e) { try { localStorage.removeItem(BACKUP_KEY); } catch (e2) {} }
+                }
+            }
         } catch (e) { session = null; }
+        if (session) saveBackup(session);
         apply(session);
     })();
     try {
         _supabase.auth.onAuthStateChange((evt, session) => {
             /* الرسم بيتأخر لحظة لأن استدعاء Supabase جوه الكولباك بيعمل قفل */
-            setTimeout(() => { acctUser = session ? session.user : null; acctRender(); }, 0);
+            setTimeout(() => { acctUser = session ? session.user : null; if (session) saveBackup(session); acctRender(); }, 0);
         });
     } catch (e) {}
 })();
