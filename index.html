@@ -3658,7 +3658,7 @@
             /* العميل عمل طلب: رقمه وكود الطلب بيتحفظوا على الجهاز، فالإشعارات تيجي لوحدها بعد كده */
             try { setNotifProof(clientPhone, orderId); refreshNotifBadge(); } catch (e) {}
             try { pfRememberCustomer(name, clientPhone); } catch (e) {}
-            try { pfRecordOrder(orderId, orderData.selectedPackage, orderData.type, 'جديد'); } catch (e) {}
+            try { if (acctSignedIn() && typeof pfLoadOrdersFromAccount === 'function') pfLoadOrdersFromAccount(); else pfRecordOrder(orderId, orderData.selectedPackage, orderData.type, 'جديد'); } catch (e) {}
             /* صفحة «حسابي» و«ملفي» يتحدّثوا فوراً بالطلب الجديد من غير تحديث الصفحة */
             try { if (typeof acctLoadOrders === 'function') acctLoadOrders(); } catch (e) {}
             try { if (typeof pfRenderOrders === 'function' && document.getElementById('page-profile')?.classList.contains('active-page')) pfRenderOrders(); } catch (e) {}
@@ -3920,6 +3920,39 @@
         }
 
         /* ========== التهيئة ========== */
+        /* طلبات صاحب الحساب بتتقرا من قاعدة البيانات بس */
+        async function pfLoadOrdersFromAccount() {
+            if (!_supabase || typeof acctUser === 'undefined' || !acctUser) return;
+            try {
+                const { data, error } = await _supabase.from('customer_orders')
+                    .select('code, package, project_type, status, created_at')
+                    .order('created_at', { ascending: false }).limit(30);
+                if (error) { pfOrders = []; pfRenderOrders(); return; }
+                pfOrders = (data || []).map(r => ({
+                    id: String(r.code || ''), pkg: r.package || '', type: r.project_type || '',
+                    status: r.status || 'جديد', date: r.created_at ? Date.parse(r.created_at) : Date.now()
+                }));
+            } catch (e) { pfOrders = []; }
+            pfRenderOrders();
+        }
+
+        /* مسح كل حاجة بتخص عميل على الجهاز — بتتنادي عند الخروج وعند تغيير الحساب */
+        const PF_CACHE_KEYS = ['ma_profile_v1', 'ma_reviews_v1', 'ma_my_orders_v1', 'ma_last_order', 'ma_phone', 'ma_username', 'ma_notif_proof', 'ma_notif_seen', 'ma_notif_hidden', 'ma_session_backup'];
+        function pfPurgeCustomerCache() {
+            try {
+                const kill = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!k) continue;
+                    if (PF_CACHE_KEYS.some(p => k === p || k.indexOf(p + '::') === 0)) kill.push(k);
+                }
+                kill.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+            } catch (e) {}
+            pfOrders = [];
+            pfReviews = [];
+            pfProfile = Object.assign({}, PF_EMPTY);
+        }
+
         function pfInit() {
             pfProfile = Object.assign({}, PF_EMPTY);
             /* الشكل القديم كان بيخزّن بيانات الموقع على الجهاز — بنمسحه */
@@ -3947,7 +3980,11 @@
                 pfRender();
                 return;
             }
-            /* المسجّل: الملف من جدول profiles في قاعدة البيانات، مش من الجهاز */
+            /* المسجّل: الملف والطلبات من قاعدة البيانات بس، مش من أي نسخة على الجهاز */
+            pfLoadOrdersFromAccount();
+            pfReviews = [];
+            try { pfRenderReviews(); } catch (e) {}
+            try { if (typeof pfLoadRemote === 'function') pfLoadRemote(); } catch (e) {}
             if (_supabase) {
                 try {
                     const { data, error } = await _supabase.from('profiles')
@@ -4283,7 +4320,8 @@
             const ratingValue = Number(pfStars) || 5;
             const review = { id: reviewId, name, stars: ratingValue, text, date: Date.now(), local: true };
             pfReviews.unshift(review);
-            pfWrite(PF_LS.reviews, pfReviews);
+            /* المسجّل: الآراء من قاعدة البيانات بس، مش متخزنة على الجهاز */
+            if (!acctSignedIn()) pfWrite(PF_LS.reviews, pfReviews);
             document.getElementById('pf-rv-name').value = '';
             document.getElementById('pf-rv-text').value = '';
             pfSetStars(5);
@@ -4304,7 +4342,7 @@
                     if (error) {
                         console.warn('review save failed:', error.message);
                         toast('الرأي اتشاف عندك بس ماحصلش حفظه في النظام. جرّب تبعته تاني بعد شوية.');
-                    }
+                    } else if (typeof pfLoadRemote === 'function') { pfLoadRemote(); }
                 } catch (err) { console.warn('review save failed:', err && err.message); }
             })();
         }
@@ -4422,7 +4460,7 @@
                         id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
                         text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false
                     }));
-                    const local = pfReviews.filter(r => r.local);
+                    const local = acctSignedIn() ? [] : pfReviews.filter(r => r.local);
                     const seen = new Set(remote.map(r => r.id));
                     pfReviews = remote.concat(local.filter(r => !seen.has(r.id)))
                         .sort((a, b) => (b.date || 0) - (a.date || 0));
@@ -5159,6 +5197,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 /* ===== الحساب: الزائر يتفرج، والطلب محتاج حساب ===== */
 let acctUser = null;
+let acctLastUid = undefined;
 const acctEmailOf = u => ((u && u.email) ? String(u.email) : '');
 const acctMeta = u => ((u && u.user_metadata) || {});
 const acctNameOf = u => { const m = acctMeta(u); return String(m.name || acctEmailOf(u).split('@')[0] || '').trim(); };
@@ -5175,6 +5214,14 @@ function acctShow(which) {
 
 function acctRender() {
     const signed = acctSignedIn();
+    /* لو الحساب اتغير على نفس الجهاز: بنمسح كل كاش العميل القديم قبل أي رسم */
+    const uidNow = (signed && acctUser) ? acctUser.id : null;
+    if (acctLastUid === undefined) { acctLastUid = uidNow; }
+    else if (acctLastUid !== uidNow) {
+        try { if (typeof pfPurgeCustomerCache === 'function') pfPurgeCustomerCache(); } catch (e) {}
+        acctLastUid = uidNow;
+        try { if (typeof pfRenderReviews === 'function') pfRenderReviews(); } catch (e) {}
+    }
     if (signed) { try { gateClose(); } catch (e) {} }
     acctShow(signed ? 'member' : 'guest');
     const label = document.getElementById('nav-account-label');
@@ -5398,10 +5445,13 @@ async function acctLoginEmail() {
 async function acctLogout() {
     try { await _supabase.auth.signOut(); } catch (e) {}
     acctUser = null;
-    /* بعد الخروج مفيش بيانات حد تفضل ظاهرة على الجهاز */
+    /* بعد الخروج مفيش بيانات حد تفضل على الجهاز: الطلبات والآراء والاسم والرقم كلهم بيتمسحوا */
+    try { if (typeof pfPurgeCustomerCache === 'function') pfPurgeCustomerCache(); } catch (e) {}
     try { localStorage.removeItem('ma_phone'); localStorage.removeItem('ma_username'); } catch (e) {}
     /* الخروج الوحيد اللي بيمسح الجلسة المحفوظة */
     try { localStorage.removeItem('ma_session_backup'); } catch (e) {}
+    try { if (typeof pfRenderReviews === 'function') pfRenderReviews(); } catch (e) {}
+    try { if (typeof pfRenderOrders === 'function') pfRenderOrders(); } catch (e) {}
     acctRender();
     toast('خرجت من حسابك');
 }
