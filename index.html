@@ -3543,6 +3543,9 @@
             try { setNotifProof(clientPhone, orderId); refreshNotifBadge(); } catch (e) {}
             try { pfRememberCustomer(name, clientPhone); } catch (e) {}
             try { pfRecordOrder(orderId, orderData.selectedPackage, orderData.type, 'جديد'); } catch (e) {}
+            /* صفحة «حسابي» و«ملفي» يتحدّثوا فوراً بالطلب الجديد من غير تحديث الصفحة */
+            try { if (typeof acctLoadOrders === 'function') acctLoadOrders(); } catch (e) {}
+            try { if (typeof pfRenderOrders === 'function' && document.getElementById('page-profile')?.classList.contains('active-page')) pfRenderOrders(); } catch (e) {}
 
             let msg = `🚀 *طلب جديد عبر MA Code*
 
