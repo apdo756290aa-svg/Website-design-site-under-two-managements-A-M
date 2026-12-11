@@ -2270,6 +2270,7 @@
                     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
                         <button class="btn-modern btn-primary-glow" onclick="switchPage('order')"><i class="fa-solid fa-rocket"></i> اطلب موقع</button>
                         <button class="btn-modern" onclick="switchPage('tracking')"><i class="fa-solid fa-magnifying-glass"></i> تتبع طلب</button>
+                        <button class="btn-modern" onclick="switchPage('profile'); pfToggleEdit(true)"><i class="fa-solid fa-user-pen"></i> تعديل ملفي</button>
                         <button class="btn-modern" onclick="acctLogout()" style="background:var(--primary); color:#fff; border:none;"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
                     </div>
                 </div>
@@ -2521,15 +2522,11 @@
                     <div class="pf-identity">
                         <h1 class="pf-name" id="pf-name"><span id="pf-name-t">زائر</span><span class="pf-badge-slot" id="pf-name-badge"></span></h1>
                         <div class="pf-role" id="pf-role" style="display:none;">نخبة التطوير والحلول البرمجية</div>
-                        <p class="pf-tagline" id="pf-tagline" style="display:none;">إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.</p>
-                        <div class="pf-badges">
-                            <span class="pf-badge pink"><i class="fa-solid fa-bolt"></i> رد سريع على واتساب</span>
-                        </div>
+                        <p class="pf-tagline" id="pf-tagline" style="display:none;"></p>
                     </div>
 
                     <div class="pf-actions">
                         <button class="btn-modern btn-primary-glow" onclick="pfToggleEdit()"><i class="fa-solid fa-pen-to-square"></i> تعديل الملف</button>
-                        <a class="btn-modern" id="pf-wa-btn" href="https://wa.me/201279364446" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> كلّمني</a>
                     </div>
                 </div>
 
@@ -2552,18 +2549,17 @@
 
             <!-- محرر بيانات الملف -->
             <div class="pf-editor" id="pf-editor">
-                <h3><i class="fa-solid fa-user-pen"></i> تعديل بيانات الملف الشخصي</h3>
+                <h3><i class="fa-solid fa-user-pen"></i> بيانات حسابي</h3>
+                <p id="pf-editor-note" style="font-size:.78rem; color:var(--text-muted); line-height:1.9; margin-bottom:12px;"></p>
                 <div class="pf-editor-grid">
-                    <div><label>الاسم</label><input id="pf-e-name" type="text" placeholder="اسمك"></div>
-                    <div><label>المسمى / الشغل</label><input id="pf-e-role" type="text" placeholder="مطور مواقع"></div>
-                    <div class="full"><label>نبذة قصيرة</label><textarea id="pf-e-bio" placeholder="اكتب سطرين عنك"></textarea></div>
-                    <div><label>رقم الواتساب</label><input id="pf-e-phone" type="tel" placeholder="01XXXXXXXXX"></div>
-                    <div><label>البريد الإلكتروني</label><input id="pf-e-email" type="email" placeholder="name@example.com"></div>
-                    <div><label>المدينة</label><input id="pf-e-city" type="text" placeholder="الإسكندرية، مصر"></div>
-                    <div><label>المهارات (بينهم فاصلة)</label><input id="pf-e-skills" type="text" placeholder="HTML, CSS, JavaScript"></div>
+                    <div><label>الاسم</label><input id="pf-e-name" type="text" placeholder="اسمك" autocomplete="name" maxlength="40"></div>
+                    <div><label>رقم الواتساب</label><input id="pf-e-phone" type="tel" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel" maxlength="20"></div>
+                    <div class="full"><label>المدينة</label><input id="pf-e-city" type="text" placeholder="الجيزة، مصر" autocomplete="address-level2" maxlength="40"></div>
+                    <div class="full"><label>نبذة قصيرة</label><textarea id="pf-e-bio" placeholder="اكتب سطرين عنك" maxlength="200"></textarea></div>
                 </div>
                 <div class="pf-editor-actions">
-                    <button class="btn-modern btn-primary-glow" onclick="pfSaveEdit()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+                    <button class="btn-modern" type="button" onclick="pfPick('avatar')"><i class="fa-solid fa-camera"></i> تغيير الصورة</button>
+                    <button class="btn-modern btn-primary-glow" id="pf-e-save" onclick="pfSaveEdit()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
                     <button class="btn-modern" onclick="pfToggleEdit(false)"><i class="fa-solid fa-xmark"></i> إلغاء</button>
                 </div>
             </div>
@@ -2616,10 +2612,6 @@
                     <div class="pf-side-card">
                         <h3><i class="fa-solid fa-circle-info"></i> معلومات الشخص</h3>
                         <div id="pf-info-rows"></div>
-                    </div>
-                    <div class="pf-side-card">
-                        <h3><i class="fa-solid fa-code"></i> المهارات</h3>
-                        <div class="pf-skills" id="pf-skills"></div>
                     </div>
                     <div class="pf-side-card pf-cta">
                         <h3 style="justify-content:center;"><i class="fa-solid fa-rocket"></i> عندك فكرة موقع؟</h3>
@@ -3625,34 +3617,16 @@
         /* ==========================================================
            الملف الشخصي (نمط فيسبوك) — البيانات والتشغيل
            ========================================================== */
-        const PF_BRAND = 'MA Code';
-        const PF_BRAND_TAG = 'إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.';
-        const PF_DEFAULT = {
-            name: PF_BRAND,
-            role: 'نخبة التطوير والحلول البرمجية',
-            bio: 'إحنا فريق واحد، بنشتغل على كل مشروع من أول فكرة لحد التسليم.',
-            phone: '01279364446',
-            email: '',
-            city: 'الإسكندرية، مصر',
-            skills: ['HTML', 'CSS', 'JavaScript', 'تصميم واجهات', 'متاجر إلكترونية', 'منيوهات تفاعلية'],
-            avatar: null,
-            cover: null,
-            verified: true
-        };
+        /* الملف الشخصي = حساب الزبون نفسه. مفيش أي بيانات موقع (اسم الشركة/الإيميل/المدينة) هنا */
         const PF_LS = { profile: 'ma_profile_v1', reviews: 'ma_reviews_v1', orders: 'ma_my_orders_v1' };
+        const PF_EMPTY = { name: '', phone: '', city: '', bio: '', avatar: null, cover: null };
         /* الطلبات المحفوظة على الجهاز بتتخزن لكل رقم لوحده، فمين ما بيكتبش نفس الرقم مايشوفش طلبات غيره */
         function pfOrdersKey() {
             const d = pfPhoneDigits(pfProfile.phone || localStorage.getItem('ma_phone') || '');
             return PF_LS.orders + '::' + (d || 'none');
         }
-        /* اسم صاحب الملف: الاسم اللي المستخدم بيكتبه في الموقع، والزائر الجديد بياخد اسم محايد */
+        /* الاسم اللي بيظهر: اسم صاحب الحساب المحفوظ، و"زائر" للزائر اللي لسه مسجلش دخول */
         const PF_GUEST_NAME = 'زائر';
-        /* أرقام المؤسسين: الكارت بيعرف المؤسس من رقمه */
-        const PF_FOUNDERS = [
-            /* عبد الرحمن: رقمه الحالي (فودافون) ورقمه القديم (اتصالات) بيعرفوه، والتواصل بالفودافون بس */
-            { phones: ['01041470674', '01148041323'], contact: '01041470674', name: 'عبد الرحمن', role: 'مؤسس MA Code — مطور مواقع ومتاجر' },
-            { phones: ['01279364446'], contact: '01279364446', name: 'محمود', role: 'مؤسس MA Code — مطور مواقع ومتاجر' }
-        ];
         function pfPhoneDigits(v) {
             let d = String(v || '').replace(/\D/g, '');
             if (d.indexOf('0020') === 0) d = d.slice(4);
@@ -3660,35 +3634,19 @@
             if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
             return d;
         }
-        function pfVisitorPhone() {
-            const saved = pfRead(PF_LS.profile, null);
-            const own = saved && saved.phone ? saved.phone : '';
-            return pfPhoneDigits(own || localStorage.getItem('ma_phone') || '');
-        }
-        function pfFounder() {
-            const d = pfVisitorPhone();
-            if (!d) return null;
-            for (let i = 0; i < PF_FOUNDERS.length; i++) {
-                const nums = PF_FOUNDERS[i].phones || [PF_FOUNDERS[i].phone];
-                for (let j = 0; j < nums.length; j++) {
-                    if (pfPhoneDigits(nums[j]) === d) return PF_FOUNDERS[i];
-                }
-            }
-            return null;
+        /* مفتاح حفظ الملف: الحساب لو مسجّل دخول، والرقم لو زائر */
+        function pfProfileKey(phone) {
+            const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
+            if (u && u.id) return PF_LS.profile + '::u:' + u.id;
+            const d = pfPhoneDigits(phone || '');
+            return d ? PF_LS.profile + '::p:' + d : '';
         }
         function pfDisplayName() {
-            const f = pfFounder();
-            if (f) return f.name;
             const n = String(pfProfile.name || '').trim();
-            return (!n || n === PF_BRAND) ? PF_GUEST_NAME : n;
+            return n || PF_GUEST_NAME;
         }
-        function pfDisplayRole() {
-            const f = pfFounder();
-            if (f) return f.role;
-            const r = String(pfProfile.role || '').trim();
-            return (!r || r === PF_DEFAULT.role) ? '' : r;
-        }
-        let pfProfile = Object.assign({}, PF_DEFAULT);
+        let pfProfile = Object.assign({}, PF_EMPTY);
+        let pfSignedIn = false;
         let pfReviews = [], pfOrders = [], pfPickMode = 'avatar', pfStars = 5, pfCurrentTab = 'reviews';
 
         function pfRead(key, fallback) {
@@ -3700,78 +3658,125 @@
 
         /* ========== التهيئة ========== */
         function pfInit() {
-            const saved = pfRead(PF_LS.profile, null);
-            if (saved && typeof saved === 'object') pfProfile = Object.assign({}, PF_DEFAULT, saved);
-            else {
-                const p = localStorage.getItem('ma_phone'), m = localStorage.getItem('ma_email');
-                if (p) pfProfile.phone = p;
-                if (m) pfProfile.email = m;
-            }
+            pfProfile = Object.assign({}, PF_EMPTY);
+            /* الشكل القديم كان بيخزّن بيانات الموقع على الجهاز — بنمسحه */
+            try { localStorage.removeItem(PF_LS.profile); } catch (e) {}
             pfReviews = pfRead(PF_LS.reviews, []) || [];
             try { localStorage.removeItem(PF_LS.orders); } catch (e) {}
             pfOrders = pfRead(pfOrdersKey(), []) || [];
-            pfRender();
+            pfSyncFromAccount();
             pfRenderReviews();
             pfRenderOrders();
             pfLoadRemote();
             teamLoad();
         }
 
+        /* ملف الزبون: من حسابه لو مسجّل دخول، أو من نسخة الرقم على الجهاز لو زائر */
+        function pfSyncFromAccount() {
+            const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
+            const signed = !!(u && u.id);
+            pfSignedIn = signed;
+            if (!signed) {
+                const key = pfProfileKey(localStorage.getItem('ma_phone') || '');
+                const cached = key ? pfRead(key, null) : null;
+                pfProfile = Object.assign({}, PF_EMPTY, (cached && typeof cached === 'object') ? cached : {});
+                pfRender();
+                return;
+            }
+            const m = (u.user_metadata || {});
+            const cached = pfRead(pfProfileKey(), null);
+            const c = (cached && typeof cached === 'object') ? cached : {};
+            pfProfile = Object.assign({}, PF_EMPTY, c, {
+                name: String(m.name || c.name || '').trim(),
+                phone: String(m.phone || c.phone || '').trim(),
+                city: String(m.city || c.city || '').trim(),
+                bio: String(m.bio || c.bio || '').trim()
+            });
+            /* أي بيانات كتبها كزائر قبل ما يعمل حساب بتتنقل لحسابه */
+            const gd = pfPhoneDigits(pfProfile.phone);
+            const guest = gd ? pfRead(PF_LS.profile + '::p:' + gd, null) : null;
+            if (guest && typeof guest === 'object') {
+                let moved = false;
+                ['city', 'bio'].forEach(k => { if (!pfProfile[k] && guest[k]) { pfProfile[k] = guest[k]; moved = true; } });
+                if (!pfProfile.avatar && guest.avatar) { pfProfile.avatar = guest.avatar; moved = true; }
+                if (!pfProfile.cover && guest.cover) { pfProfile.cover = guest.cover; moved = true; }
+                if (moved) { pfSaveProfile(); pfPushToAccount(); }
+            }
+            pfRender();
+        }
+
+        /* حفظ بيانات الملف في الحساب نفسه (على السيرفر) عشان تظهر على أي جهاز */
+        async function pfPushToAccount() {
+            if (!pfSignedIn || !_supabase) return false;
+            try {
+                const { error } = await _supabase.auth.updateUser({ data: {
+                    name: pfProfile.name || '', phone: pfProfile.phone || '',
+                    city: pfProfile.city || '', bio: pfProfile.bio || ''
+                } });
+                if (error) throw error;
+                return true;
+            } catch (e) { return false; }
+        }
+
         /* ========== العرض ========== */
         function pfRender() {
             const p = pfProfile;
+            const signed = pfSignedIn;
             const nameT = document.getElementById('pf-name-t');
             const nameBadge = document.getElementById('pf-name-badge');
             if (nameT) nameT.textContent = pfDisplayName();
-            if (nameBadge) nameBadge.innerHTML = p.verified ? VERIFIED_BADGE : '';
-            /* تحت الاسم: الزائر مفيش تحته أي سطر، والمؤسس بيظهر له بياناته كاملة زي الأول */
-            const isFounder = !!pfFounder();
+            if (nameBadge) nameBadge.innerHTML = '';
             const roleEl = document.getElementById('pf-role');
-            if (roleEl) { const rRole = isFounder ? pfDisplayRole() : ''; roleEl.textContent = rRole; roleEl.style.display = rRole ? '' : 'none'; }
+            if (roleEl) { roleEl.textContent = ''; roleEl.style.display = 'none'; }
             const tagEl = document.getElementById('pf-tagline');
             if (tagEl) {
-                if (isFounder) {
-                    tagEl.innerHTML = String(PF_BRAND_TAG || '')
-                        .split(/\s+/).filter(Boolean)
-                        .map(w => `<span class="pf-w">${esc(w)}</span>`).join(' ');
-                    tagEl.style.display = '';
-                } else { tagEl.innerHTML = ''; tagEl.style.display = 'none'; }
+                const bio = String(p.bio || '').trim();
+                if (bio) { tagEl.textContent = bio; tagEl.style.display = ''; }
+                else if (signed && !String(p.name || '').trim()) { tagEl.textContent = 'اكتب اسمك من "تعديل الملف" عشان يظهر هنا.'; tagEl.style.display = ''; }
+                else if (!signed) { tagEl.textContent = 'اكتب اسمك ورقمك من "تعديل الملف" عشان يبقى ليك ملف هنا.'; tagEl.style.display = ''; }
+                else { tagEl.textContent = ''; tagEl.style.display = 'none'; }
             }
 
             const initial = document.getElementById('pf-avatar-initial');
             const img = document.getElementById('pf-avatar-img');
-            initial.textContent = pfDisplayName().charAt(0);
-            const avatarSrc = String(p.avatar || '').trim() || PF_DEFAULT_AVATAR;
-            img.onerror = function () { img.style.display = 'none'; img.removeAttribute('src'); initial.style.display = 'block'; };
-            img.onload = function () { img.style.display = 'block'; initial.style.display = 'none'; };
-            img.style.display = 'none';
-            initial.style.display = 'block';
-            img.src = avatarSrc;
+            if (initial) initial.textContent = pfDisplayName().charAt(0);
+            if (img) {
+                const avatarSrc = String(p.avatar || '').trim();
+                img.onerror = function () { img.style.display = 'none'; img.removeAttribute('src'); if (initial) initial.style.display = 'block'; };
+                img.onload = function () { img.style.display = 'block'; if (initial) initial.style.display = 'none'; };
+                img.style.display = 'none';
+                if (initial) initial.style.display = 'block';
+                if (avatarSrc) img.src = avatarSrc; else img.removeAttribute('src');
+            }
 
             const cover = document.getElementById('pf-cover');
-            if (p.cover) { cover.style.backgroundImage = `url("${p.cover}")`; cover.classList.add('has-image'); }
-            else { cover.style.backgroundImage = ''; cover.classList.remove('has-image'); }
+            if (cover) {
+                if (p.cover) { cover.style.backgroundImage = `url("${p.cover}")`; cover.classList.add('has-image'); }
+                else { cover.style.backgroundImage = ''; cover.classList.remove('has-image'); }
+            }
 
-            const wa = document.getElementById('pf-wa-btn');
-            const fnd = pfFounder();
-            /* التواصل دايمًا على رقم فودافون، حتى لو المؤسس اتعرّف عليه من رقمه القديم */
-            const digits = String(fnd ? fnd.contact : (p.phone || '')).replace(/\D/g, '').replace(/^0/, '');
-            wa.href = digits ? `https://wa.me/20${digits.replace(/^20/, '')}` : 'https://wa.me/201279364446';
-
+            /* كارت الحساب: بيانات صاحب الحساب بس — مش بيانات الموقع */
             const rows = [
                 ['fa-user', 'الاسم', pfDisplayName()],
-                ['fa-briefcase', 'الشغل', pfDisplayRole() || '—'],
-                ['fa-location-dot', 'المدينة', p.city || '—'],
                 ['fa-phone', 'واتساب', p.phone || '—'],
-                ['fa-envelope', 'الإيميل', p.email || '—'],
-                ['fa-calendar-check', 'على MA Code من', '2026']
+                ['fa-location-dot', 'المدينة', p.city || '—']
             ];
-            document.getElementById('pf-info-rows').innerHTML = rows.map(([ic, k, v]) =>
+            if (signed) {
+                const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
+                rows.push(['fa-circle-check', 'الحساب', 'مسجّل دخول']);
+                if (u && u.created_at) rows.push(['fa-calendar-check', 'على MA Code من', pfDate(u.created_at)]);
+            } else {
+                rows.push(['fa-circle-info', 'الحساب', 'زائر — اعمل حساب من "حسابي" عشان بياناتك تتحفظ']);
+            }
+            const infoBox = document.getElementById('pf-info-rows');
+            if (infoBox) infoBox.innerHTML = rows.map(([ic, k, v]) =>
                 `<div class="pf-info-row"><i class="fa-solid ${ic}"></i><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
 
-            document.getElementById('pf-skills').innerHTML = (p.skills || [])
-                .map(s => `<span class="pf-skill">${esc(s)}</span>`).join('') ||
-                '<span class="pf-skill">لسه مفيش مهارات مضافة</span>';
+            /* اسم الصفحة: ملفي لو مسجّل دخول، وفريقنا لو زائر */
+            const np = document.getElementById('nav-profile');
+            if (np) np.innerHTML = `<i class="fa-solid ${signed ? 'fa-user' : 'fa-users'}"></i> ${signed ? 'ملفي' : 'فريقنا'}`;
+            const mnp = document.getElementById('m-nav-profile');
+            if (mnp) mnp.textContent = signed ? 'ملفي' : 'فريقنا (الملف الشخصي)';
         }
 
         /* ========== الفريق (يُقرأ من لوحة التحكم) ========== */
@@ -4010,10 +4015,9 @@
             const nm = String(name || '').trim();
             const ph = String(phone || '').trim();
             if (!nm && !ph) return;
-            pfProfile = Object.assign({}, pfProfile);
             if (nm) pfProfile.name = nm;
             if (ph) pfProfile.phone = ph;
-            pfWrite(PF_LS.profile, pfProfile);
+            pfSaveProfile();
             try { if (ph) localStorage.setItem('ma_phone', ph); } catch (e) {}
             pfRender();
         }
@@ -4066,13 +4070,6 @@
         async function pfLoadRemote() {
             if (!_supabase) return;
             try {
-                const { data } = await _supabase.from('profiles').select('*').eq('id', 'ma_main').maybeSingle();
-                if (data && !pfRead(PF_LS.profile, null)) {
-                    pfProfile = Object.assign({}, PF_DEFAULT, data);
-                    pfRender();
-                }
-            } catch (e) {}
-            try {
                 const { data } = await _supabase.from('reviews').select('*').eq('profile_id', 'ma_main').order('created_at', { ascending: false }).limit(30);
                 if (data && data.length) {
                     const remote = data.map(r => ({
@@ -4105,6 +4102,12 @@
                 .then(dataUrl => {
                     if (pfPickMode === 'cover') pfProfile.cover = dataUrl; else pfProfile.avatar = dataUrl;
                     pfRender();
+                    if (!pfProfileKey(pfProfile.phone)) {
+                        if (pfPickMode === 'cover') pfProfile.cover = null; else pfProfile.avatar = null;
+                        pfRender();
+                        toast('اكتب اسمك ورقمك الأول، وبعدها ارفع صورتك');
+                        return;
+                    }
                     if (!pfSaveProfile()) {
                         if (pfPickMode === 'cover') pfProfile.cover = null; else pfProfile.avatar = null;
                         pfRender();
@@ -4138,23 +4141,17 @@
             });
         }
         function pfSaveProfile() {
-            const ok = pfWrite(PF_LS.profile, pfProfile);
+            const key = pfProfileKey(pfProfile.phone);
+            if (!key) return false;
+            const ok = pfWrite(key, {
+                name: pfProfile.name || '', phone: pfProfile.phone || '', city: pfProfile.city || '',
+                bio: pfProfile.bio || '', avatar: pfProfile.avatar || null, cover: pfProfile.cover || null
+            });
             if (ok) {
                 try {
                     if (pfProfile.phone) localStorage.setItem('ma_phone', pfProfile.phone);
                     if (pfProfile.name) localStorage.setItem('ma_username', pfProfile.name);
-                    if (pfProfile.email) localStorage.setItem('ma_email', pfProfile.email);
                 } catch (e) {}
-                (async () => {
-                    try {
-                        await _supabase.from('profiles').upsert([{
-                            id: 'ma_main', name: pfProfile.name, role: pfProfile.role, bio: pfProfile.bio,
-                            phone: pfProfile.phone, email: pfProfile.email, city: pfProfile.city,
-                            skills: pfProfile.skills, avatar: pfProfile.avatar, cover: pfProfile.cover,
-                            updated_at: new Date().toISOString()
-                        }]);
-                    } catch (e) {}
-                })();
             }
             return ok;
         }
@@ -4162,33 +4159,47 @@
         /* ========== تعديل البيانات ========== */
         function pfToggleEdit(force) {
             const ed = document.getElementById('pf-editor');
+            if (!ed) return;
             const open = typeof force === 'boolean' ? force : !ed.classList.contains('open');
             if (open) {
                 document.getElementById('pf-e-name').value = pfProfile.name || '';
-                document.getElementById('pf-e-role').value = pfProfile.role || '';
-                document.getElementById('pf-e-bio').value = pfProfile.bio || '';
                 document.getElementById('pf-e-phone').value = pfProfile.phone || '';
-                document.getElementById('pf-e-email').value = pfProfile.email || '';
                 document.getElementById('pf-e-city').value = pfProfile.city || '';
-                document.getElementById('pf-e-skills').value = (pfProfile.skills || []).join(', ');
+                document.getElementById('pf-e-bio').value = pfProfile.bio || '';
+                const note = document.getElementById('pf-editor-note');
+                if (note) note.textContent = pfSignedIn
+                    ? 'البيانات دي بتتحفظ في حسابك وتظهر على أي جهاز تدخل منه. رقم الدخول بيفضل الرقم اللي سجّلت بيه.'
+                    : 'مش مسجّل دخول: بياناتك بتتحفظ على الجهاز ده لوحده. اعمل حساب من "حسابي" عشان تتحفظ في حسابك.';
             }
             ed.classList.toggle('open', open);
             if (open) ed.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        function pfSaveEdit() {
-            const g = id => document.getElementById(id).value.trim();
-            if (!g('pf-e-name')) { toast('الاسم مينفعش يبقى فاضي'); return; }
-            pfProfile.name = g('pf-e-name');
-            pfProfile.role = g('pf-e-role');
-            pfProfile.bio = g('pf-e-bio') || PF_DEFAULT.bio;
-            pfProfile.phone = g('pf-e-phone');
-            pfProfile.email = g('pf-e-email');
-            pfProfile.city = g('pf-e-city');
-            pfProfile.skills = g('pf-e-skills').split(',').map(s => s.trim()).filter(Boolean);
+        async function pfSaveEdit() {
+            const val = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : '');
+            const name = val('pf-e-name');
+            const rawPhone = val('pf-e-phone');
+            const phone = pfPhoneDigits(rawPhone);
+            const city = val('pf-e-city');
+            const bio = val('pf-e-bio');
+            const btn = document.getElementById('pf-e-save');
+            if (!name) { toast('اكتب اسمك الأول'); return; }
+            if (rawPhone && phone.length < 10) { toast('رقم الواتساب لازم يكون 11 رقم'); return; }
+            pfProfile = Object.assign({}, pfProfile, { name: name, phone: phone, city: city, bio: bio });
+            const saved = pfSaveProfile();
             pfRender();
-            pfSaveProfile();
+            if (pfSignedIn) {
+                if (btn) btn.disabled = true;
+                const ok = await pfPushToAccount();
+                if (btn) btn.disabled = false;
+                if (!ok) { toast('اتحفظت على الجهاز، لكن مش قادر أوصل لحسابك دلوقتي. جرّب تاني.'); return; }
+                toast('✅ بياناتك اتحفظت في حسابك');
+            } else if (saved) {
+                toast('✅ بياناتك اتحفظت');
+            } else {
+                toast('اكتب رقم واتسابك عشان بياناتك تتحفظ');
+                return;
+            }
             pfToggleEdit(false);
-            toast('تم حفظ بيانات الملف ✅');
         }
 
         window.addEventListener('DOMContentLoaded', pfInit);
@@ -4810,14 +4821,11 @@ function acctRender() {
     const p = document.getElementById('acct-phone-shown'); if (p) p.textContent = acctPhoneOf(acctUser) || '—';
     const n = document.getElementById('client-name'); if (n && !n.value.trim()) n.value = acctNameOf(acctUser) || '';
     const ph = document.getElementById('client-phone'); if (ph && !ph.value.trim()) ph.value = acctPhoneOf(acctUser) || '';
-    /* اسم الحساب هو الاسم اللي يظهر في كارت البروفايل، والزائر بس هو اللي بيفضل "زائر" */
+    /* كارت الملف بيقرا من الحساب نفسه: الاسم والرقم والمدينة والنبذة محفوظين في الحساب */
     try {
-        const nm = acctNameOf(acctUser), aph = acctPhoneOf(acctUser);
-        if (typeof pfProfile !== 'undefined') {
-            if (nm) pfProfile.name = nm;
-            if (aph) { pfProfile.phone = aph; try { localStorage.setItem('ma_phone', aph); } catch (e) {} }
-            if (typeof pfRender === 'function') pfRender();
-        }
+        const aph = acctPhoneOf(acctUser);
+        if (aph) { try { localStorage.setItem('ma_phone', aph); } catch (e) {} }
+        if (typeof pfSyncFromAccount === 'function') pfSyncFromAccount();
     } catch (e) {}
     acctLoadOrders();
 }
@@ -4975,6 +4983,8 @@ async function acctLoginEmail() {
 async function acctLogout() {
     try { await _supabase.auth.signOut(); } catch (e) {}
     acctUser = null;
+    /* بعد الخروج مفيش بيانات حد تفضل ظاهرة على الجهاز */
+    try { localStorage.removeItem('ma_phone'); localStorage.removeItem('ma_username'); } catch (e) {}
     acctRender();
     toast('خرجت من حسابك');
 }
