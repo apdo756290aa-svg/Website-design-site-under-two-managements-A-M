@@ -1869,6 +1869,7 @@
                 <li><a id="nav-home" onclick="switchPage('home')" class="active-link">الرئيسية</a></li>
                 <li><a id="nav-about" onclick="switchPage('about')">من نحن</a></li>
                 <li><a id="nav-profile" onclick="switchPage('profile')"><i class="fa-solid fa-users"></i> فريقنا</a></li>
+                <li><a id="nav-account" onclick="switchPage('account')"><i class="fa-solid fa-user"></i> <span id="nav-account-label">حسابي</span></a></li>
                 <li><a id="nav-tracking" onclick="switchPage('tracking')">تتبع الطلب</a></li>
                 <li><a id="nav-services" onclick="switchPage('services')">الخدمات</a></li>
                 <li><a id="nav-pricing" onclick="switchPage('pricing')">الباقات والأسعار</a></li>
@@ -1882,6 +1883,7 @@
             <div class="nav-actions">
                 <button class="icon-btn-modern" id="notif-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative;"><i class="fa-solid fa-bell"></i><span id="notif-badge" style="display:none;position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;padding:0 4px;">0</span></button><i class="fa-solid fa-circle-play"></i></button>
                 <button class="icon-btn-modern" id="theme-btn" onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+                <button class="icon-btn-modern" id="acct-btn" onclick="switchPage('account')" title="حسابي"><i class="fa-solid fa-user"></i></button>
                 <a onclick="switchPage('order')" class="btn-modern btn-primary-glow" style="padding:8px 12px; font-size:.8rem;"><i class="fa-solid fa-rocket"></i> اطلب</a>
                 <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="القائمة"><i class="fa-solid fa-bars"></i></button>
             </div>
@@ -1890,6 +1892,7 @@
             <a id="m-nav-home" onclick="switchPage('home'); toggleMobileMenu();">الرئيسية</a>
             <a id="m-nav-about" onclick="switchPage('about'); toggleMobileMenu();">من نحن</a>
             <a id="m-nav-profile" onclick="switchPage('profile'); toggleMobileMenu();">فريقنا (الملف الشخصي)</a>
+            <a id="m-nav-account" onclick="switchPage('account'); toggleMobileMenu();">حسابي / إنشاء حساب</a>
             <a id="m-nav-tracking" onclick="switchPage('tracking'); toggleMobileMenu();">تتبع الطلب</a>
             <a id="m-nav-services" onclick="switchPage('services'); toggleMobileMenu();">الخدمات</a>
             <a id="m-nav-pricing" onclick="switchPage('pricing'); toggleMobileMenu();">الباقات والأسعار</a>
@@ -2181,6 +2184,74 @@
     </div>
 
     <!-- 8. صفحة طلب موقع (مع دمج الباقات وأنواع المشاريع والمميزات بوضوح تام) -->
+    <!-- صفحة الحساب: الضيف يتفرج، والطلب محتاج حساب -->
+    <div id="page-account" class="page-view">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">حسابك في MA Code</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">الموقع مفتوح للجميع يتفرج على الخدمات والباقات وشغلنا. الطلب بس محتاج حساب — سجّل حسابك في دقيقة واطلب.</p>
+            </div>
+
+            <div id="acct-guest">
+                <div class="order-layout-grid">
+                    <div class="order-main-form-card reveal">
+                        <div class="order-section-title"><i class="fa-solid fa-user-plus"></i> حساب جديد</div>
+                        <div class="input-group">
+                            <label>الاسم الكامل:</label>
+                            <input type="text" id="acct-name" placeholder="اسمك الكريم" autocomplete="name">
+                        </div>
+                        <div class="input-group">
+                            <label>رقم الواتساب:</label>
+                            <input type="tel" id="acct-phone" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel">
+                        </div>
+                        <div class="input-group">
+                            <label>البريد الإلكتروني:</label>
+                            <input type="email" id="acct-email" placeholder="you@example.com" autocomplete="email" dir="ltr">
+                        </div>
+                        <div class="input-group">
+                            <label>كلمة السر:</label>
+                            <input type="password" id="acct-pass" placeholder="6 حروف على الأقل" autocomplete="new-password" dir="ltr">
+                        </div>
+                        <button class="btn-modern btn-primary-glow" id="acct-signup-btn" onclick="acctSignup()" style="width:100%;"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button>
+                        <p id="acct-signup-msg" style="font-size:.82rem; line-height:1.8; margin-top:10px; color:var(--text-muted);"></p>
+                    </div>
+                    <div class="order-main-form-card reveal">
+                        <div class="order-section-title"><i class="fa-solid fa-right-to-bracket"></i> عندك حساب بالفعل؟</div>
+                        <div class="input-group">
+                            <label>البريد الإلكتروني:</label>
+                            <input type="email" id="acct-login-email" placeholder="you@example.com" autocomplete="email" dir="ltr">
+                        </div>
+                        <div class="input-group">
+                            <label>كلمة السر:</label>
+                            <input type="password" id="acct-login-pass" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+                        </div>
+                        <button class="btn-modern btn-primary-glow" onclick="acctLogin()" style="width:100%;"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+                        <p id="acct-login-msg" style="font-size:.82rem; line-height:1.8; margin-top:10px; color:var(--text-muted);"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="acct-member" style="display:none;">
+                <div class="order-main-form-card reveal">
+                    <div class="order-section-title"><i class="fa-solid fa-circle-user"></i> أهلاً <span id="acct-hello"></span></div>
+                    <p style="font-size:.86rem; color:var(--text-muted); line-height:2;">
+                        الإيميل: <span id="acct-email-shown" dir="ltr"></span><br>
+                        الواتساب: <span id="acct-phone-shown" dir="ltr"></span>
+                    </p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                        <button class="btn-modern btn-primary-glow" onclick="switchPage('order')"><i class="fa-solid fa-rocket"></i> اطلب موقع</button>
+                        <button class="btn-modern" onclick="switchPage('tracking')"><i class="fa-solid fa-magnifying-glass"></i> تتبع طلب</button>
+                        <button class="btn-modern" onclick="acctLogout()" style="background:var(--primary); color:#fff; border:none;"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+                    </div>
+                </div>
+                <div class="order-main-form-card reveal" style="margin-top:16px;">
+                    <div class="order-section-title"><i class="fa-solid fa-receipt"></i> طلباتي</div>
+                    <div id="acct-orders"><p style="font-size:.86rem; color:var(--text-muted);">جارٍ التحميل...</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="page-order" class="page-view">
         <div class="container">
             <div class="section-header">
@@ -2831,6 +2902,16 @@
             document.querySelectorAll('.nav-links a, .mobile-dropdown a').forEach(a => a.classList.remove('active-link'));
             const page = document.getElementById(`page-${pageId}`);
             if (!page) return;
+            if (pageId === 'order' && !acctSignedIn() && !(typeof tourActive !== 'undefined' && tourActive)) {
+                /* الزائر يتفرج بس؛ الطلب محتاج حساب */
+                toast('يجب عليك إنشاء حساب');
+                const accPage = document.getElementById('page-account');
+                if (accPage) accPage.classList.add('active-page');
+                ['nav-', 'm-nav-'].forEach(p => { const a = document.getElementById(p + 'account'); if (a) a.classList.add('active-link'); });
+                if (typeof acctRender === 'function') acctRender();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
             if (pageId === 'order' && systemStatus === 'closed' && !(typeof tourActive !== 'undefined' && tourActive)) {
                 toast('🔴 استقبال الطلبات متوقف مؤقتاً. نعتذر، سنعود قريباً!');
                 document.getElementById('page-home')?.classList.add('active-page');
@@ -3288,6 +3369,7 @@
         async function sendOrder(phoneTarget) {
             await checkSystemStatus();
             if (systemStatus === 'closed') { toast('🔴 استقبال الطلبات متوقف مؤقتاً.'); return; }
+            if (!acctSignedIn()) { toast('يجب عليك إنشاء حساب'); switchPage('account'); return; }
             updateLiveSummary();
             const name = document.getElementById('client-name').value.trim();
             const clientPhone = document.getElementById('client-phone').value.trim();
@@ -3298,8 +3380,9 @@
                 return;
             }
             const orderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
+            let orderSaveError = null;
             try {
-                await _supabase.from('orders').insert([{
+                const saved = await _supabase.from('orders').insert([{
                     order_code: orderId,
                     name,
                     phone: clientPhone,
@@ -3308,7 +3391,12 @@
                     avatar: orderData.selfieDataUrl || 'https://via.placeholder.com/50',
                     timestamp: Date.now()
                 }]);
-            } catch (e) {}
+                if (saved && saved.error) orderSaveError = saved.error;
+            } catch (e) { orderSaveError = e; }
+            if (orderSaveError) {
+                toast('مش قادر أسجّل الطلب دلوقتي. اتأكد إنك مسجّل دخول وجرّب تاني.');
+                return;
+            }
             localStorage.setItem('ma_last_order', orderId);
             /* العميل عمل طلب: رقمه وكود الطلب بيتحفظوا على الجهاز، فالإشعارات تيجي لوحدها بعد كده */
             try { setNotifProof(clientPhone, orderId); refreshNotifBadge(); } catch (e) {}
@@ -4657,5 +4745,141 @@ async function removeNotif(btn) {
 document.addEventListener('DOMContentLoaded', function () {
     try { refreshNotifBadge(); setInterval(refreshNotifBadge, 60000); } catch (e) {}
 });
+</script>
+<script>
+/* ===== الحساب: الزائر يتفرج، والطلب محتاج حساب ===== */
+let acctUser = null;
+const acctEmailOf = u => ((u && u.email) ? String(u.email) : '');
+const acctMeta = u => ((u && u.user_metadata) || {});
+const acctNameOf = u => { const m = acctMeta(u); return String(m.name || acctEmailOf(u).split('@')[0] || '').trim(); };
+const acctPhoneOf = u => String(acctMeta(u).phone || '').trim();
+function acctSignedIn() { return !!acctUser; }
+
+function acctShow(which) {
+    const g = document.getElementById('acct-guest');
+    const m = document.getElementById('acct-member');
+    if (g) g.style.display = (which === 'member') ? 'none' : 'block';
+    if (m) m.style.display = (which === 'member') ? 'block' : 'none';
+}
+
+function acctRender() {
+    const signed = acctSignedIn();
+    acctShow(signed ? 'member' : 'guest');
+    const label = document.getElementById('nav-account-label');
+    if (label) label.textContent = signed ? (acctNameOf(acctUser) || 'حسابي') : 'حسابي';
+    if (!signed) return;
+    const h = document.getElementById('acct-hello'); if (h) h.textContent = acctNameOf(acctUser) || '';
+    const e = document.getElementById('acct-email-shown'); if (e) e.textContent = acctEmailOf(acctUser);
+    const p = document.getElementById('acct-phone-shown'); if (p) p.textContent = acctPhoneOf(acctUser) || '—';
+    const n = document.getElementById('client-name'); if (n && !n.value.trim()) n.value = acctNameOf(acctUser) || '';
+    const ph = document.getElementById('client-phone'); if (ph && !ph.value.trim()) ph.value = acctPhoneOf(acctUser) || '';
+    acctLoadOrders();
+}
+
+async function acctLoadOrders() {
+    const box = document.getElementById('acct-orders');
+    if (!box) return;
+    if (!_supabase || !acctSignedIn()) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p style="font-size:.86rem; color:var(--text-muted);">جارٍ التحميل...</p>';
+    let rows = [];
+    try {
+        const { data, error } = await _supabase.from('orders')
+            .select('order_code, desc, status, created_at')
+            .order('created_at', { ascending: false })
+            .limit(20);
+        if (error) throw error;
+        rows = data || [];
+    } catch (err) {
+        box.innerHTML = '<p style="font-size:.86rem; color:var(--text-muted);">تعذر تحميل طلباتك دلوقتي، حدّث الصفحة وجرّب تاني.</p>';
+        return;
+    }
+    if (!rows.length) {
+        box.innerHTML = '<p style="font-size:.86rem; color:var(--text-muted); line-height:1.9;">لسه مفيش طلبات على حسابك. أول ما تطلب موقعك هيظهر هنا مع حالته.</p>';
+        return;
+    }
+    box.innerHTML = rows.map(r => {
+        const code = String(r.order_code || '').trim();
+        const copy = code ? ` <button type="button" class="pf-copy-btn" data-code="${esc(code)}" onclick="copyOrderCode(this, this.getAttribute('data-code'))"><i class="fa-solid fa-copy"></i> نسخ</button>` : '';
+        return `<div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
+            <div style="font-weight:800; font-size:.9rem;">رقم الطلب: <span dir="ltr">${esc(code || '—')}</span>${copy}</div>
+            <div style="font-size:.8rem; color:var(--text-muted); margin-top:6px;">الحالة: ${esc(r.status || 'جديد')}</div>
+        </div>`;
+    }).join('');
+}
+
+async function acctSignup() {
+    const msg = document.getElementById('acct-signup-msg');
+    const say = (t, color) => { if (msg) { msg.textContent = t; msg.style.color = color || 'var(--text-muted)'; } };
+    const name = (document.getElementById('acct-name')?.value || '').trim();
+    const phone = (document.getElementById('acct-phone')?.value || '').trim();
+    const email = (document.getElementById('acct-email')?.value || '').trim();
+    const pass = document.getElementById('acct-pass')?.value || '';
+    if (!name) { say('اكتب اسمك الأول.', '#ff3366'); return; }
+    if (phone.replace(/\D/g, '').length < 10) { say('اكتب رقم واتساب صح (11 رقم).', '#ff3366'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('اكتب إيميل صح.', '#ff3366'); return; }
+    if (pass.length < 6) { say('كلمة السر 6 حروف على الأقل.', '#ff3366'); return; }
+    if (!_supabase) { say('النظام مش متاح دلوقتي، جرّب بعد شوية.', '#ff3366'); return; }
+    say('بنعمل حسابك...');
+    try {
+        const { data, error } = await _supabase.auth.signUp({ email, password: pass, options: { data: { name, phone } } });
+        if (error) throw error;
+        if (data && data.session) {
+            acctUser = data.session.user;
+            acctRender();
+            toast('✅ تم إنشاء حسابك، أهلاً بيك');
+            switchPage('order');
+        } else {
+            say('تم إنشاء الحساب. بعتنالك إيميل تأكيد على ' + email + ' — افتحه واضغط اللينك، وبعدها سجّل الدخول من هنا واطلب.', 'var(--accent)');
+        }
+    } catch (err) {
+        const m = String((err && err.message) || '');
+        if (/already registered|already been registered/i.test(m)) say('الإيميل ده معمول بيه حساب قبل كده. سجّل دخول من الخانة اللي جنبه.', '#ff3366');
+        else say('مش قادر أعمل الحساب: ' + m, '#ff3366');
+    }
+}
+
+async function acctLogin() {
+    const msg = document.getElementById('acct-login-msg');
+    const say = (t, color) => { if (msg) { msg.textContent = t; msg.style.color = color || 'var(--text-muted)'; } };
+    const email = (document.getElementById('acct-login-email')?.value || '').trim();
+    const pass = document.getElementById('acct-login-pass')?.value || '';
+    if (!email || !pass) { say('اكتب الإيميل وكلمة السر.', '#ff3366'); return; }
+    if (!_supabase) { say('النظام مش متاح دلوقتي، جرّب بعد شوية.', '#ff3366'); return; }
+    say('بندخل...');
+    try {
+        const { data, error } = await _supabase.auth.signInWithPassword({ email, password: pass });
+        if (error) throw error;
+        acctUser = (data && data.session) ? data.session.user : null;
+        say('');
+        acctRender();
+        if (acctSignedIn()) { toast('✅ دخلت على حسابك'); switchPage('order'); }
+    } catch (err) {
+        const m = String((err && err.message) || '');
+        if (/confirm/i.test(m)) say('لازم تأكد إيميلك الأول من اللينك اللي بعتناه، وبعدها سجّل الدخول.', '#ff3366');
+        else if (/invalid login credentials/i.test(m)) say('الإيميل أو كلمة السر غلط.', '#ff3366');
+        else say('مش قادر أدخل: ' + m, '#ff3366');
+    }
+}
+
+async function acctLogout() {
+    try { await _supabase.auth.signOut(); } catch (e) {}
+    acctUser = null;
+    acctRender();
+    toast('خرجت من حسابك');
+}
+
+(function acctInit() {
+    if (!_supabase) return;
+    _supabase.auth.getSession().then(({ data }) => {
+        acctUser = (data && data.session) ? data.session.user : null;
+        acctRender();
+    }).catch(() => { acctUser = null; acctRender(); });
+    try {
+        _supabase.auth.onAuthStateChange((evt, session) => {
+            acctUser = session ? session.user : null;
+            acctRender();
+        });
+    } catch (e) {}
+})();
 </script>
 </body>
