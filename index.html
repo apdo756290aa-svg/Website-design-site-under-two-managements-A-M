@@ -4297,7 +4297,8 @@
         async function pfLoadRemote() {
             if (!_supabase) return;
             try {
-                const { data } = await _supabase.from('reviews').select('id, client_name, comment, rating, created_at').order('created_at', { ascending: false }).limit(30);
+                /* الآراء بتتقرأ من دالة آمنة بترجّع الاسم والتقييم والتعليق بس — من غير رقم تليفون */
+                const { data } = await _supabase.rpc('public_reviews');
                 if (data && data.length) {
                     const remote = data.map(r => ({
                         id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
