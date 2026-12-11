@@ -4809,6 +4809,12 @@ function acctRender() {
     acctShow(signed ? 'member' : 'guest');
     const label = document.getElementById('nav-account-label');
     if (label) label.textContent = signed ? (acctNameOf(acctUser) || 'حسابي') : 'حسابي';
+    /* كارت الملف بيقرا من الحساب نفسه: الاسم والرقم والمدينة والنبذة محفوظين في الحساب */
+    try {
+        const aph = acctPhoneOf(acctUser);
+        if (aph) { try { localStorage.setItem('ma_phone', aph); } catch (e) {} }
+        if (typeof pfSyncFromAccount === 'function') pfSyncFromAccount();
+    } catch (e) {}
     if (!signed) return;
     const h = document.getElementById('acct-hello'); if (h) h.textContent = acctNameOf(acctUser) || '';
     const e = document.getElementById('acct-email-shown');
@@ -4821,12 +4827,6 @@ function acctRender() {
     const p = document.getElementById('acct-phone-shown'); if (p) p.textContent = acctPhoneOf(acctUser) || '—';
     const n = document.getElementById('client-name'); if (n && !n.value.trim()) n.value = acctNameOf(acctUser) || '';
     const ph = document.getElementById('client-phone'); if (ph && !ph.value.trim()) ph.value = acctPhoneOf(acctUser) || '';
-    /* كارت الملف بيقرا من الحساب نفسه: الاسم والرقم والمدينة والنبذة محفوظين في الحساب */
-    try {
-        const aph = acctPhoneOf(acctUser);
-        if (aph) { try { localStorage.setItem('ma_phone', aph); } catch (e) {} }
-        if (typeof pfSyncFromAccount === 'function') pfSyncFromAccount();
-    } catch (e) {}
     acctLoadOrders();
 }
 
