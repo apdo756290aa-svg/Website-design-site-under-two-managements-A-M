@@ -1876,7 +1876,7 @@
                 <li><a id="nav-protection" onclick="switchPage('protection')">الأمان</a></li>
             </ul>
             <div class="nav-actions">
-                <button class="icon-btn-modern" id="tour-btn" onclick="startTour()" title="جولة شرح الموقع"><i class="fa-solid fa-circle-play"></i></button>
+                <button class="icon-btn-modern" id="notif-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative;"><i class="fa-solid fa-bell"></i><span id="notif-badge" style="display:none;position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;padding:0 4px;">0</span></button><i class="fa-solid fa-circle-play"></i></button>
                 <button class="icon-btn-modern" id="theme-btn" onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
                 <a onclick="switchPage('order')" class="btn-modern btn-primary-glow" style="padding:8px 12px; font-size:.8rem;"><i class="fa-solid fa-rocket"></i> اطلب</a>
                 <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="القائمة"><i class="fa-solid fa-bars"></i></button>
@@ -3146,6 +3146,8 @@
                 const { data, error } = await _supabase.rpc('track_order', { p_phone: phone, p_code: code });
                 if (error) throw error;
                 if (data && data.length) {
+                    setNotifProof(phone, code);
+                    refreshNotifBadge();
                     const o = data[0];
                     const photo = (o.avatar && /^data:image\//.test(o.avatar))
                         ? `<br><img src="${esc(o.avatar)}" alt="سيلفي الطلب" style="width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid var(--accent);margin-top:8px;">`
@@ -4368,5 +4370,163 @@
     }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWaChoose(); });
 })();
+</script>
+
+<div id="notif-panel" style="display:none;position:fixed;top:78px;left:50%;transform:translateX(-50%);width:92%;max-width:440px;max-height:70vh;overflow-y:auto;z-index:1100;background:var(--surface);border:1.5px solid var(--accent);border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 25px var(--accent-glow);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <strong style="color:var(--accent);font-size:1rem;"><i class="fa-solid fa-bell"></i> الإشعارات</strong>
+        <button type="button" class="icon-btn-modern" onclick="closeNotifPanel()" style="width:30px;height:30px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="notif-proof-box" style="display:none;margin-bottom:10px;">
+        <div style="font-size:.82rem;color:var(--text-muted);line-height:1.7;margin-bottom:8px;">اكتب رقم موبايلك ورقم طلبك، وهتشوف إشعاراتك انت بس.</div>
+        <input type="text" id="notif-phone" inputmode="tel" placeholder="01xxxxxxxxx" style="width:100%;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg-base);color:var(--text-main);font-family:inherit;">
+        <input type="text" id="notif-code" placeholder="ORD-12345" onkeydown="if(event.key==='Enter') submitNotifProof()" style="width:100%;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg-base);color:var(--text-main);font-family:inherit;">
+        <button type="button" class="btn-modern btn-primary-glow" onclick="submitNotifProof()" style="width:100%;padding:10px;"><i class="fa-solid fa-magnifying-glass"></i> اعرض إشعاراتي</button>
+        <div id="notif-proof-msg" style="font-size:.8rem;color:var(--text-muted);margin-top:8px;line-height:1.7;"></div>
+    </div>
+    <div id="notif-list"></div>
+</div>
+
+<script>
+/* ===== الإشعارات: العميل يشوف إشعاراته هو بس ===== */
+const NOTIF_PROOF_KEY = 'ma_notif_proof';
+function getNotifProof() { try { const p = JSON.parse(localStorage.getItem(NOTIF_PROOF_KEY) || 'null'); return (p && p.phone && p.code) ? p : null; } catch (e) { return null; } }
+function setNotifProof(phone, code) { try { localStorage.setItem(NOTIF_PROOF_KEY, JSON.stringify({ phone: String(phone || '').trim(), code: String(code || '').trim().toUpperCase() })); } catch (e) {} }
+function getSeenNotifs() { try { return JSON.parse(localStorage.getItem('ma_notif_seen') || '[]'); } catch (e) { return []; } }
+function getHiddenNotifs() { try { return JSON.parse(localStorage.getItem('ma_notif_hidden') || '[]'); } catch (e) { return []; } }
+let notifItems = [], notifPanelOpen = false;
+
+async function notifFetch(proof) {
+    if (!proof || !_supabase) return [];
+    const { data, error } = await _supabase.rpc('my_notifications', { p_phone: proof.phone, p_code: proof.code });
+    if (error) throw error;
+    const hidden = getHiddenNotifs();
+    return (data || []).filter(n => !hidden.includes(String(n.id)));
+}
+
+async function refreshNotifBadge() {
+    const badge = document.getElementById('notif-badge');
+    if (!badge) return;
+    const proof = getNotifProof();
+    if (!proof) { badge.style.display = 'none'; return; }
+    try {
+        notifItems = await notifFetch(proof);
+        const seen = getSeenNotifs();
+        const unread = notifItems.filter(n => !seen.includes(String(n.id))).length;
+        if (unread > 0) { badge.textContent = unread > 9 ? '9+' : String(unread); badge.style.display = 'flex'; }
+        else { badge.style.display = 'none'; }
+    } catch (e) { badge.style.display = 'none'; }
+}
+
+function renderNotifList(seen) {
+    const list = document.getElementById('notif-list');
+    const proofBox = document.getElementById('notif-proof-box');
+    if (!list) return;
+    const proof = getNotifProof();
+    if (proofBox) proofBox.style.display = proof ? 'none' : 'block';
+    if (!proof) {
+        list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:.88rem;line-height:1.8;">لسه محتاج تكتب رقمك ورقم طلبك فوق عشان تشوف إشعاراتك.</div>';
+        return;
+    }
+    if (!notifItems.length) {
+        list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:.9rem;">لا توجد إشعارات حالياً</div>';
+        return;
+    }
+    list.innerHTML = notifItems.map(n => {
+        const unread = !seen.includes(String(n.id));
+        const personal = n.personal === true;
+        return '<div style="background:var(--bg-base);border:1.5px solid ' + (unread ? 'var(--accent)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px;margin-bottom:10px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">'
+            + '<strong style="color:var(--accent);">' + (personal ? '🎯 ' : '📢 ') + esc(n.title || '') + '</strong>'
+            + '<button type="button" class="icon-btn-modern" title="' + (personal ? 'حذف الإشعار' : 'إخفاء') + '" data-id="' + esc(String(n.id)) + '" data-personal="' + personal + '" onclick="removeNotif(this)" style="width:26px;height:26px;flex:0 0 auto;"><i class="fa-solid fa-' + (personal ? 'trash' : 'eye-slash') + '"></i></button>'
+            + '</div>'
+            + '<div style="font-size:.9rem;line-height:1.8;">' + esc(n.body || '') + '</div>'
+            + '<div style="font-size:.72rem;color:var(--text-muted);margin-top:6px;">' + esc(n.sent_at || '') + '</div>'
+            + '</div>';
+    }).join('');
+}
+
+async function loadNotifications() {
+    const proof = getNotifProof();
+    if (!proof) { notifItems = []; return; }
+    try { notifItems = await notifFetch(proof); } catch (e) { notifItems = []; }
+}
+
+function markNotifSeen() {
+    const seen = getSeenNotifs();
+    const all = [...new Set([...seen, ...notifItems.map(n => String(n.id))])];
+    try { localStorage.setItem('ma_notif_seen', JSON.stringify(all.slice(-200))); } catch (e) {}
+    const badge = document.getElementById('notif-badge');
+    if (badge) badge.style.display = 'none';
+}
+
+async function toggleNotifPanel() {
+    const panel = document.getElementById('notif-panel');
+    if (!panel) return;
+    if (notifPanelOpen) { closeNotifPanel(); return; }
+    notifPanelOpen = true;
+    panel.style.display = 'block';
+    const proof = getNotifProof();
+    if (proof) {
+        const ph = document.getElementById('notif-phone'), cd = document.getElementById('notif-code');
+        if (ph) ph.value = proof.phone;
+        if (cd) cd.value = proof.code;
+    }
+    const list = document.getElementById('notif-list');
+    if (list) list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:18px;">جارٍ التحميل...</div>';
+    if (!proof) { renderNotifList([]); return; }
+    await loadNotifications();
+    renderNotifList(getSeenNotifs());
+    markNotifSeen();
+}
+
+function closeNotifPanel() { notifPanelOpen = false; const p = document.getElementById('notif-panel'); if (p) p.style.display = 'none'; }
+
+async function submitNotifProof() {
+    const phone = (document.getElementById('notif-phone')?.value || '').trim();
+    const code = (document.getElementById('notif-code')?.value || '').trim().toUpperCase();
+    const msg = document.getElementById('notif-proof-msg');
+    if (!phone || !code) { if (msg) msg.textContent = 'اكتب رقم الموبايل ورقم الطلب مع بعض.'; return; }
+    if (msg) msg.textContent = 'جارٍ التحقق...';
+    try {
+        const { data, error } = await _supabase.rpc('my_notifications', { p_phone: phone, p_code: code });
+        if (error) throw error;
+        if (!data || !data.length) { if (msg) msg.textContent = 'مفيش إشعارات بالبيانات دي. اتأكد من الرقم ورقم الطلب.'; return; }
+        setNotifProof(phone, code);
+        const hidden = getHiddenNotifs();
+        notifItems = data.filter(n => !hidden.includes(String(n.id)));
+        if (msg) msg.textContent = '';
+        renderNotifList(getSeenNotifs());
+        markNotifSeen();
+        toast('🔔 الإشعارات ظهرت');
+    } catch (e) { if (msg) msg.textContent = 'تعذر الوصول للنظام دلوقتي، جرّب تاني بعد شوية.'; }
+}
+
+async function removeNotif(btn) {
+    const id = btn.getAttribute('data-id');
+    const personal = btn.getAttribute('data-personal') === 'true';
+    if (!id) return;
+    if (!personal) {
+        const hidden = getHiddenNotifs();
+        if (!hidden.includes(id)) hidden.push(id);
+        try { localStorage.setItem('ma_notif_hidden', JSON.stringify(hidden.slice(-200))); } catch (e) {}
+        notifItems = notifItems.filter(n => String(n.id) !== id);
+        renderNotifList(getSeenNotifs());
+        return;
+    }
+    const proof = getNotifProof();
+    if (!proof || !_supabase) return;
+    btn.disabled = true;
+    try {
+        const { data, error } = await _supabase.rpc('delete_my_notification', { p_id: id, p_phone: proof.phone, p_code: proof.code });
+        if (error) throw error;
+        if (data === true) { notifItems = notifItems.filter(n => String(n.id) !== id); renderNotifList(getSeenNotifs()); toast('🗑️ تم حذف الإشعار'); }
+        else { toast('مش قادر أحذف الإشعار ده، جرّب تاني.'); btn.disabled = false; }
+    } catch (e) { toast('تعذر الحذف، جرّب تاني.'); btn.disabled = false; }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    try { refreshNotifBadge(); setInterval(refreshNotifBadge, 60000); } catch (e) {}
+});
 </script>
 </body>
