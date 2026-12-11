@@ -2798,7 +2798,18 @@
         const SUPABASE_URL = 'https://qmvnobnkzdqgasollkzv.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_AETlvXHTGMEtQPQCQOhEKQ_Bn7tJX0K';
         let _supabase = null;
-        try { _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.warn('Supabase unavailable', e); }
+        /* الجلسة بتفضل محفوظة على الجهاز: أي زيارة جديدة بيلاقي نفسه مسجّل دخول من غير ما يكتب حاجة */
+        try {
+            _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: true,
+                    storage: window.localStorage,
+                    storageKey: 'sb-qmvnobnkzdqgasollkzv-auth-token'
+                }
+            });
+        } catch (e) { console.warn('Supabase unavailable', e); }
 
         /* ========== متغيرات الحالة ========== */
         const orderData = {
@@ -5233,14 +5244,40 @@ async function acctLogout() {
 
 (function acctInit() {
     if (!_supabase) return;
-    _supabase.auth.getSession().then(({ data }) => {
-        acctUser = (data && data.session) ? data.session.user : null;
-        acctRender();
-    }).catch(() => { acctUser = null; acctRender(); });
+    const AUTH_KEY = 'sb-qmvnobnkzdqgasollkzv-auth-token';
+    const apply = (session) => { acctUser = session ? session.user : null; acctRender(); };
+    (async () => {
+        let session = null;
+        try {
+            const { data } = await _supabase.auth.getSession();
+            session = (data && data.session) ? data.session : null;
+            /* التوكن قرب يخلص: بنجدده قبل ما نرسم، عشان الزائر ما يطلعش بره حسابه */
+            if (session && session.expires_at && (session.expires_at * 1000 - Date.now()) < 120000) {
+                try {
+                    const r = await _supabase.auth.refreshSession();
+                    if (r && r.data && r.data.session) session = r.data.session;
+                } catch (e) {}
+            }
+            /* لو المكتبة مردّتش جلسة والتخزين فيه توكن: بنحاول نرجّعها بدل ما نعتبره زائر */
+            if (!session) {
+                try {
+                    const raw = localStorage.getItem(AUTH_KEY);
+                    if (raw) {
+                        const st = JSON.parse(raw);
+                        if (st && st.access_token && st.refresh_token) {
+                            const r = await _supabase.auth.setSession({ access_token: st.access_token, refresh_token: st.refresh_token });
+                            if (r && r.data && r.data.session) session = r.data.session;
+                        }
+                    }
+                } catch (e) {}
+            }
+        } catch (e) { session = null; }
+        apply(session);
+    })();
     try {
         _supabase.auth.onAuthStateChange((evt, session) => {
-            acctUser = session ? session.user : null;
-            acctRender();
+            /* الرسم بيتأخر لحظة لأن استدعاء Supabase جوه الكولباك بيعمل قفل */
+            setTimeout(() => { acctUser = session ? session.user : null; acctRender(); }, 0);
         });
     } catch (e) {}
 })();
