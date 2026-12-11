@@ -2009,7 +2009,7 @@
                 <div class="card-modern reveal">
                     <i class="fa-solid fa-receipt" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
                     <h3>٣. ابعت الطلب واستلم الكود</h3>
-                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">بيتولّد كود طلب زي ORD-12345 وبيتحفظ في النظام، وتتابع حالته من صفحة «تتبع الطلب» أو من الإشعارات.</p>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">بيتولّد كود طلب زي ORD-7K3M9Q وبيتحفظ في النظام، وتتابع حالته من صفحة «تتبع الطلب» أو من الإشعارات.</p>
                 </div>
                 <div class="card-modern reveal">
                     <i class="fa-solid fa-truck-fast" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
@@ -2064,8 +2064,8 @@
                     <input type="text" id="track-phone" inputmode="tel" placeholder="01xxxxxxxxx" onkeydown="if(event.key==='Enter') searchOrderStatus()">
                 </div>
                 <div class="input-group">
-                    <label>رقم الطلب (مثل ORD-12345):</label>
-                    <input type="text" id="track-code" placeholder="ORD-12345" onkeydown="if(event.key==='Enter') searchOrderStatus()">
+                    <label>رقم الطلب (مثل ORD-7K3M9Q):</label>
+                    <input type="text" id="track-code" placeholder="ORD-7K3M9Q" onkeydown="if(event.key==='Enter') searchOrderStatus()">
                 </div>
                 <button class="btn-modern btn-primary-glow" onclick="searchOrderStatus()" style="width:100%;"><i class="fa-solid fa-magnifying-glass"></i> بحث عن الطلب</button>
                 <div id="tracking-result-box" style="margin-top:20px; display:none; background:var(--bg-base); padding:15px; border-radius:12px; border:1px solid var(--accent);">
@@ -2096,7 +2096,7 @@
                 <div class="card-modern reveal">
                     <i class="fa-solid fa-circle-check" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
                     <h3>كيف تعرف أن طلبك قُبل؟</h3>
-                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:8px;">يتم توليد رقم طلب آلي (مثل ORD-XXXXX) وحفظه في النظام فور إرساله عبر الواتساب، ويتواصل معك محمود أو عبد الرحمن مباشرة.</p>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:8px;">يتم توليد رقم طلب آلي (مثل ORD-7K3M9Q) وحفظه في النظام فور إرساله عبر الواتساب، ويتواصل معك محمود أو عبد الرحمن مباشرة.</p>
                 </div>
                 <div class="card-modern reveal" style="border-color:var(--primary);">
                     <i class="fa-solid fa-triangle-exclamation" style="font-size:1.8rem; color:#f97316; margin-bottom:12px;"></i>
@@ -2493,7 +2493,7 @@
                 </div>
                 <div class="faq-item" onclick="toggleFaq(this)">
                     <div class="faq-question">إزاي أتابع طلبي بعد ما أبعته؟ <i class="fa-solid fa-chevron-down"></i></div>
-                    <div class="faq-answer">أول ما الطلب يتبعت بيتولّد كود زي ORD-12345 وبيتحفظ في النظام. افتح صفحة «تتبع الطلب» واكتب رقم هاتفك أو الكود، وهتشوف حالة التنفيذ. ولو بعت الطلب من نفس الجهاز، الإشعارات بتوصلك لوحدها من غير ما تكتب أي حاجة.</div>
+                    <div class="faq-answer">أول ما الطلب يتبعت بيتولّد كود زي ORD-7K3M9Q وبيتحفظ في النظام. افتح صفحة «تتبع الطلب» واكتب رقم هاتفك أو الكود، وهتشوف حالة التنفيذ. ولو بعت الطلب من نفس الجهاز، الإشعارات بتوصلك لوحدها من غير ما تكتب أي حاجة.</div>
                 </div>
                 <div class="faq-item" onclick="toggleFaq(this)">
                     <div class="faq-question">السعر اللي في الحاسبة هو السعر النهائي؟ <i class="fa-solid fa-chevron-down"></i></div>
@@ -3447,7 +3447,7 @@
         /* ========== تتبع الطلب وإرساله عبر واتساب و Supabase ========== */
         async function searchOrderStatus() {
             const phone = (document.getElementById('track-phone')?.value || '').trim();
-            const code = (document.getElementById('track-code')?.value || '').trim();
+            const code = (document.getElementById('track-code')?.value || '').trim().toUpperCase();
             const box = document.getElementById('tracking-result-box');
             const txt = document.getElementById('track-status-text');
             box.style.display = 'block';
@@ -3479,6 +3479,17 @@
             }
         }
 
+        /* كود الطلب: ORD- وبعده 6 حروف/أرقام عشوائية (من غير 0/O و1/I عشان ما يتلخبطوش) */
+        function newOrderCode() {
+            const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const buf = new Uint8Array(6);
+            if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(buf);
+            else for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
+            let out = '';
+            for (let i = 0; i < 6; i++) out += alphabet[buf[i] % alphabet.length];
+            return 'ORD-' + out;
+        }
+
         async function sendOrder(phoneTarget) {
             await checkSystemStatus();
             if (systemStatus === 'closed') { toast('🔴 استقبال الطلبات متوقف مؤقتاً.'); return; }
@@ -3492,7 +3503,7 @@
                 toast('يرجى إدخال الاسم ورقم الهاتف لإرسال الطلب!');
                 return;
             }
-            const orderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
+            const orderId = newOrderCode();
             const totalPrice = orderTotalPrice();
             let orderSaveError = null;
             try {
@@ -4227,7 +4238,7 @@
         }
         function pfParseDesc(desc) {
             const parts = String(desc || '').split('|').map(s => s.trim());
-            const idMatch = String(desc || '').match(/ORD-\d{5}/);
+            const idMatch = String(desc || '').match(/ORD-[A-Z0-9]{5,8}/i);
             return {
                 id: idMatch ? idMatch[0] : (parts[2] || ''),
                 pkg: parts[0] || '',
