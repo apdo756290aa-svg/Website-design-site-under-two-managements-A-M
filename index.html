@@ -1909,20 +1909,20 @@
             </div>
         </div>
         <div class="mobile-dropdown" id="mobile-dropdown">
-            <a id="m-nav-home" onclick="switchPage('home'); toggleMobileMenu();">الرئيسية</a>
-            <a id="m-nav-about" onclick="switchPage('about'); toggleMobileMenu();">من نحن</a>
-            <a id="m-nav-profile" onclick="switchPage('profile'); toggleMobileMenu();">فريقنا (الملف الشخصي)</a>
-            <a id="m-nav-account" onclick="switchPage('account'); toggleMobileMenu();">حسابي / إنشاء حساب</a>
-            <a id="m-nav-tracking" onclick="switchPage('tracking'); toggleMobileMenu();">تتبع الطلب</a>
-            <a id="m-nav-services" onclick="switchPage('services'); toggleMobileMenu();">الخدمات</a>
-            <a id="m-nav-pricing" onclick="switchPage('pricing'); toggleMobileMenu();">الباقات والأسعار</a>
-            <a id="m-nav-calc" onclick="switchPage('calc'); toggleMobileMenu();">احسب سعرك فوراً</a>
-            <a id="m-nav-demos" onclick="switchPage('demos'); toggleMobileMenu();">جرّب الديمو</a>
-            <a id="m-nav-order" onclick="switchPage('order'); toggleMobileMenu();">طلب موقع</a>
-            <a id="m-nav-guide" onclick="switchPage('guide'); toggleMobileMenu();">شرح الموقع</a>
-            <a id="m-nav-settings" onclick="switchPage('settings'); toggleMobileMenu();">الإعدادات</a>
-            <a id="m-nav-protection" onclick="switchPage('protection'); toggleMobileMenu();">الأمان</a>
-            <a onclick="toggleMobileMenu(); startTour();" style="color:var(--accent);"><i class="fa-solid fa-circle-play"></i> جولة شرح الموقع</a>
+            <a id="m-nav-home" onclick="switchPage('home'); toggleMobileMenu(false);">الرئيسية</a>
+            <a id="m-nav-about" onclick="switchPage('about'); toggleMobileMenu(false);">من نحن</a>
+            <a id="m-nav-profile" onclick="switchPage('profile'); toggleMobileMenu(false);">فريقنا (الملف الشخصي)</a>
+            <a id="m-nav-account" onclick="switchPage('account'); toggleMobileMenu(false);">حسابي / إنشاء حساب</a>
+            <a id="m-nav-tracking" onclick="switchPage('tracking'); toggleMobileMenu(false);">تتبع الطلب</a>
+            <a id="m-nav-services" onclick="switchPage('services'); toggleMobileMenu(false);">الخدمات</a>
+            <a id="m-nav-pricing" onclick="switchPage('pricing'); toggleMobileMenu(false);">الباقات والأسعار</a>
+            <a id="m-nav-calc" onclick="switchPage('calc'); toggleMobileMenu(false);">احسب سعرك فوراً</a>
+            <a id="m-nav-demos" onclick="switchPage('demos'); toggleMobileMenu(false);">جرّب الديمو</a>
+            <a id="m-nav-order" onclick="switchPage('order'); toggleMobileMenu(false);">طلب موقع</a>
+            <a id="m-nav-guide" onclick="switchPage('guide'); toggleMobileMenu(false);">شرح الموقع</a>
+            <a id="m-nav-settings" onclick="switchPage('settings'); toggleMobileMenu(false);">الإعدادات</a>
+            <a id="m-nav-protection" onclick="switchPage('protection'); toggleMobileMenu(false);">الأمان</a>
+            <a onclick="toggleMobileMenu(false); startTour();" style="color:var(--accent);"><i class="fa-solid fa-circle-play"></i> جولة شرح الموقع</a>
         </div>
     </nav>
 
@@ -2432,6 +2432,10 @@
                     <div class="summary-item-row">
                         <span>الباقة المختارة:</span>
                         <span id="summary-package" style="color:var(--accent); font-weight:900;">الباقة الاحترافية (7,500 ج)</span>
+                    </div>
+                    <div class="summary-item-row">
+                        <span>السعر التقديري:</span>
+                        <span id="summary-price" style="color:var(--accent); font-weight:900;" dir="ltr">7,500 ج</span>
                     </div>
                     <div class="summary-item-row">
                         <span>نوع المشروع:</span>
@@ -3338,12 +3342,33 @@
             updateLiveSummary();
         }
 
+        /* السعر بيتحسب من الباقة المختارة + المميزات اللي اتحددت */
+        const ORDER_FEATURE_PRICES = {
+            'إدارة الأقسام والمنيو': 700,
+            'تنبيهات صوتية للطلبات': 300,
+            'دعم لغات متعددة': 450,
+            'نظام حسابات وصلاحيات': 900,
+            'بوابة دفع إلكترونية': 1200
+        };
+        function orderPackagePrice() {
+            const m = String(orderData.selectedPackage || '').match(/([0-9][0-9,\.]*)\s*ج/);
+            if (!m) return 0;
+            return Number(m[1].replace(/,/g, '')) || 0;
+        }
+        function orderTotalPrice() {
+            let total = orderPackagePrice();
+            (orderData.features || []).forEach(f => { if (ORDER_FEATURE_PRICES[f]) total += ORDER_FEATURE_PRICES[f]; });
+            return total;
+        }
+
         function updateLiveSummary() {
             const customVal = document.getElementById('order-type-custom')?.value.trim();
             if (customVal) {
                 orderData.type = customVal;
             }
             document.getElementById('summary-package').textContent = orderData.selectedPackage || 'غير محددة';
+            const priceEl = document.getElementById('summary-price');
+            if (priceEl) priceEl.textContent = money(orderTotalPrice()) + ' ج';
             document.getElementById('summary-type').textContent = orderData.type || 'غير محدد';
             document.getElementById('summary-features').textContent = orderData.features.length ? orderData.features.join('، ') : 'لا توجد مميزات إضافية';
             
@@ -3468,6 +3493,7 @@
                 return;
             }
             const orderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
+            const totalPrice = orderTotalPrice();
             let orderSaveError = null;
             try {
                 const saved = await _supabase.from('orders').insert([{
@@ -3486,6 +3512,22 @@
                 return;
             }
             localStorage.setItem('ma_last_order', orderId);
+            /* الطلب بيتحفظ في حساب صاحبه كمان (قراءة وإنشاء لنفسه بس) */
+            try {
+                if (acctUser && acctUser.id) {
+                    await _supabase.from('customer_orders').insert([{
+                        user_id: acctUser.id,
+                        code: orderId,
+                        package: orderData.selectedPackage || '',
+                        project_type: orderData.type || '',
+                        price: totalPrice,
+                        name: name,
+                        phone: pfPhoneDigits(clientPhone) || clientPhone,
+                        notes: notes || '',
+                        status: 'جديد'
+                    }]);
+                }
+            } catch (e) {}
             /* العميل عمل طلب: رقمه وكود الطلب بيتحفظوا على الجهاز، فالإشعارات تيجي لوحدها بعد كده */
             try { setNotifProof(clientPhone, orderId); refreshNotifBadge(); } catch (e) {}
             try { pfRememberCustomer(name, clientPhone); } catch (e) {}
@@ -3498,6 +3540,7 @@
 📞 الهاتف: ${clientPhone}
 
 📦 الباقة المختارة: ${orderData.selectedPackage}
+💰 السعر التقديري: ${money(totalPrice)} ج
 💻 نوع المشروع: ${orderData.type}
 ✨ المميزات: ${orderData.features.join(', ') || 'غير محددة'}
 `;
@@ -5003,8 +5046,8 @@ async function acctLoadOrders() {
     box.innerHTML = '<p style="font-size:.86rem; color:var(--text-muted);">جارٍ التحميل...</p>';
     let rows = [];
     try {
-        const { data, error } = await _supabase.from('orders')
-            .select('order_code, desc, status, created_at')
+        const { data, error } = await _supabase.from('customer_orders')
+            .select('code, package, price, status, created_at')
             .order('created_at', { ascending: false })
             .limit(20);
         if (error) throw error;
@@ -5018,11 +5061,13 @@ async function acctLoadOrders() {
         return;
     }
     box.innerHTML = rows.map(r => {
-        const code = String(r.order_code || '').trim();
+        const code = String(r.code || '').trim();
         const copy = code ? ` <button type="button" class="pf-copy-btn" data-code="${esc(code)}" onclick="copyOrderCode(this, this.getAttribute('data-code'))"><i class="fa-solid fa-copy"></i> نسخ</button>` : '';
+        const price = Number(r.price) > 0 ? money(r.price) + ' ج' : '—';
         return `<div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:800; font-size:.9rem;">رقم الطلب: <span dir="ltr">${esc(code || '—')}</span>${copy}</div>
-            <div style="font-size:.8rem; color:var(--text-muted); margin-top:6px;">الحالة: ${esc(r.status || 'جديد')}</div>
+            <div style="font-size:.8rem; color:var(--text-muted); margin-top:6px;">${esc(r.package || '—')} · السعر: <span dir="ltr">${esc(price)}</span></div>
+            <div style="font-size:.8rem; color:var(--text-muted); margin-top:4px;">الحالة: ${esc(r.status || 'جديد')}</div>
         </div>`;
     }).join('');
 }
