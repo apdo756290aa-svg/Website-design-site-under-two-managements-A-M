@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MA Code | نخبة التطوير والحلول البرمجية (محمود وعبد الرحمن)</title>
-    <meta name="description" content="MA Code - تصميم وتطوير مواقع ومتاجر ومنيوهات تفاعلية بإشراف محمود وعبد الرحمن.">
+    <meta name="description" content="MA Code - تصميم وتطوير مواقع ومتاجر ومنيوهات تفاعلية بإشراف محمود وعبد الرحمن. معتمدون من جامعة هيروشيما اليابانية والتربية والتعليم المصرية.">
     <meta name="theme-color" content="#030305">
     <!-- معاينة الرابط على واتساب وفيسبوك وتويتر -->
     <meta property="og:type" content="website">
@@ -299,7 +299,20 @@
             gap: 10px;
             box-shadow: 0 20px 45px rgba(0,0,0,.55);
             z-index: 101;
+            /* القائمة نفسها بتتحرك جواها، والصفحة اللي وراها ثابتة */
+            max-height: calc(100vh - 95px);
+            max-height: calc(100dvh - 95px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            scrollbar-width: thin;
         }
+        .mobile-dropdown::-webkit-scrollbar { width: 6px; }
+        .mobile-dropdown::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        body.menu-open { overflow: hidden; touch-action: none; }
+        body.menu-open .mobile-dropdown { touch-action: pan-y; }
         .mobile-dropdown.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
         .mobile-dropdown a {
             color: var(--text-muted);
@@ -820,6 +833,11 @@
             padding: 20px 22px 18px;
             box-shadow: 0 25px 60px rgba(0,0,0,.7), 0 0 40px var(--accent-glow);
             animation: cardUp .6s cubic-bezier(.2,.9,.3,1.2);
+            max-height: calc(100vh - 110px);
+            max-height: calc(100dvh - 110px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
         }
         @keyframes cardUp { from { opacity: 0; transform: translateY(60px) scale(.95); } to { opacity: 1; transform: none; } }
         .tour-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -1834,6 +1852,7 @@
             <div class="mascot-container">
                 <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&q=80" alt="MA Code Logo" class="mascot-avatar">
             </div>
+            <div class="intro-badge"><i class="fa-solid fa-award"></i> معتمدون من جامعة هيروشيما والتربية والتعليم المصرية</div>
             <div class="intro-text-typing" id="intro-typing-text"></div>
             <button class="intro-start-btn" id="intro-start-btn" onclick="dismissIntro()">
                 <span>ابدأ تصفح الموقع</span> <i class="fa-solid fa-arrow-left"></i>
@@ -1920,6 +1939,7 @@
         <section class="container hero-section">
             <div class="hero-grid">
             <div class="hero-copy">
+            <div class="hype-badge"><i class="fa-solid fa-award"></i> معتمدون من جامعة هيروشيما اليابانية والتربية والتعليم المصرية</div>
             <h1 class="hero-title">من أين نبدأ مشروعك القادم؟</h1>
             <p class="hero-subtitle">نصمم ونطور مواقع ومتاجر احترافية بأحدث لغات العصر (HTML, CSS, JavaScript) بخبرة مؤسسين عمرهما 18 عاماً وبدآ رحلتهما منذ 2026.</p>
 
@@ -1959,6 +1979,7 @@
 
             <div class="hero-chips">
                 <span class="hero-chip"><i class="fa-solid fa-code"></i> HTML, CSS, JavaScript</span>
+                <span class="hero-chip"><i class="fa-solid fa-certificate"></i> شهادة هيروشيما والتعليم</span>
                 <span class="hero-chip"><i class="fa-solid fa-user-graduate"></i> خبراء بعمر 18 سنة</span>
                 <span class="hero-chip"><i class="fa-solid fa-headset"></i> دعم مباشر</span>
             </div>
@@ -2012,6 +2033,10 @@
                 <p style="color:var(--text-muted); font-size:.9rem;">قصة نجاح وشغف تقني بإشراف محمود وعبد الرحمن</p>
             </div>
             <div class="settings-card reveal" style="max-width:850px; text-align:right;">
+                <h3 style="color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-award"></i> الاعتماد الدولي والأكاديمي</h3>
+                <p style="color:var(--text-muted); font-size:.95rem; margin-bottom:20px; line-height:1.8;">
+                    نحن حاصلون على شهادة معتمدة دولياً من <b>جامعة هيروشيما اليابانية</b> بالاتفاق مع <b>وزارة التربية والتعليم المصرية</b>، مما يضمن التزامنا بأعلى معايير الجودة والاحترافية العالمية في هندسة البرمجيات وتطوير الويب.
+                </p>
                 <h3 style="color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-laptop-code"></i> خبراتنا التقنية وتخصصنا</h3>
                 <p style="color:var(--text-muted); font-size:.95rem; margin-bottom:20px; line-height:1.8;">
                     خبراء في لغات وبرمجيات الويب المتعددة وأهمها الأساسيات المتقدمة: <b>HTML, CSS, JavaScript</b>، إلى جانب دمج أحدث تقنيات التصميم وهندسة واجهات المستخدم الحديثة (UI/UX) لضمان تجربة مستخدم مبهرة وسريعة.
@@ -2453,6 +2478,10 @@
                     <div class="faq-answer">التسليم على ٣ مستويات: المستعجل أسبوع واحد، والعادي أسبوعين، والمشاريع الشاملة ٣ أسابيع. بنتفق على المستوى معاك قبل ما نبدأ الشغل.</div>
                 </div>
                 <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">هل الشهادات والخبرات موثوقة؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">نعم، نحن حاصلون على شهادة معتمدة دولياً من جامعة هيروشيما اليابانية بالاتفاق مع التربية والتعليم المصرية.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
                     <div class="faq-question">لماذا أحتاج لصورة سيلفي عند الطلب؟ <i class="fa-solid fa-chevron-down"></i></div>
                     <div class="faq-answer">للتحقق من هوية صاحب الطلب وضمان جدية الطلبات. الصورة تُرسل مع الطلب فقط.</div>
                 </div>
@@ -2858,6 +2887,7 @@
             if (savedUser) { set('set-username', savedUser); set('client-name', savedUser); orderData.username = savedUser; }
             if (savedPhone) { set('set-phone', savedPhone); set('client-phone', savedPhone); orderData.phone = savedPhone; }
             if (savedEmail) set('set-email', savedEmail);
+            prefillCustomerFields();
             if (localStorage.getItem('ma_theme') === 'light') toggleTheme(true);
             updateLiveSummary();
         });
@@ -2915,6 +2945,10 @@
         function switchPage(pageId) {
             document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-page'));
             document.querySelectorAll('.nav-links a, .mobile-dropdown a').forEach(a => a.classList.remove('active-link'));
+            /* أي تنقل بيقفل قائمة الموبايل ويرجّع تمرير الصفحة */
+            const mdd = document.getElementById('mobile-dropdown');
+            if (mdd) mdd.classList.remove('active');
+            document.body.classList.remove('menu-open');
             const page = document.getElementById(`page-${pageId}`);
             if (!page) return;
             if (pageId === 'order' && !acctSignedIn() && !(typeof tourActive !== 'undefined' && tourActive)) {
@@ -2942,7 +2976,15 @@
             if (pageId === 'account' && typeof acctRender === 'function') acctRender();
         }
 
-        function toggleMobileMenu() { document.getElementById('mobile-dropdown').classList.toggle('active'); }
+        function toggleMobileMenu(force) {
+            const dd = document.getElementById('mobile-dropdown');
+            if (!dd) return;
+            const open = typeof force === 'boolean' ? force : !dd.classList.contains('active');
+            dd.classList.toggle('active', open);
+            /* الصفحة اللي ورا القائمة بتتقفل وهي مفتوحة */
+            document.body.classList.toggle('menu-open', open);
+            if (open) dd.scrollTop = 0;
+        }
         function toggleSupportMenu() { document.getElementById('support-menu').classList.toggle('active'); }
 
         function toggleTheme(silent) {
@@ -2954,6 +2996,24 @@
         }
 
         /* ========== الإعدادات والحفظ التلقائي ========== */
+        /* حقول بيانات الحساب بتتملي من حساب الزبون نفسه: اسمه ورقمه، وإيميله لو عنده. مفيش بيانات موقع هنا */
+        function prefillCustomerFields() {
+            const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
+            let name = '', phone = '', email = '';
+            if (u) {
+                name = String((typeof pfProfile !== 'undefined' && pfProfile.name) ? pfProfile.name : acctNameOf(u) || '').trim();
+                phone = String((typeof pfProfile !== 'undefined' && pfProfile.phone) ? pfProfile.phone : acctPhoneOf(u) || '').trim();
+                const em = String(u.email || '');
+                if (em && !/@users\.macode\.local$/i.test(em)) email = em;
+            }
+            set('set-username', name); set('client-name', name); orderData.username = name;
+            set('set-phone', phone); set('client-phone', phone); orderData.phone = phone;
+            set('set-email', email);
+            try { const bk = document.getElementById('bk-name'); if (bk) bk.value = name; const bp = document.getElementById('bk-phone'); if (bp) bp.value = phone; } catch (e) {}
+            updateLiveSummary();
+        }
+        window.prefillCustomerFields = prefillCustomerFields;
+
         function autoSaveField(field, value) {
             localStorage.setItem(`ma_${field}`, value);
             orderData[field] = value;
@@ -2965,12 +3025,22 @@
         function saveSettingsData() {
             orderData.username = document.getElementById('set-username').value.trim();
             orderData.phone = document.getElementById('set-phone').value.trim();
+            const mail = document.getElementById('set-email').value.trim();
             if (!orderData.username || !orderData.phone) {
                 toast('يرجى إدخال اسم المستخدم ورقم الهاتف أولاً!');
                 return;
             }
             localStorage.setItem('ma_username', orderData.username);
             localStorage.setItem('ma_phone', orderData.phone);
+            /* المسجّل: نفس البيانات بتتحفظ في حسابه */
+            try {
+                if (typeof pfSignedIn !== 'undefined' && pfSignedIn) {
+                    pfProfile.name = orderData.username;
+                    pfProfile.phone = pfPhoneDigits(orderData.phone);
+                    pfRender();
+                    pfPushToAccount().then(ok => { if (!ok) toast('اتحفظت على الجهاز، لكن مش قادر أوصل لحسابك دلوقتي'); });
+                }
+            } catch (e) {}
             toast('✅ تم حفظ بياناتك بنجاح');
             switchPage('order');
             updateLiveSummary();
@@ -3530,6 +3600,7 @@
             tourActive = true;
             tourIdx = 0;
             document.getElementById('mobile-dropdown').classList.remove('active');
+            document.body.classList.remove('menu-open');
             document.getElementById('tour').classList.add('active');
             renderTour();
         }
@@ -3645,6 +3716,22 @@
             const n = String(pfProfile.name || '').trim();
             return n || PF_GUEST_NAME;
         }
+        /* أرقام المؤسسين: كارتهم بياخد اسمه ودوره ونبذته من جدول الفريق */
+        const PF_FOUNDER_NUMBERS = { '01041470674': 'عبد الرحمن', '01148041323': 'عبد الرحمن', '01279364446': 'محمود' };
+        function pfFounderFor(phone) {
+            const d = pfPhoneDigits(phone || '');
+            const nm = PF_FOUNDER_NUMBERS[d];
+            if (!nm) return null;
+            const list = (typeof teamItems !== 'undefined' && Array.isArray(teamItems)) ? teamItems : [];
+            for (let i = 0; i < list.length; i++) {
+                if (String(list[i].name || '').indexOf(nm) === 0) return list[i];
+            }
+            const fb = (typeof TEAM_FALLBACK !== 'undefined') ? TEAM_FALLBACK : [];
+            for (let i = 0; i < fb.length; i++) {
+                if (String(fb[i].name || '').indexOf(nm) === 0) return fb[i];
+            }
+            return null;
+        }
         let pfProfile = Object.assign({}, PF_EMPTY);
         let pfSignedIn = false;
         let pfReviews = [], pfOrders = [], pfPickMode = 'avatar', pfStars = 5, pfCurrentTab = 'reviews';
@@ -3707,6 +3794,12 @@
                         if (guest && typeof guest === 'object') {
                             if (!pfProfile.city && guest.city) pfProfile.city = guest.city;
                             if (!pfProfile.bio && guest.bio) pfProfile.bio = guest.bio;
+                        }
+                        /* المؤسس: أول صف بيتعمل ببياناته من جدول الفريق */
+                        const fnd = pfFounderFor(pfProfile.phone);
+                        if (fnd) {
+                            if (!pfProfile.name) pfProfile.name = fnd.name;
+                            if (!pfProfile.bio) pfProfile.bio = fnd.bio || '';
                         }
                         await pfPushToAccount();
                         pfRender();
@@ -3776,15 +3869,20 @@
         function pfRender() {
             const p = pfProfile;
             const signed = pfSignedIn;
+            const founder = signed ? pfFounderFor(p.phone) : null;
             const nameT = document.getElementById('pf-name-t');
             const nameBadge = document.getElementById('pf-name-badge');
-            if (nameT) nameT.textContent = pfDisplayName();
+            if (nameT) nameT.textContent = founder ? founder.name : pfDisplayName();
             if (nameBadge) nameBadge.innerHTML = '';
             const roleEl = document.getElementById('pf-role');
-            if (roleEl) { roleEl.textContent = ''; roleEl.style.display = 'none'; }
+            if (roleEl) {
+                const role = founder ? String(founder.role || '') : '';
+                roleEl.textContent = role;
+                roleEl.style.display = role ? '' : 'none';
+            }
             const tagEl = document.getElementById('pf-tagline');
             if (tagEl) {
-                const bio = String(p.bio || '').trim();
+                const bio = String((founder && founder.bio) ? founder.bio : (p.bio || '')).trim();
                 if (bio) { tagEl.textContent = bio; tagEl.style.display = ''; }
                 else if (signed && !String(p.name || '').trim()) { tagEl.textContent = 'اكتب اسمك من "تعديل الملف" عشان يظهر هنا.'; tagEl.style.display = ''; }
                 else if (!signed) { tagEl.textContent = 'اكتب اسمك ورقمك من "تعديل الملف" عشان يبقى ليك ملف هنا.'; tagEl.style.display = ''; }
@@ -3795,7 +3893,7 @@
             const img = document.getElementById('pf-avatar-img');
             if (initial) initial.textContent = pfDisplayName().charAt(0);
             if (img) {
-                const avatarSrc = String(p.avatar || '').trim();
+                const avatarSrc = String(p.avatar || '').trim() || (founder && founder.photo ? String(founder.photo) : '');
                 img.onerror = function () { img.style.display = 'none'; img.removeAttribute('src'); if (initial) initial.style.display = 'block'; };
                 img.onload = function () { img.style.display = 'block'; if (initial) initial.style.display = 'none'; };
                 img.style.display = 'none';
@@ -3811,7 +3909,7 @@
 
             /* كارت الحساب: بيانات صاحب الحساب بس — مش بيانات الموقع */
             const rows = [
-                ['fa-user', 'الاسم', pfDisplayName()],
+                ['fa-user', 'الاسم', founder ? founder.name : pfDisplayName()],
                 ['fa-phone', 'واتساب', p.phone || '—'],
                 ['fa-location-dot', 'المدينة', p.city || '—']
             ];
@@ -4879,7 +4977,7 @@ function acctRender() {
     try {
         const aph = acctPhoneOf(acctUser);
         if (aph) { try { localStorage.setItem('ma_phone', aph); } catch (e) {} }
-        if (typeof pfSyncFromAccount === 'function') pfSyncFromAccount();
+        if (typeof pfSyncFromAccount === 'function') Promise.resolve(pfSyncFromAccount()).then(() => { if (typeof prefillCustomerFields === 'function') prefillCustomerFields(); });
     } catch (e) {}
     if (!signed) return;
     const h = document.getElementById('acct-hello'); if (h) h.textContent = acctNameOf(acctUser) || '';
