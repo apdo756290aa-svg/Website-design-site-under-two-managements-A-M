@@ -271,6 +271,15 @@
         body.iab-on nav { top: 60px; }
         body.iab-on #cinematic-intro { padding-top: 56px; }
 
+        /* ===== بوّابة الدخول بعد المقدمة والشرح ===== */
+        .gate-modal { position: fixed; inset: 0; z-index: 9500; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 2, 4, .82); backdrop-filter: blur(10px); }
+        .gate-modal.open { display: flex; }
+        .gate-box { width: 100%; max-width: 420px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 22px 18px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+        .gate-box h3 { font-size: 1.1rem; margin: 10px 0 6px; }
+        .gate-box p { font-size: .86rem; color: var(--text-muted); line-height: 1.9; margin-bottom: 14px; }
+        .gate-actions { display: flex; flex-direction: column; gap: 8px; }
+        .gate-actions .gate-ghost { background: transparent; border: 1px solid var(--border); }
+
         .container { width: 100%; max-width: 1150px; margin: 0 auto; padding: 0 15px; position: relative; z-index: 1; }
 
         /* ===== شريط التنقل العائم (Navbar) ===== */
@@ -1942,6 +1951,20 @@
     </div>
 
     <div id="system-banner" class="system-banner"></div>
+
+    <!-- بوّابة الدخول: بتظهر لوحدها بعد المقدمة والشرح، مرة واحدة للزائر -->
+    <div id="gate-modal" class="gate-modal" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">
+        <div class="gate-box">
+            <i class="fa-solid fa-user-lock" style="font-size:1.6rem; color:var(--accent);"></i>
+            <h3>قبل ما تكمّل</h3>
+            <p>سجّل دخولك الأول، أو اتفرج على شغلنا كضيف. الطلب والرسايل محتاجة حساب.</p>
+            <div class="gate-actions">
+                <button class="btn-modern btn-primary-glow" type="button" onclick="gateGo('login')"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</button>
+                <button class="btn-modern" type="button" onclick="gateGo('signup')" style="background:var(--primary); color:#fff; border:none;"><i class="fa-solid fa-user-plus"></i> حساب جديد</button>
+                <button class="btn-modern gate-ghost" type="button" onclick="gateGo('guest')"><i class="fa-solid fa-eye"></i> دخول كضيف</button>
+            </div>
+        </div>
+    </div>
     <div id="toast" role="status" aria-live="polite"></div>
     <input type="file" id="hidden-image-input" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
 
@@ -2307,10 +2330,11 @@
             <div id="acct-guest">
                 <div id="acct-entry" class="order-main-form-card reveal" style="max-width:520px; margin:0 auto; text-align:center;">
                     <div class="order-section-title" style="justify-content:center;"><i class="fa-solid fa-circle-question"></i> عندك حساب قبل كده؟</div>
-                    <p style="font-size:.86rem; color:var(--text-muted); line-height:1.9;">الطلب محتاج حساب. اختار واحد من الاتنين وكمّل.</p>
+                    <p style="font-size:.86rem; color:var(--text-muted); line-height:1.9;">الطلب وأي رسالة محتاجين حساب. اختار من التلاتة وكمّل.</p>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px;">
                         <button class="btn-modern" onclick="acctEntry('signup')" style="background:var(--primary); color:#fff; border:none;"><i class="fa-solid fa-user-plus"></i> لأ، حساب جديد</button>
                         <button class="btn-modern btn-primary-glow" onclick="acctEntry('login')"><i class="fa-solid fa-right-to-bracket"></i> أيوه، عندي حساب</button>
+                        <button class="btn-modern" onclick="acctGuest()" style="background:transparent; border:1px solid var(--border);"><i class="fa-solid fa-eye"></i> دخول كضيف</button>
                     </div>
                 </div>
 
@@ -3014,6 +3038,7 @@
             clearTimeout(introTimer);
             document.getElementById('cinematic-intro').classList.add('fade-out');
             if (!localStorage.getItem('ma_tour_done')) setTimeout(startTour, 900);
+            else setTimeout(function () { if (typeof maybeShowGate === 'function') maybeShowGate(); }, 1000);
         }
 
         /* ========== حالة النظام ========== */
@@ -3584,7 +3609,7 @@
         async function sendOrder(phoneTarget) {
             await checkSystemStatus();
             if (systemStatus === 'closed') { toast('🔴 استقبال الطلبات متوقف مؤقتاً.'); return; }
-            if (!acctSignedIn()) { toast('يجب عليك إنشاء حساب'); switchPage('account'); return; }
+            if (acctNeedsAccount('لازم تعمل حساب الأول عشان تبعت طلب')) return;
             updateLiveSummary();
             const name = document.getElementById('client-name').value.trim();
             const clientPhone = document.getElementById('client-phone').value.trim();
@@ -3821,6 +3846,7 @@
             document.querySelectorAll('.tour-highlight').forEach(e => e.classList.remove('tour-highlight'));
             try { localStorage.setItem('ma_tour_done', '1'); } catch (e) {}
             switchPage('home');
+            setTimeout(function () { if (typeof maybeShowGate === 'function') maybeShowGate(); }, 500);
         }
 
         document.getElementById('tour-text').addEventListener('click', () => { if (typing) finishTyping(); });
@@ -4249,6 +4275,7 @@
         }
         function pfSubmitReview(e) {
             e.preventDefault();
+            if (acctNeedsAccount('الرأي محتاج حساب. اعمل حساب الأول وبعدها اكتب رأيك')) return;
             const name = document.getElementById('pf-rv-name').value.trim();
             const text = document.getElementById('pf-rv-text').value.trim();
             if (!name || !text) { toast('اكتب اسمك ورأيك الأول'); return; }
@@ -4969,6 +4996,11 @@
     };
     window.open = function (url, target, feat) {
         if (typeof url === 'string' && /^https?:\/\/wa\.me\/\d+/.test(url)) {
+            /* الزائر ما يبعتش رسالة: لازم حساب الأول */
+            if (typeof acctSignedIn === 'function' && !acctSignedIn()) {
+                acctNeedsAccount('لازم تعمل حساب الأول عشان تبعت رسالة');
+                return null;
+            }
             waChoose(textOf(url));
             return null;
         }
@@ -4977,6 +5009,12 @@
     document.addEventListener('click', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me/"]') : null;
         if (!a) return;
+        if (typeof acctSignedIn === 'function' && !acctSignedIn()) {
+            e.preventDefault();
+            e.stopPropagation();
+            acctNeedsAccount('لازم تعمل حساب الأول عشان تبعت رسالة');
+            return;
+        }
         if (a.closest('.support-menu-box') || a.closest('.pf-mem')) return;
         e.preventDefault();
         waChoose(textOf(a.getAttribute('href') || ''));
@@ -5137,9 +5175,10 @@ function acctShow(which) {
 
 function acctRender() {
     const signed = acctSignedIn();
+    if (signed) { try { gateClose(); } catch (e) {} }
     acctShow(signed ? 'member' : 'guest');
     const label = document.getElementById('nav-account-label');
-    if (label) label.textContent = signed ? (acctNameOf(acctUser) || 'حسابي') : 'حسابي';
+    if (label) label.textContent = signed ? (acctNameOf(acctUser) || 'حسابي') : (acctIsGuest() ? 'زائر' : 'حسابي');
     /* كارت الملف بيقرا من الحساب نفسه: الاسم والرقم والمدينة والنبذة محفوظين في الحساب */
     try {
         const aph = acctPhoneOf(acctUser);
@@ -5203,6 +5242,49 @@ function acctEntry(which) {
     if (e) e.style.display = (which === 'entry') ? 'block' : 'none';
     if (s) s.style.display = (which === 'signup') ? 'block' : 'none';
     if (l) l.style.display = (which === 'login') ? 'block' : 'none';
+}
+
+/* الزائر: يتفرج على كل حاجة، لكن أي طلب أو رسالة محتاجة حساب */
+function acctIsGuest() {
+    try { return sessionStorage.getItem('ma_guest_mode') === '1'; } catch (e) { return false; }
+}
+function acctGuest() {
+    try { sessionStorage.setItem('ma_guest_mode', '1'); } catch (e) {}
+    acctEntry('entry');
+    acctRender();
+    switchPage('home');
+    toast('اتفضل اتفرج على شغلنا. الطلب أو أي رسالة محتاجين حساب.');
+}
+function acctNeedsAccount(msg) {
+    if (acctSignedIn()) return false;
+    try { sessionStorage.removeItem('ma_guest_mode'); } catch (e) {}
+    toast(msg || 'لازم تعمل حساب الأول عشان تبعت أو تطلب');
+    switchPage('account');
+    acctEntry('entry');
+    return true;
+}
+
+/* بوّابة الدخول: مرة واحدة في الجلسة، ومش بتظهر لحد مسجّل */
+function maybeShowGate() {
+    try {
+        if (acctSignedIn()) return;
+        if (sessionStorage.getItem('ma_gate_seen') === '1') return;
+        sessionStorage.setItem('ma_gate_seen', '1');
+    } catch (e) {}
+    const m = document.getElementById('gate-modal');
+    if (m) { m.classList.add('open'); try { lockScroll(); } catch (e) {} }
+}
+function gateClose() {
+    const m = document.getElementById('gate-modal');
+    if (!m || !m.classList.contains('open')) return;
+    m.classList.remove('open');
+    try { unlockScroll(); } catch (e) {}
+}
+function gateGo(which) {
+    gateClose();
+    if (which === 'guest') { acctGuest(); return; }
+    switchPage('account');
+    acctEntry(which === 'signup' ? 'signup' : 'login');
 }
 
 function acctStrength() {
