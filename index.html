@@ -2250,7 +2250,7 @@
                 <div class="order-main-form-card reveal">
                     <div class="order-section-title"><i class="fa-solid fa-circle-user"></i> أهلاً <span id="acct-hello"></span></div>
                     <p style="font-size:.86rem; color:var(--text-muted); line-height:2;">
-                        الإيميل: <span id="acct-email-shown" dir="ltr"></span><br>
+                        <span id="acct-email-line">الإيميل: <span id="acct-email-shown" dir="ltr"></span><br></span>
                         الواتساب: <span id="acct-phone-shown" dir="ltr"></span>
                     </p>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
@@ -4786,7 +4786,13 @@ function acctRender() {
     if (label) label.textContent = signed ? (acctNameOf(acctUser) || 'حسابي') : 'حسابي';
     if (!signed) return;
     const h = document.getElementById('acct-hello'); if (h) h.textContent = acctNameOf(acctUser) || '';
-    const e = document.getElementById('acct-email-shown'); if (e) e.textContent = acctEmailOf(acctUser);
+    const e = document.getElementById('acct-email-shown');
+    const em = acctEmailOf(acctUser);
+    /* العنوان الداخلي للرقم (…@users.macode.local) مش بيتعرض للعميل */
+    const synthetic = /@users\.macode\.local$/i.test(em);
+    if (e) e.textContent = synthetic ? '' : em;
+    const emailLine = document.getElementById('acct-email-line');
+    if (emailLine) emailLine.style.display = synthetic ? 'none' : '';
     const p = document.getElementById('acct-phone-shown'); if (p) p.textContent = acctPhoneOf(acctUser) || '—';
     const n = document.getElementById('client-name'); if (n && !n.value.trim()) n.value = acctNameOf(acctUser) || '';
     const ph = document.getElementById('client-phone'); if (ph && !ph.value.trim()) ph.value = acctPhoneOf(acctUser) || '';
