@@ -4161,7 +4161,8 @@
             const name = document.getElementById('pf-rv-name').value.trim();
             const text = document.getElementById('pf-rv-text').value.trim();
             if (!name || !text) { toast('اكتب اسمك ورأيك الأول'); return; }
-            const review = { id: 'rv-' + Date.now(), name, stars: pfStars, text, date: Date.now(), local: true };
+            const reviewId = 'rv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            const review = { id: reviewId, name, stars: pfStars, text, date: Date.now(), local: true };
             pfReviews.unshift(review);
             pfWrite(PF_LS.reviews, pfReviews);
             document.getElementById('pf-rv-name').value = '';
@@ -4171,7 +4172,21 @@
             pfRenderReviews();
             toast('⭐ تم نشر رأيك، شكراً!');
             (async () => {
-                try { await _supabase.from('reviews').insert([{ profile_id: 'ma_main', name, stars: pfStars, text, created_at: new Date().toISOString() }]); } catch (err) {}
+                try {
+                    /* الجدول الفعلي: id, client_name, client_phone, rating, comment */
+                    const rvPhone = (typeof acctUser !== 'undefined' && acctUser && typeof acctPhoneOf === 'function') ? (acctPhoneOf(acctUser) || '') : '';
+                    const { error } = await _supabase.from('reviews').insert([{
+                        id: reviewId,
+                        client_name: name,
+                        client_phone: rvPhone || null,
+                        rating: Number(pfStars) || 5,
+                        comment: text
+                    }]);
+                    if (error) {
+                        console.warn('review save failed:', error.message);
+                        toast('الرأي اتشاف عندك بس ماحصلش حفظه في النظام. جرّب تبعته تاني بعد شوية.');
+                    }
+                } catch (err) { console.warn('review save failed:', err && err.message); }
             })();
         }
         function pfDeleteReview(id) {
@@ -4281,11 +4296,11 @@
         async function pfLoadRemote() {
             if (!_supabase) return;
             try {
-                const { data } = await _supabase.from('reviews').select('*').eq('profile_id', 'ma_main').order('created_at', { ascending: false }).limit(30);
+                const { data } = await _supabase.from('reviews').select('id, client_name, comment, rating, created_at').order('created_at', { ascending: false }).limit(30);
                 if (data && data.length) {
                     const remote = data.map(r => ({
-                        id: String(r.id), name: r.name || 'عميل', stars: r.stars || 5,
-                        text: r.text || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false
+                        id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
+                        text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false
                     }));
                     const local = pfReviews.filter(r => r.local);
                     const seen = new Set(remote.map(r => r.id));
