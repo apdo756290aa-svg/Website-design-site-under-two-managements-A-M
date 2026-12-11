@@ -2345,15 +2345,15 @@
                     <div class="pf-avatar-wrap">
                         <div class="pf-avatar-ring"></div>
                         <div class="pf-avatar" id="pf-avatar">
-                            <span id="pf-avatar-initial">م</span>
+                            <span id="pf-avatar-initial">M</span>
                             <img id="pf-avatar-img" alt="الصورة الشخصية" style="display:none;">
                         </div>
                         <button class="pf-avatar-btn" onclick="pfPick('avatar')" title="تغيير الصورة الشخصية" aria-label="تغيير الصورة الشخصية"><i class="fa-solid fa-camera"></i></button>
                     </div>
 
                     <div class="pf-identity">
-                        <h1 class="pf-name" id="pf-name"><span id="pf-name-t">محمود عماد</span><span class="pf-badge-slot" id="pf-name-badge"></span></h1>
-                        <div class="pf-role" id="pf-role">مؤسس MA Code — مطور مواقع ومتاجر إلكترونية</div>
+                        <h1 class="pf-name" id="pf-name"><span id="pf-name-t">MA Code</span><span class="pf-badge-slot" id="pf-name-badge"></span></h1>
+                        <div class="pf-role" id="pf-role">نخبة التطوير والحلول البرمجية</div>
                         <p class="pf-tagline" id="pf-tagline">بابني مواقع سريعة وواضحة تخلّي شغل أي حد يبان جد.</p>
                         <div class="pf-badges">
                             <span class="pf-badge gold"><i class="fa-solid fa-certificate"></i> معتمد من جامعة هيروشيما</span>
@@ -3386,9 +3386,10 @@
         /* ==========================================================
            الملف الشخصي (نمط فيسبوك) — البيانات والتشغيل
            ========================================================== */
+        const PF_BRAND = 'MA Code';
         const PF_DEFAULT = {
-            name: 'محمود عماد',
-            role: 'مؤسس MA Code — مطور مواقع ومتاجر إلكترونية',
+            name: PF_BRAND,
+            role: 'نخبة التطوير والحلول البرمجية',
             bio: 'بابني مواقع سريعة وواضحة تخلّي شغل أي حد يبان جد.',
             phone: '01279364446',
             email: '',
@@ -3414,8 +3415,7 @@
             const saved = pfRead(PF_LS.profile, null);
             if (saved && typeof saved === 'object') pfProfile = Object.assign({}, PF_DEFAULT, saved);
             else {
-                const u = localStorage.getItem('ma_username'), p = localStorage.getItem('ma_phone'), m = localStorage.getItem('ma_email');
-                if (u) pfProfile.name = u;
+                const p = localStorage.getItem('ma_phone'), m = localStorage.getItem('ma_email');
                 if (p) pfProfile.phone = p;
                 if (m) pfProfile.email = m;
             }
@@ -3433,7 +3433,7 @@
             const p = pfProfile;
             const nameT = document.getElementById('pf-name-t');
             const nameBadge = document.getElementById('pf-name-badge');
-            if (nameT) nameT.textContent = p.name || 'بدون اسم';
+            if (nameT) nameT.textContent = PF_BRAND;
             if (nameBadge) nameBadge.innerHTML = p.verified ? VERIFIED_BADGE : '';
             document.getElementById('pf-role').textContent = p.role || '';
             document.getElementById('pf-tagline').innerHTML = String(p.bio || '')
@@ -3442,7 +3442,7 @@
 
             const initial = document.getElementById('pf-avatar-initial');
             const img = document.getElementById('pf-avatar-img');
-            initial.textContent = (p.name || 'م').trim().charAt(0);
+            initial.textContent = PF_BRAND.charAt(0);
             const avatarSrc = String(p.avatar || '').trim() || PF_DEFAULT_AVATAR;
             img.onerror = function () { img.style.display = 'none'; img.removeAttribute('src'); initial.style.display = 'block'; };
             img.onload = function () { img.style.display = 'block'; initial.style.display = 'none'; };
