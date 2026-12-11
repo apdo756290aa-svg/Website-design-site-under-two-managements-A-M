@@ -1966,6 +1966,42 @@
             
             </div>
         </section>
+
+        <section class="container" style="padding: 0 0 50px;">
+            <div class="section-header">
+                <h2 class="section-title">إزاي الطلب بيمشي؟</h2>
+                <p style="color:var(--text-muted); font-size:.9rem;">من أول رسالة لحد التسليم، أربع خطوات واضحة.</p>
+            </div>
+            <div class="grid-4">
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-comment-dots" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                    <h3>١. ابعت فكرتك</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">اكتب فكرة موقعك في خانة البحث فوق، أو ابعت فويس نوت على واتساب ونسمعها منك.</p>
+                </div>
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-calculator" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                    <h3>٢. اعرف السعر والمدة</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">احسب سعرك في 10 ثواني، ولو محتار احجز مكالمة نجاوبك على أسئلتك من غير أي التزام.</p>
+                </div>
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-receipt" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                    <h3>٣. ابعت الطلب واستلم الكود</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">بيتولّد كود طلب زي ORD-12345 وبيتحفظ في النظام، وتتابع حالته من صفحة «تتبع الطلب» أو من الإشعارات.</p>
+                </div>
+                <div class="card-modern reveal">
+                    <i class="fa-solid fa-truck-fast" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i>
+                    <h3>٤. التسليم</h3>
+                    <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">مستعجل أسبوع، عادي أسبوعين، والمشاريع الشاملة ٣ أسابيع — بنتفق على المستوى قبل الشغل.</p>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:14px 16px;">
+                <span style="color:var(--text-muted); font-size:.85rem; font-weight:700;"><i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> مفيش أي دفع قبل ما نتفق على التفاصيل، والسعر التقديري ثابت لمدة 7 أيام.</span>
+                <span style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn-modern" onclick="switchPage('tracking')"><i class="fa-solid fa-magnifying-glass"></i> تتبع طلبك</button>
+                    <button class="btn-modern btn-primary-glow" onclick="switchPage('calc')"><i class="fa-solid fa-calculator"></i> احسب سعرك</button>
+                </span>
+            </div>
+        </section>
     </div>
 
     <!-- صفحة من نحن -->
@@ -2112,6 +2148,15 @@
                     </ul>
                     <button class="btn-modern btn-primary-glow" onclick="selectPackageFromPricing('الباقة الشاملة')" style="width:100%;">طلب هذه الباقة</button>
                 </div>
+            </div>
+            <div class="reveal" style="margin-top:26px; background:var(--surface); border:1.5px solid var(--border); border-radius:18px; padding:20px;">
+                <h3 style="font-size:1.05rem; color:var(--accent); margin-bottom:12px;"><i class="fa-solid fa-circle-question"></i> مش عارف تختار أنهي باقة؟</h3>
+                <div style="display:flex; flex-direction:column; gap:10px; color:var(--text-muted); font-size:.88rem; line-height:1.9;">
+                    <div><i class="fa-solid fa-check" style="color:var(--accent);"></i> عندك نشاط أو بورتفوليو وعايز صفحة تعريفية سريعة؟ <b style="color:var(--text-main);">الأساسية.</b></div>
+                    <div><i class="fa-solid fa-check" style="color:var(--accent);"></i> عندك مطعم أو كافيه أو متجر ومحتاج منيو أو متجر + لوحة تحكم؟ <b style="color:var(--text-main);">الاحترافية.</b></div>
+                    <div><i class="fa-solid fa-check" style="color:var(--accent);"></i> شركة أو منصة كبيرة ومحتاجة نظام متكامل ودعم سنة؟ <b style="color:var(--text-main);">الشاملة.</b></div>
+                </div>
+                <p style="margin-top:14px; font-size:.82rem; color:var(--text-muted);">ولو لسه محتار، احجز مكالمة من صفحة «احسب سعرك» وهنشرحلك الفرق قبل أي التزام.</p>
             </div>
         </div>
     </div>
@@ -2313,6 +2358,30 @@
                 <div class="faq-item" onclick="toggleFaq(this)">
                     <div class="faq-question">لماذا أحتاج لصورة سيلفي عند الطلب؟ <i class="fa-solid fa-chevron-down"></i></div>
                     <div class="faq-answer">للتحقق من هوية صاحب الطلب وضمان جدية الطلبات. الصورة تُرسل مع الطلب فقط.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">إزاي أتابع طلبي بعد ما أبعته؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">أول ما الطلب يتبعت بيتولّد كود زي ORD-12345 وبيتحفظ في النظام. افتح صفحة «تتبع الطلب» واكتب رقم هاتفك أو الكود، وهتشوف حالة التنفيذ. ولو بعت الطلب من نفس الجهاز، الإشعارات بتوصلك لوحدها من غير ما تكتب أي حاجة.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">السعر اللي في الحاسبة هو السعر النهائي؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">السعر اللي بتشوفه تقديري وثابت لمدة 7 أيام. بعد ما نتفق على التفاصيل بنأكدلك السعر النهائي قبل أي دفع.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">إيه اللي بيحصل بعد ما أبعت الطلب؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">الطلب بيتحفظ بكود في النظام، ومحمود أو عبد الرحمن بيتواصلوا معاك على واتساب على نفس الرقم اللي كتبته في الطلب.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">أقدر أشوف شغل حقيقي قبل ما أطلب؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">أيوه، صفحة «الديمو» فيها شغل حقيقي اتعمل، وتقدر تجرّبه بنفسك زي الزبون من غير ما تحمّل أي حاجة.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">الدفع بيتم إمتى؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">بعد ما نتفق على التفاصيل والسعر النهائي، ومفيش أي دفع قبل كده. ولو عندك سؤال عن طريقة الدفع، كلّمنا على واتساب قبل ما تبعت الطلب.</div>
+                </div>
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">إزاي أتواصل معاكم بسرعة؟ <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="faq-answer">من زرار الواتساب العائم اللي تحت في كل صفحة: عبد الرحمن 01041470674 أو محمود 01279364446.</div>
                 </div>
             </div>
             <div class="reveal" style="text-align:center; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:25px 15px;">
