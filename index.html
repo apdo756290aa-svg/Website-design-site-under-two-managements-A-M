@@ -1019,8 +1019,12 @@
             </div>
             <div class="settings-card reveal" style="max-width:650px;">
                 <div class="input-group">
-                    <label>رقم الهاتف أو رقم الطلب (مثل ORD-12345):</label>
-                    <input type="text" id="track-query" placeholder="أدخل رقم هاتفك أو رقم الطلب..." onkeydown="if(event.key==='Enter') searchOrderStatus()">
+                    <label>رقم الهاتف:</label>
+                    <input type="text" id="track-phone" inputmode="tel" placeholder="01xxxxxxxxx" onkeydown="if(event.key==='Enter') searchOrderStatus()">
+                </div>
+                <div class="input-group">
+                    <label>رقم الطلب (مثل ORD-12345):</label>
+                    <input type="text" id="track-code" placeholder="ORD-12345" onkeydown="if(event.key==='Enter') searchOrderStatus()">
                 </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
                     <button type="button" class="btn-modern" onclick="fillLastOrderId()" style="flex:1; font-size:.85rem; padding:8px 12px;"><i class="fa-solid fa-clock-rotate-left"></i> استخدام آخر رقم أوردر</button>
@@ -2015,7 +2019,8 @@
         function fillLastOrderId() {
             const last = orderData.lastOrderId || localStorage.getItem('ma_last_order');
             if (!last) { toast('لا يوجد رقم أوردر محفوظ على هذا الجهاز بعد.'); return; }
-            set('track-query', last);
+            set('track-code', last);
+            set('track-phone', getMyPhone() || localStorage.getItem('ma_phone') || '');
             searchOrderStatus();
         }
 
@@ -2191,10 +2196,8 @@
 
             if (_supabase) {
                 try {
-                    const { error } = await _supabase.from('orders').insert([{ order_id: orderId, name, phone, type: finalType, notes: fullNotes, status: statusArabic, selfie_img: orderData.selfieDataUrl || '' }]);
-                    if (error) {
-                        await _supabase.from('orders').insert([{ order_id: orderId, name, phone, type: finalType, notes: fullNotes, status: statusArabic }]);
-                    }
+                    const { error } = await _supabase.from('orders').insert([{ order_code: orderId, name, phone, desc: `${orderData.selectedPackage || ''} | ${finalType} | ${orderId} | ${fullNotes}`, status: statusArabic, avatar: orderData.selfieDataUrl || 'https://via.placeholder.com/50', timestamp: Date.now() }]);
+                    if (error) console.warn('order save failed', error);
                 } catch (e) {}
             }
 
@@ -2223,29 +2226,35 @@
         function trackAssignedOrder() {
             const code = orderData.lastOrderId || document.getElementById('assigned-order-code')?.textContent.trim();
             switchPage('tracking');
-            if (code) { set('track-query', code); searchOrderStatus(); }
+            if (code) { set('track-code', code); set('track-phone', getMyPhone() || localStorage.getItem('ma_phone') || ''); searchOrderStatus(); }
         }
 
         async function searchOrderStatus() {
-            const query = document.getElementById('track-query').value.trim();
-            const resBox = document.getElementById('tracking-result-box');
-            const resText = document.getElementById('track-status-text');
-            if (!query) { toast('يرجى إدخال رقم الهاتف أو رقم الطلب!'); return; }
-            resBox.style.display = 'block';
-            resText.innerText = 'جارٍ البحث في السجلات السحابية...';
-
-            if (!_supabase) { resText.innerHTML = '⚠️ تعذر الاتصال بالخادم حالياً.'; return; }
+            const phone = (document.getElementById('track-phone')?.value || '').trim();
+            const code = (document.getElementById('track-code')?.value || '').trim();
+            const box = document.getElementById('tracking-result-box');
+            const txt = document.getElementById('track-status-text');
+            box.style.display = 'block';
+            if (!phone || !code) {
+                txt.textContent = 'اكتب رقم الهاتف ورقم الطلب مع بعض عشان نلاقي طلبك.';
+                return;
+            }
+            txt.textContent = 'جارٍ البحث...';
             try {
-                const safeQ = query.replace(/[,()]/g, '');
-                const { data, error } = await _supabase.from('orders').select('*').or(`order_id.eq.${safeQ},phone.eq.${safeQ}`);
+                const { data, error } = await _supabase.rpc('track_order', { p_phone: phone, p_code: code });
                 if (error) throw error;
-                if (data && data.length > 0) {
-                    const ord = data[data.length - 1];
-                    resText.innerHTML = `✅ <b>تم العثور على الطلب:</b><br>• رقم الطلب: <span style="color:var(--accent);">${esc(ord.order_id)}</span><br>• العميل: ${esc(ord.name)}<br>• نوع الموقع: ${esc(ord.type)}<br>• التفاصيل: ${esc(ord.notes || '')}<br>• الحالة: <span style="color:#22c55e; font-weight:800;">${esc(ord.status)}</span>`;
+                if (data && data.length) {
+                    const o = data[0];
+                    const photo = (o.avatar && /^data:image\//.test(o.avatar))
+                        ? `<br><img src="${esc(o.avatar)}" alt="سيلفي الطلب" style="width:72px;height:72px;border-radius:10px;object-fit:cover;border:1px solid var(--accent);margin-top:8px;">`
+                        : '';
+                    txt.innerHTML = `✅ تم العثور على الطلب!<br><b>الحالة الحالية:</b> ${esc(o.status || 'قيد المراجعة')}<br><b>التفاصيل:</b> ${esc(o.details || '')}${photo}`;
                 } else {
-                    resText.innerHTML = '❌ لم يتم العثور على طلبات مسجلة بالبيانات المدخلة. تأكد من الرقم أو تواصل مع محمود أو عبد الرحمن عبر الواتساب.';
+                    txt.textContent = '🔍 لم نجد طلباً بهذه البيانات. تأكد من الرقم ورقم الطلب، أو تواصل مع الدعم عبر الواتساب.';
                 }
-            } catch (err) { resText.innerHTML = '⚠️ تعذر الاتصال بالخادم حالياً.'; }
+            } catch (e) {
+                txt.textContent = '🔍 تعذر الوصول للنظام حالياً، تواصل مع محمود أو عبد الرحمن عبر الواتساب لمعرفة حالة طلبك.';
+            }
         }
 
         function toggleFaq(el) { el.classList.toggle('active'); }
@@ -2371,4 +2380,4 @@
         });
     </script>
 </body>
-</html>
+    </html>
