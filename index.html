@@ -226,6 +226,51 @@
         .system-banner.delayed { display: block; background: #f97316; color: #000; }
         .system-banner.closed { display: block; background: #ef4444; color: #fff; }
 
+        /* ===== تنبيه المتصفح الداخلي (واتساب/فيسبوك) ===== */
+        #iab-bar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10001;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 9px 14px;
+            background: #0b1220;
+            color: #e8eefc;
+            font-size: .84rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+        }
+        #iab-bar a {
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: .8rem;
+            white-space: nowrap;
+        }
+        #iab-bar button {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .25);
+            color: #cbd5e1;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            line-height: 1;
+            font-size: 1rem;
+            padding: 0;
+        }
+        body.iab-on nav { top: 60px; }
+        body.iab-on #cinematic-intro { padding-top: 56px; }
+
         .container { width: 100%; max-width: 1150px; margin: 0 auto; padding: 0 15px; position: relative; z-index: 1; }
 
         /* ===== شريط التنقل العائم (Navbar) ===== */
@@ -1834,6 +1879,40 @@
 </style>
 </head>
 <body id="body-theme">
+<div id="iab-bar" role="region" aria-label="فتح الموقع في المتصفح">
+    <span>الموقع بيفتح أحسن في المتصفح</span>
+    <a id="iab-open" href="#" rel="noopener">افتحه في المتصفح</a>
+    <button type="button" id="iab-close" aria-label="قفل التنبيه">&times;</button>
+</div>
+<script>
+/* جوه متصفح واتساب أو فيسبوك التخزين بيتمسح، فبنقول له يفتحه في كروم أو سفاري */
+(function () {
+    try {
+        var ua = navigator.userAgent || '';
+        var inApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua)
+            || /;\s*wv\)/i.test(ua)
+            || (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua));
+        if (!inApp) return;
+        var bar = document.getElementById('iab-bar');
+        var link = document.getElementById('iab-open');
+        var full = location.href;
+        var path = location.host + location.pathname + location.search;
+        if (/Android/i.test(ua)) {
+            link.href = 'intent://' + path + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;end';
+        } else if (/iPhone|iPad|iPod/i.test(ua)) {
+            link.href = 'x-safari-' + full;
+        } else {
+            link.href = full;
+        }
+        bar.style.display = 'flex';
+        document.body.classList.add('iab-on');
+        document.getElementById('iab-close').addEventListener('click', function () {
+            bar.style.display = 'none';
+            document.body.classList.remove('iab-on');
+        });
+    } catch (e) {}
+})();
+</script>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;">
     <defs>
         <linearGradient id="vfGrad" x1="0" y1="0" x2="0" y2="1">
@@ -2270,6 +2349,7 @@
                         <input type="password" id="acct-login-pass" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
                     </div>
                     <button class="btn-modern btn-primary-glow" onclick="acctLogin()" style="width:100%;"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+                    <p style="font-size:.76rem; line-height:1.9; margin-top:10px; color:var(--text-muted);">الدخول بيفضل محفوظ على الجهاز. جوه متصفح واتساب أو فيسبوك مش بيتحفظ، افتح الموقع من كروم أو سفاري.</p>
                     <p id="acct-login-msg" style="font-size:.82rem; line-height:1.8; margin-top:10px; color:var(--text-muted);"></p>
                     <div id="acct-email-login" style="display:none; margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
                         <div class="input-group">
