@@ -4162,7 +4162,8 @@
             const text = document.getElementById('pf-rv-text').value.trim();
             if (!name || !text) { toast('اكتب اسمك ورأيك الأول'); return; }
             const reviewId = 'rv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-            const review = { id: reviewId, name, stars: pfStars, text, date: Date.now(), local: true };
+            const ratingValue = Number(pfStars) || 5;
+            const review = { id: reviewId, name, stars: ratingValue, text, date: Date.now(), local: true };
             pfReviews.unshift(review);
             pfWrite(PF_LS.reviews, pfReviews);
             document.getElementById('pf-rv-name').value = '';
@@ -4179,7 +4180,7 @@
                         id: reviewId,
                         client_name: name,
                         client_phone: rvPhone || null,
-                        rating: Number(pfStars) || 5,
+                        rating: ratingValue,
                         comment: text
                     }]);
                     if (error) {
