@@ -1806,9 +1806,7 @@
         .pf-mem-btn b { font-family: monospace; font-weight: 800; color: var(--accent); }
         body.light-mode .pf-mem { background: linear-gradient(150deg, #fff, rgba(153,0,51,.05)); }
 
-        /* الملف بقى صفحة فريق: أدوات التعديل مش للزوار */
-        .pf-cover-btn, .pf-avatar-btn, .pf-editor,
-        .pf-actions .btn-modern[onclick*="pfToggleEdit"] { display: none !important; }
+        /* كارت العميل: أدوات التعديل متاحة لصاحب الكارت */
 </style>
 </head>
 <body id="body-theme">
@@ -1905,7 +1903,7 @@
     <div class="floating-support-container" id="support-container">
         <div class="support-menu-box" id="support-menu">
             <div style="font-weight:800; border-bottom:1px solid var(--border); padding-bottom:6px; font-size:.85rem;">دعم النخبة (محمود وعبد الرحمن):</div>
-            <a href="https://wa.me/201148041323" target="_blank" rel="noopener" class="support-item-btn"><span>عبد الرحمن</span><span style="color:var(--accent); font-family:monospace;">01148041323</span></a>
+            <a href="https://wa.me/201041470674" target="_blank" rel="noopener" class="support-item-btn"><span>عبد الرحمن</span><span style="color:var(--accent); font-family:monospace;">01041470674</span></a>
             <a href="https://wa.me/201279364446" target="_blank" rel="noopener" class="support-item-btn"><span>محمود</span><span style="color:var(--accent); font-family:monospace;">01279364446</span></a>
         </div>
         <button class="floating-support-btn" id="support-btn" onclick="toggleSupportMenu()" title="الدعم المباشر"><i class="fa-brands fa-whatsapp"></i></button>
@@ -2280,7 +2278,7 @@
                     </div>
 
                     <div style="margin-top:25px; display:flex; flex-direction:column; gap:12px;">
-                        <button class="btn-modern btn-primary-glow" onclick="sendOrder('201148041323')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
+                        <button class="btn-modern btn-primary-glow" onclick="sendOrder('201041470674')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
                             <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> إرسال الطلب لعبد الرحمن
                         </button>
                         <button class="btn-modern btn-primary-glow" onclick="sendOrder('201279364446')" style="background:linear-gradient(135deg,#25d366,#128c7e); width:100%; justify-content:center; padding:14px; font-size:1rem;">
@@ -3403,11 +3401,40 @@
         const PF_LS = { profile: 'ma_profile_v1', reviews: 'ma_reviews_v1', orders: 'ma_my_orders_v1' };
         /* اسم صاحب الملف: الاسم اللي المستخدم بيكتبه في الموقع، والزائر الجديد بياخد اسم محايد */
         const PF_GUEST_NAME = 'زائر';
+        /* أرقام المؤسسين: الكارت بيعرف المؤسس من رقمه */
+        const PF_FOUNDERS = [
+            { phone: '01041470674', name: 'عبد الرحمن', role: 'مؤسس MA Code — مطور مواقع ومتاجر' },
+            { phone: '01279364446', name: 'محمود', role: 'مؤسس MA Code — مطور مواقع ومتاجر' }
+        ];
+        function pfPhoneDigits(v) {
+            let d = String(v || '').replace(/\D/g, '');
+            if (d.indexOf('0020') === 0) d = d.slice(4);
+            else if (d.indexOf('20') === 0 && d.length > 10) d = d.slice(2);
+            if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
+            return d;
+        }
+        function pfVisitorPhone() {
+            const saved = pfRead(PF_LS.profile, null);
+            const own = saved && saved.phone ? saved.phone : '';
+            return pfPhoneDigits(own || localStorage.getItem('ma_phone') || '');
+        }
+        function pfFounder() {
+            const d = pfVisitorPhone();
+            if (!d) return null;
+            for (let i = 0; i < PF_FOUNDERS.length; i++) {
+                if (pfPhoneDigits(PF_FOUNDERS[i].phone) === d) return PF_FOUNDERS[i];
+            }
+            return null;
+        }
         function pfDisplayName() {
+            const f = pfFounder();
+            if (f) return f.name;
             const n = String(pfProfile.name || '').trim();
             return (!n || n === PF_BRAND) ? PF_GUEST_NAME : n;
         }
         function pfDisplayRole() {
+            const f = pfFounder();
+            if (f) return f.role;
             const r = String(pfProfile.role || '').trim();
             return (!r || r === PF_DEFAULT.role) ? '' : r;
         }
@@ -3500,7 +3527,7 @@
                 name: 'عبد الرحمن',
                 role: 'مؤسس MA Code — مطور مواقع ومتاجر',
                 bio: 'مسؤول المتابعة والتسليم، وبيتابع كل طلب من أول رسالة لحد ما الموقع يشتغل.',
-                photo: '', whatsapp: '01148041323', email: '', social: '', verified: true  /* photo مقصود: مفيش صورة لسه، فالكارت بيعرض الحرف الأول */
+                photo: '', whatsapp: '01041470674', email: '', social: '', verified: true  /* photo مقصود: مفيش صورة لسه، فالكارت بيعرض الحرف الأول */
             }
         ];
         let teamItems = [];
@@ -3633,6 +3660,7 @@
             if (!silent) pfAnimateStats();
         }
         function pfOnShow() {
+            pfRender();
             document.querySelectorAll('#page-profile .pf-anim').forEach(el => {
                 el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
             });
@@ -3897,7 +3925,7 @@
            حاسبة السعر الفوري + الديمو التفاعلي + الحجز
            ========================================================== */
         const CAL = {
-            wa: '201148041323',
+            wa: '201041470674',
             extraPage: 300,
             packages: [
                 { id: 'basic', name: 'الباقة الأساسية', price: 3500, pages: 3, note: 'موقع تعريفي سريع' },
@@ -4290,7 +4318,7 @@
             <h4>تكلم مع مين؟</h4>
             <p>اختار وهيفتح واتساب بالرسالة جاهزة</p>
             <button class="wa-opt" onclick="waPick('201279364446')"><i class="fa-brands fa-whatsapp"></i><span><b>محمود</b><small>01279364446</small></span></button>
-            <button class="wa-opt" onclick="waPick('201148041323')"><i class="fa-brands fa-whatsapp"></i><span><b>عبد الرحمن</b><small>01148041323</small></span></button>
+            <button class="wa-opt" onclick="waPick('201041470674')"><i class="fa-brands fa-whatsapp"></i><span><b>عبد الرحمن</b><small>01041470674</small></span></button>
             <button class="wa-close" onclick="closeWaChoose()">إلغاء</button>
         </div>
     </div>
