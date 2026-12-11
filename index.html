@@ -3690,7 +3690,8 @@
                 name: String(m.name || c.name || '').trim(),
                 phone: String(m.phone || c.phone || '').trim(),
                 city: String(m.city || c.city || '').trim(),
-                bio: String(m.bio || c.bio || '').trim()
+                bio: String(m.bio || c.bio || '').trim(),
+                avatar: String(m.avatar || c.avatar || '').trim() || null
             });
             /* أي بيانات كتبها كزائر قبل ما يعمل حساب بتتنقل لحسابه */
             const gd = pfPhoneDigits(pfProfile.phone);
@@ -3708,14 +3709,34 @@
         /* حفظ بيانات الملف في الحساب نفسه (على السيرفر) عشان تظهر على أي جهاز */
         async function pfPushToAccount() {
             if (!pfSignedIn || !_supabase) return false;
+            const data = {
+                name: pfProfile.name || '', phone: pfProfile.phone || '',
+                city: pfProfile.city || '', bio: pfProfile.bio || ''
+            };
+            /* الصورة بتترفع على التخزين، وبيتحفظ رابطها بس في الحساب (مش الصورة نفسها) */
+            const av = String(pfProfile.avatar || '');
+            if (/^https?:\/\//i.test(av)) data.avatar = av;
             try {
-                const { error } = await _supabase.auth.updateUser({ data: {
-                    name: pfProfile.name || '', phone: pfProfile.phone || '',
-                    city: pfProfile.city || '', bio: pfProfile.bio || ''
-                } });
+                const { error } = await _supabase.auth.updateUser({ data: data });
                 if (error) throw error;
                 return true;
             } catch (e) { return false; }
+        }
+
+        /* رفع صورة الحساب على التخزين عشان تظهر على أي جهاز */
+        async function pfUploadAvatar(dataUrl) {
+            if (!pfSignedIn || !_supabase) return '';
+            const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
+            if (!u || !u.id) return '';
+            try {
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                const path = 'avatars/' + u.id + '.jpg';
+                const { error } = await _supabase.storage.from('order-files').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+                if (error) throw error;
+                const { data } = _supabase.storage.from('order-files').getPublicUrl(path);
+                return (data && data.publicUrl) ? data.publicUrl : '';
+            } catch (e) { return ''; }
         }
 
         /* ========== العرض ========== */
@@ -4099,7 +4120,7 @@
             if (!/^image\//.test(file.type)) { toast('اختار صورة بس'); return; }
             toast('بنجهّز الصورة...');
             pfCompress(file, pfPickMode === 'cover' ? 1600 : 700)
-                .then(dataUrl => {
+                .then(async dataUrl => {
                     if (pfPickMode === 'cover') pfProfile.cover = dataUrl; else pfProfile.avatar = dataUrl;
                     pfRender();
                     if (!pfProfileKey(pfProfile.phone)) {
@@ -4113,6 +4134,16 @@
                         pfRender();
                         toast('الصورة كبيرة على التخزين، جرّب صورة أصغر');
                         return;
+                    }
+                    if (pfPickMode === 'avatar' && pfSignedIn) {
+                        toast('بنرفع صورتك...');
+                        const url = await pfUploadAvatar(dataUrl);
+                        if (url) {
+                            pfProfile.avatar = url;
+                            pfSaveProfile();
+                            pfRender();
+                            await pfPushToAccount();
+                        }
                     }
                     toast(pfPickMode === 'cover' ? 'تم تغيير الغلاف ✨' : 'تم تغيير الصورة الشخصية ✨');
                 })
