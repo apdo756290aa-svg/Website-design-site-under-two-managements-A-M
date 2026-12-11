@@ -3672,52 +3672,85 @@
         }
 
         /* ملف الزبون: من حسابه لو مسجّل دخول، أو من نسخة الرقم على الجهاز لو زائر */
-        function pfSyncFromAccount() {
+        async function pfSyncFromAccount() {
             const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
             const signed = !!(u && u.id);
             pfSignedIn = signed;
             if (!signed) {
+                /* الزائر بس هو اللي بيتحفظ له مسودة على الجهاز، ومفتاحها رقمه */
                 const key = pfProfileKey(localStorage.getItem('ma_phone') || '');
                 const cached = key ? pfRead(key, null) : null;
                 pfProfile = Object.assign({}, PF_EMPTY, (cached && typeof cached === 'object') ? cached : {});
                 pfRender();
                 return;
             }
-            const m = (u.user_metadata || {});
-            const cached = pfRead(pfProfileKey(), null);
-            const c = (cached && typeof cached === 'object') ? cached : {};
-            pfProfile = Object.assign({}, PF_EMPTY, c, {
-                name: String(m.name || c.name || '').trim(),
-                phone: String(m.phone || c.phone || '').trim(),
-                city: String(m.city || c.city || '').trim(),
-                bio: String(m.bio || c.bio || '').trim(),
-                avatar: String(m.avatar || c.avatar || '').trim() || null
-            });
-            /* أي بيانات كتبها كزائر قبل ما يعمل حساب بتتنقل لحسابه */
-            const gd = pfPhoneDigits(pfProfile.phone);
-            const guest = gd ? pfRead(PF_LS.profile + '::p:' + gd, null) : null;
-            if (guest && typeof guest === 'object') {
-                let moved = false;
-                ['city', 'bio'].forEach(k => { if (!pfProfile[k] && guest[k]) { pfProfile[k] = guest[k]; moved = true; } });
-                if (!pfProfile.avatar && guest.avatar) { pfProfile.avatar = guest.avatar; moved = true; }
-                if (!pfProfile.cover && guest.cover) { pfProfile.cover = guest.cover; moved = true; }
-                if (moved) { pfSaveProfile(); pfPushToAccount(); }
+            /* المسجّل: الملف من جدول profiles في قاعدة البيانات، مش من الجهاز */
+            if (_supabase) {
+                try {
+                    const { data, error } = await _supabase.from('profiles')
+                        .select('name, whatsapp, city, bio, avatar_url').eq('id', u.id).maybeSingle();
+                    if (!error && data) {
+                        pfProfile = Object.assign({}, PF_EMPTY, pfRowFrom(data));
+                        pfRender();
+                        return;
+                    }
+                    if (!error && !data) {
+                        /* أول دخول بعد التحديث: الصف بيتعمل من بيانات الحساب مرة واحدة وبعدها الجدول هو الأصل */
+                        const m = (u.user_metadata || {});
+                        pfProfile = Object.assign({}, PF_EMPTY, {
+                            name: String(m.name || '').trim(), phone: String(m.phone || '').trim(),
+                            city: String(m.city || '').trim(), bio: String(m.bio || '').trim()
+                        });
+                        /* مسودة الزائر بتتنقل معاه لحسابه أول مرة بس */
+                        const gd = pfPhoneDigits(pfProfile.phone);
+                        const guest = gd ? pfRead(PF_LS.profile + '::p:' + gd, null) : null;
+                        if (guest && typeof guest === 'object') {
+                            if (!pfProfile.city && guest.city) pfProfile.city = guest.city;
+                            if (!pfProfile.bio && guest.bio) pfProfile.bio = guest.bio;
+                        }
+                        await pfPushToAccount();
+                        pfRender();
+                        return;
+                    }
+                } catch (e) {}
             }
+            /* لو الجدول مش متاح دلوقتي: نعرض من بيانات الحساب بدون ما نضيّع أي حاجة */
+            const m = (u.user_metadata || {});
+            pfProfile = Object.assign({}, PF_EMPTY, {
+                name: String(m.name || '').trim(), phone: String(m.phone || '').trim(),
+                city: String(m.city || '').trim(), bio: String(m.bio || '').trim()
+            });
             pfRender();
+        }
+
+        function pfRowFrom(r) {
+            return {
+                name: String(r.name || '').trim(),
+                phone: String(r.whatsapp || '').trim(),
+                city: String(r.city || '').trim(),
+                bio: String(r.bio || '').trim(),
+                avatar: String(r.avatar_url || '').trim() || null
+            };
         }
 
         /* حفظ بيانات الملف في الحساب نفسه (على السيرفر) عشان تظهر على أي جهاز */
         async function pfPushToAccount() {
             if (!pfSignedIn || !_supabase) return false;
-            const data = {
-                name: pfProfile.name || '', phone: pfProfile.phone || '',
-                city: pfProfile.city || '', bio: pfProfile.bio || ''
+            const u = (typeof acctUser !== 'undefined' && acctUser) ? acctUser : null;
+            if (!u || !u.id) return false;
+            const row = {
+                id: u.id,
+                name: pfProfile.name || '',
+                whatsapp: pfProfile.phone || '',
+                city: pfProfile.city || '',
+                bio: pfProfile.bio || '',
+                updated_at: new Date().toISOString()
             };
-            /* الصورة بتترفع على التخزين، وبيتحفظ رابطها بس في الحساب (مش الصورة نفسها) */
+            /* الصورة نفسها على التخزين، والجدول بيحفظ رابطها بس */
             const av = String(pfProfile.avatar || '');
-            if (/^https?:\/\//i.test(av)) data.avatar = av;
+            if (/^https?:\/\//i.test(av)) row.avatar_url = av;
             try {
-                const { error } = await _supabase.auth.updateUser({ data: data });
+                const { error } = await _supabase.from('profiles').upsert([row], { onConflict: 'id' });
                 if (error) throw error;
                 return true;
             } catch (e) { return false; }
@@ -4172,6 +4205,8 @@
             });
         }
         function pfSaveProfile() {
+            /* المسجّل بياناته في قاعدة البيانات، مش على الجهاز */
+            if (pfSignedIn) return true;
             const key = pfProfileKey(pfProfile.phone);
             if (!key) return false;
             const ok = pfWrite(key, {
