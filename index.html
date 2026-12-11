@@ -313,6 +313,8 @@
         .mobile-dropdown::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
         body.menu-open { overflow: hidden; touch-action: none; }
         body.menu-open .mobile-dropdown { touch-action: pan-y; }
+        /* زر الواتساب العائم ما يغطيش آخر عنصر في القائمة وهي مفتوحة */
+        body.menu-open .floating-support-container { display: none !important; }
         .mobile-dropdown.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
         .mobile-dropdown a {
             color: var(--text-muted);
