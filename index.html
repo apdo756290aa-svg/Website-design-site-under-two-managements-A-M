@@ -5868,10 +5868,16 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
       s.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
   }
 
+  function sbClient() {
+    try { if (typeof _supabase !== "undefined" && _supabase && _supabase.auth) return _supabase; } catch (e) {}
+    try { if (window._supabase && window._supabase.auth) return window._supabase; } catch (e) {}
+    return null;
+  }
   async function getSession() {
     try {
-      if (window._supabase && _supabase.auth && _supabase.auth.getSession) {
-        var r = await _supabase.auth.getSession();
+      var c = sbClient();
+      if (c && c.auth && c.auth.getSession) {
+        var r = await c.auth.getSession();
         var s = r && r.data && r.data.session;
         if (s && s.access_token) return s;
       }
