@@ -2717,6 +2717,7 @@
                 <div class="pf-editor-grid">
                     <div><label>الاسم</label><input id="pf-e-name" type="text" placeholder="اسمك" autocomplete="name" maxlength="40"></div>
                     <div><label>رقم الواتساب</label><input id="pf-e-phone" type="tel" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel" maxlength="20"></div>
+                    <div class="full"><label>الإيميل (بيستخدم في استرجاع الحساب)</label><input id="pf-e-email" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr" maxlength="80"></div>
                     <div class="full"><label>المدينة</label><input id="pf-e-city" type="text" placeholder="الجيزة، مصر" autocomplete="address-level2" maxlength="40"></div>
                     <div class="full"><label>نبذة قصيرة</label><textarea id="pf-e-bio" placeholder="اكتب سطرين عنك" maxlength="200"></textarea></div>
                 </div>
@@ -3967,7 +3968,7 @@
            ========================================================== */
         /* الملف الشخصي = حساب الزبون نفسه. مفيش أي بيانات موقع (اسم الشركة/الإيميل/المدينة) هنا */
         const PF_LS = { profile: 'ma_profile_v1', reviews: 'ma_reviews_v1', orders: 'ma_my_orders_v1' };
-        const PF_EMPTY = { name: '', phone: '', city: '', bio: '', avatar: null, cover: null, verified: false };
+        const PF_EMPTY = { name: '', phone: '', city: '', bio: '', email: '', avatar: null, cover: null, verified: false };
         /* الطلبات المحفوظة على الجهاز بتتخزن لكل رقم لوحده، فمين ما بيكتبش نفس الرقم مايشوفش طلبات غيره */
         function pfOrdersKey() {
             const d = pfPhoneDigits(pfProfile.phone || localStorage.getItem('ma_phone') || '');
@@ -4089,7 +4090,7 @@
             if (_supabase) {
                 try {
                     const { data, error } = await _supabase.from('profiles')
-                        .select('name, whatsapp, city, bio, avatar_url, is_verified').eq('id', u.id).maybeSingle();
+                        .select('name, whatsapp, city, bio, avatar_url, is_verified, email').eq('id', u.id).maybeSingle();
                     if (!error && data) {
                         pfProfile = Object.assign({}, PF_EMPTY, pfRowFrom(data));
                         pfRender();
@@ -4136,6 +4137,7 @@
                 phone: String(r.whatsapp || '').trim(),
                 city: String(r.city || '').trim(),
                 bio: String(r.bio || '').trim(),
+                email: String(r.email || '').trim(),
                 avatar: String(r.avatar_url || '').trim() || null,
                 verified: !!r.is_verified
             };
@@ -4152,6 +4154,7 @@
                 whatsapp: pfProfile.phone || '',
                 city: pfProfile.city || '',
                 bio: pfProfile.bio || '',
+                email: String(pfProfile.email || '').trim() || null,
                 updated_at: new Date().toISOString()
             };
             /* الصورة نفسها على التخزين، والجدول بيحفظ رابطها بس */
@@ -4693,6 +4696,7 @@
                 document.getElementById('pf-e-phone').value = pfProfile.phone || '';
                 document.getElementById('pf-e-city').value = pfProfile.city || '';
                 document.getElementById('pf-e-bio').value = pfProfile.bio || '';
+                const em = document.getElementById('pf-e-email'); if (em) em.value = pfProfile.email || '';
                 const note = document.getElementById('pf-editor-note');
                 if (note) note.textContent = pfSignedIn
                     ? 'البيانات دي بتتحفظ في حسابك وتظهر على أي جهاز تدخل منه. رقم الدخول بيفضل الرقم اللي سجّلت بيه.'
@@ -4708,10 +4712,12 @@
             const phone = pfPhoneDigits(rawPhone);
             const city = val('pf-e-city');
             const bio = val('pf-e-bio');
+            const email = val('pf-e-email');
             const btn = document.getElementById('pf-e-save');
             if (!name) { toast('اكتب اسمك الأول'); return; }
             if (rawPhone && phone.length < 10) { toast('رقم الواتساب لازم يكون 11 رقم'); return; }
-            pfProfile = Object.assign({}, pfProfile, { name: name, phone: phone, city: city, bio: bio });
+            if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('الإيميل مش مظبوط'); return; }
+            pfProfile = Object.assign({}, pfProfile, { name: name, phone: phone, city: city, bio: bio, email: email });
             const saved = pfSaveProfile();
             pfRender();
             if (pfSignedIn) {
