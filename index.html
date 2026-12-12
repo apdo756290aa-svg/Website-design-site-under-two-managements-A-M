@@ -4293,7 +4293,10 @@
 
         function teamCard(m) {
             const initial = esc((m.name || '؟').trim().charAt(0));
-            const usable = /^(data:image\/[a-z0-9.+-]+;base64,|https?:\/\/|\/)/i.test(String(m.photo || '').trim());
+            const photoSrc = String(m.photo || '').trim();
+            /* لو مفيش صورة حقيقية (أو الصورة هي اللوجو الافتراضي) بنعرض أول حرف من الاسم */
+            const noRealPhoto = !photoSrc || photoSrc === PF_DEFAULT_AVATAR || /photo-1618005182384/.test(photoSrc) || /placeholder\.com/i.test(photoSrc);
+            const usable = !noRealPhoto && /^(data:image\/[a-z0-9.+-]+;base64,|https?:\/\/|\/)/i.test(photoSrc);
             const avatar = usable
                 ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}" decoding="sync" onerror="this.remove();this.parentNode.textContent='${initial}';">`
                 : initial;
