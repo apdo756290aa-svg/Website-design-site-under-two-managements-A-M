@@ -271,6 +271,12 @@
         body.iab-on nav { top: 60px; }
         body.iab-on #cinematic-intro { padding-top: 56px; }
 
+        /* ===== علامة العين لعرض كلمة المرور ===== */
+        .pw-wrap { position: relative; display: block; width: 100%; }
+        .pw-wrap input { padding-right: 44px !important; }
+        .pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; padding: 8px; line-height: 1; border-radius: 8px; }
+        .pw-eye:hover, .pw-eye:focus-visible { color: var(--accent); outline: none; }
+
         /* ===== بوّابة الدخول بعد المقدمة والشرح ===== */
         .gate-modal { position: fixed; inset: 0; z-index: 9500; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 2, 4, .82); backdrop-filter: blur(10px); }
         .gate-modal.open { display: flex; }
@@ -2315,6 +2321,23 @@
                 <div class="input-group"><label>البريد الإلكتروني:</label><input type="email" id="set-email" placeholder="example@domain.com" oninput="autoSaveField('email', this.value)"></div>
                 <button class="btn-modern btn-primary-glow" onclick="saveSettingsData()" style="width:100%;"><i class="fa-solid fa-floppy-disk"></i> حفظ ومتابعة للطلب</button>
             </div>
+
+            <div class="settings-card reveal" style="margin-top:16px;">
+                <div style="margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+                    <h3 style="color:var(--accent); font-size:1.1rem;"><i class="fa-solid fa-key"></i> كلمة المرور</h3>
+                </div>
+                <div id="pw-guest-note" style="display:none; font-size:.86rem; color:var(--text-muted); line-height:1.9;">
+                    تغيير كلمة المرور محتاج تكون داخل بحسابك.
+                    <a href="javascript:void(0)" onclick="switchPage('account')" style="color:var(--accent); font-weight:700;">ادخل حسابك</a>
+                </div>
+                <div id="pw-form" style="display:none;">
+                    <div class="input-group"><label>كلمة المرور الحالية:</label><input type="password" id="pw-current" placeholder="كلمة السر الحالية" autocomplete="current-password" dir="ltr"></div>
+                    <div class="input-group"><label>كلمة المرور الجديدة:</label><input type="password" id="pw-new" placeholder="8 حروف على الأقل" autocomplete="new-password" dir="ltr"></div>
+                    <div class="input-group"><label>تأكيد كلمة المرور الجديدة:</label><input type="password" id="pw-confirm" placeholder="اكتبها تاني" autocomplete="new-password" dir="ltr"></div>
+                    <button class="btn-modern btn-primary-glow" onclick="acctChangePassword()" style="width:100%;"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</button>
+                    <p id="pw-msg" style="font-size:.85rem; line-height:1.9; margin-top:10px; color:var(--text-muted);"></p>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -3097,6 +3120,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (pageId === 'profile' && typeof pfOnShow === 'function') pfOnShow();
             if (pageId === 'account' && typeof acctRender === 'function') acctRender();
+            if (pageId === 'settings' && typeof pwSync === 'function') pwSync();
         }
 
         function toggleMobileMenu(force) {
@@ -5215,6 +5239,7 @@ function acctShow(which) {
 
 function acctRender() {
     const signed = acctSignedIn();
+    try { if (typeof pwSync === 'function') pwSync(); } catch (e) {}
     /* لو الحساب اتغير على نفس الجهاز: بنمسح كل كاش العميل القديم قبل أي رسم */
     const uidNow = (signed && acctUser) ? acctUser.id : null;
     if (acctLastUid === undefined) { acctLastUid = uidNow; }
@@ -5337,6 +5362,72 @@ async function acctGuardSession() {
     toast(reason);
     return true;
 }
+/* ===== كلمة المرور: العين + التغيير من الإعدادات ===== */
+/* علامة عين جوه كل خانة باسورد: تظهر اللي مكتوب وتخفيه تاني من غير ما يتمسح */
+function pwDecorate() {
+    document.querySelectorAll('input[type="password"], input[data-pw-text="1"]').forEach(function (inp) {
+        if (inp.dataset.pwEye === '1') return;
+        inp.dataset.pwEye = '1';
+        var wrap = document.createElement('span');
+        wrap.className = 'pw-wrap';
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pw-eye';
+        btn.setAttribute('aria-label', 'إظهار كلمة المرور');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+        btn.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            inp.dataset.pwText = show ? '1' : '0';
+            btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+            btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            try { inp.focus({ preventScroll: true }); } catch (e) {}
+        });
+        wrap.appendChild(btn);
+    });
+}
+function pwSync() {
+    var note = document.getElementById('pw-guest-note');
+    var form = document.getElementById('pw-form');
+    var signed = (typeof acctSignedIn === 'function') && acctSignedIn();
+    if (note) note.style.display = signed ? 'none' : 'block';
+    if (form) form.style.display = signed ? 'block' : 'none';
+}
+async function acctChangePassword() {
+    var msg = document.getElementById('pw-msg');
+    var say = function (t, c) { if (msg) { msg.textContent = t; msg.style.color = c || 'var(--text-muted)'; } };
+    var cur = document.getElementById('pw-current').value;
+    var neu = document.getElementById('pw-new').value;
+    var conf = document.getElementById('pw-confirm').value;
+    if (!acctSignedIn()) { say('لازم تدخل حسابك الأول عشان تغيّر كلمة السر.', '#ff3366'); return; }
+    if (!cur || !neu || !conf) { say('كمّل التلات خانات.', '#ff3366'); return; }
+    if (neu.length < 8) { say('كلمة السر الجديدة لازم 8 حروف على الأقل.', '#ff3366'); return; }
+    if (neu !== conf) { say('كلمة السر الجديدة وتأكيدها مش زي بعض.', '#ff3366'); return; }
+    if (neu === cur) { say('الجديدة لازم تختلف عن الحالية.', '#ff3366'); return; }
+    if (!_supabase) { say('النظام مش متاح دلوقتي، جرّب بعد شوية.', '#ff3366'); return; }
+    say('بنتأكد من كلمة السر الحالية...');
+    try {
+        var email = acctEmailOf(acctUser);
+        var r1 = await _supabase.auth.signInWithPassword({ email: email, password: cur });
+        if (r1.error) { say('كلمة السر الحالية غلط.', '#ff3366'); return; }
+        say('بنحفظ كلمة السر الجديدة...');
+        var r2 = await _supabase.auth.updateUser({ password: neu });
+        if (r2.error) { say('مش قادر أغيّر كلمة السر: ' + (r2.error.message || ''), '#ff3366'); return; }
+        document.getElementById('pw-current').value = '';
+        document.getElementById('pw-new').value = '';
+        document.getElementById('pw-confirm').value = '';
+        say('تم تغيير كلمة السر. استخدم الجديدة من المرة الجاية.', '#22c55e');
+        toast('✅ كلمة السر اتغيرت');
+    } catch (e) {
+        say('مش قادر أغيّر كلمة السر دلوقتي، جرّب تاني.', '#ff3366');
+    }
+}
+
 /* نسيت كلمة المرور: اختار مين تكلمه وواتساب يفتح برسالة جاهزة */
 function acctForgotPassword() {
     var name = '';
@@ -5602,5 +5693,9 @@ async function acctLogout() {
         });
     } catch (e) {}
 })();
+
+/* العين بتتحط على كل خانات الباسورد أول ما الصفحة تفتح */
+try { pwDecorate(); } catch (e) {}
+document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); } catch (e) {} });
 </script>
 </body>
