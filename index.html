@@ -5811,7 +5811,7 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
 </script>
 
 <script>
-/* إشعارات الموبايل (Web Push) — نسخة كاملة: سؤال الإذن + خطوات لو الإذن مقفول + مفتاح تشغيل/إيقاف */
+/* إشعارات الموبايل (Web Push) — النسخة النهائية: إذن المتصفح الأصلي أول حاجة، وخطوات إعادة الضبط لو الإذن مقفول */
 (function () {
   var CFG = {
     audience: "customer",
@@ -5820,8 +5820,9 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
     supabaseUrl: "https://qmvnobnkzdqgasollkzv.supabase.co",
     key: "sb_publishable_AETlvXHTGMEtQPQCQOhEKQ_Bn7tJX0K"
   };
-  var LS_ANSWER = "am_push_answer";
-  var LS_DENIED_SHOWN = "am_push_denied_shown";
+  var LS_ASKED = "am_push_native_asked";
+  var LS_STEPS_SHOWN = "am_push_steps_shown";
+  var LS_LATER = "am_push_later";
 
   function supported() {
     return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
@@ -5844,7 +5845,7 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
       return ["افتح الموقع من سفاري (مش من جوه تطبيق تاني).",
               "اضغط زرار المشاركة (المربع اللي فيه سهم لفوق).",
               "اختار «إضافة إلى الشاشة الرئيسية».",
-              "افتح الموقع من الأيقونة اللي على الشاشة، وبعدها فعّل الإشعارات."];
+              "افتح الموقع من الأيقونة اللي على الشاشة، واضغط «تشغيل الإشعارات» — المتصفح هيسألك بنفسه."];
     }
     if (p === "ios-app") {
       return ["افتح «الإعدادات» في الموبايل.",
@@ -5852,22 +5853,20 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
               "اختار «الإشعارات» وشغّلها (سماح)."];
     }
     if (p === "android") {
-      return ["اضغط على القفل اللي جنب عنوان الموقع فوق.",
+      return ["اضغط على القفل (أو أيقونة الإعدادات) اللي جنب عنوان الموقع فوق.",
               "اختار «الأذونات» (Permissions).",
-              "اختار «الإشعارات» وحدّدها على «سماح» (Allow).",
-              "ارجع للموقع وحدّث الصفحة."];
+              "لو الإشعارات موجودة و«مسموح بيها لأول مرة» أو مقفولة، اضغط «إعادة ضبط الأذونات» (Reset permissions).",
+              "اقفل الإعدادات وحدّث الصفحة، وبعدها اضغط «تشغيل الإشعارات» — المتصفح هيسألك بنفسه."];
     }
     return ["اضغط على أيقونة القفل أو الإعدادات جنب عنوان الموقع في شريط العنوان.",
-            "دوّر على «الإشعارات» (Notifications).",
-            "اختار «سماح» (Allow).",
-            "حدّث الصفحة."];
+            "اختار «الأذونات» (Permissions) أو «إعدادات الموقع».",
+            "لو الإشعارات مقفولة، اضغط «إعادة ضبط الأذونات» (Reset permissions).",
+            "حدّث الصفحة، وبعدها اضغط «تشغيل الإشعارات» — المتصفح هيسألك بنفسه."];
   }
   function stepsHtml() {
-    var s = steps();
-    return '<ol style="margin:8px 0 0; padding-inline-start:20px; font-size:.85rem; line-height:1.9;">' +
-      s.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
+    return '<ol style="margin:8px 0 0; padding-inline-start:20px; font-size:.85rem; line-height:1.95;">' +
+      steps().map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
   }
-
   function sbClient() {
     try { if (typeof _supabase !== "undefined" && _supabase && _supabase.auth) return _supabase; } catch (e) {}
     try { if (window._supabase && window._supabase.auth) return window._supabase; } catch (e) {}
@@ -5917,14 +5916,16 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
       "Content-Type": "application/json"
     };
   }
-  async function enable() {
-    if (!supported()) return { ok: false, reason: "unsupported" };
+
+  /* نقطة مهمة: أول سطر في الدالة دي لازم يبقى طلب إذن المتصفح،
+     عشان الضغطة تبقى لسه موجودة والمتصفح يعرض نافذته هو. */
+  function askNative() {
+    try { return Notification.requestPermission(); } catch (e) { return Promise.resolve("denied"); }
+  }
+
+  async function finishSubscribe(perm) {
     var session = await getSession();
-    if (!session) return { ok: false, reason: "no-session" };
-    if (platform() === "ios") return { ok: false, reason: "ios-install", steps: steps() };
-    var perm = Notification.permission;
-    if (perm !== "granted") perm = await Notification.requestPermission();
-    if (perm !== "granted") return { ok: false, reason: perm === "denied" ? "denied" : "dismissed", steps: steps() };
+    if (!session) return { ok: false, reason: "no-session", permission: perm };
     var r = await reg();
     var sub = await r.pushManager.getSubscription();
     if (!sub) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(CFG.vapid) });
@@ -5948,12 +5949,27 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
         headers: headers(session),
         body: JSON.stringify({ p256dh: json.keys.p256dh, auth: json.keys.auth, audience: CFG.audience, profile_id: body.profile_id, user_agent: navigator.userAgent })
       });
-      if (!res2.ok) return { ok: false, reason: "save-failed", status: res2.status };
-    } else if (!res.ok) return { ok: false, reason: "save-failed", status: res.status };
-    try { localStorage.setItem(LS_ANSWER, "allow"); } catch (e) {}
+      if (!res2.ok) return { ok: false, reason: "save-failed", status: res2.status, permission: perm };
+    } else if (!res.ok) {
+      return { ok: false, reason: "save-failed", status: res.status, permission: perm };
+    }
+    hideBanner();
     refresh();
-    return { ok: true };
+    return { ok: true, permission: perm };
   }
+
+  /* لازم تتنادى من غير await قبلها: أول سطر فيها هو طلب إذن المتصفح */
+  function enable() {
+    if (!supported()) return Promise.resolve({ ok: false, reason: "unsupported" });
+    if (platform() === "ios") return Promise.resolve({ ok: false, reason: "ios-install" });
+    var asked = askNative();
+    try { localStorage.setItem(LS_ASKED, "1"); } catch (e) {}
+    return Promise.resolve(asked).then(function (perm) {
+      if (perm !== "granted") return { ok: false, reason: perm === "denied" ? "denied" : "dismissed", permission: perm };
+      return finishSubscribe(perm);
+    });
+  }
+
   async function disable() {
     var session = await getSession();
     var sub = await currentSub();
@@ -5968,16 +5984,16 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
         });
       } catch (e) {}
     }
-    try { localStorage.setItem(LS_ANSWER, "later"); } catch (e) {}
+    try { localStorage.setItem(LS_LATER, "1"); } catch (e) {}
     refresh();
     return { ok: true, removed: !!endpoint };
   }
 
+  /* ---------- واجهة ---------- */
   var overlay = null;
   function closeOverlay() { if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay); overlay = null; }
-  function openSheet(inner, opts) {
+  function openSheet(inner) {
     closeOverlay();
-    opts = opts || {};
     overlay = document.createElement("div");
     overlay.id = "am-push-overlay";
     overlay.style.cssText = "position:fixed; inset:0; z-index:999999; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; padding:14px;";
@@ -5985,50 +6001,45 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
     card.style.cssText = "width:100%; max-width:430px; background:#fff; color:#111; border-radius:18px; padding:18px; box-shadow:0 18px 50px rgba(0,0,0,.35); direction:rtl; font-family:inherit; margin-bottom:8px;";
     card.innerHTML = inner;
     overlay.appendChild(card);
-    overlay.addEventListener("click", function (ev) { if (ev.target === overlay && opts.dismissible !== false) closeOverlay(); });
+    overlay.addEventListener("click", function (ev) { if (ev.target === overlay) closeOverlay(); });
     document.body.appendChild(overlay);
     return card;
   }
-  function askPrompt() {
-    var card = openSheet(
-      '<div style="font-size:1.05rem; font-weight:800; margin-bottom:8px;">🔔 هل تسمح بتشغيل الإشعارات؟</div>' +
-      '<div style="font-size:.9rem; line-height:1.9; color:#444;">عشان نوصلك إشعار على موبايلك أول ما يحصل جديد، حتى لو الموقع مقفول. تقدر تقفلها في أي وقت من الإعدادات.</div>' +
-      '<div style="display:flex; gap:8px; margin-top:16px;">' +
-        '<button type="button" id="am-push-allow" style="flex:1; background:#111; color:#fff; border:0; border-radius:12px; padding:12px; font-weight:800; font-size:.95rem; cursor:pointer;">سماح</button>' +
-        '<button type="button" id="am-push-later" style="flex:1; background:#f1f5f9; color:#111; border:0; border-radius:12px; padding:12px; font-weight:700; font-size:.95rem; cursor:pointer;">مش دلوقتي</button>' +
-      '</div>'
-    );
-    card.querySelector("#am-push-later").onclick = function () {
-      try { localStorage.setItem(LS_ANSWER, "later"); } catch (e) {}
-      closeOverlay();
-    };
-    card.querySelector("#am-push-allow").onclick = async function () {
-      var btn = card.querySelector("#am-push-allow");
-      btn.disabled = true; btn.textContent = "بنفعّل...";
-      var res = await enable();
-      if (res.ok) {
-        var done = openSheet('<div style="font-size:1.05rem; font-weight:800; margin-bottom:6px;">تم ✅</div><div style="font-size:.9rem; line-height:1.9; color:#444;">هنبعتلك إشعار على الموبايل. تقدر تقفلها من الإعدادات.</div><div style="margin-top:14px;"><button type="button" id="am-push-ok" style="width:100%; background:#111; color:#fff; border:0; border-radius:12px; padding:12px; font-weight:800; cursor:pointer;">تمام</button></div>');
-        done.querySelector("#am-push-ok").onclick = closeOverlay;
-      } else if (res.reason === "denied" || res.reason === "ios-install" || res.reason === "unsupported") {
-        showDenied(res.reason);
-      } else if (res.reason === "no-session") {
-        closeOverlay();
-      } else {
-        openSheet('<div style="font-size:1rem; font-weight:800; margin-bottom:6px;">مقدرناش نفعّلها</div><div style="font-size:.9rem; line-height:1.9; color:#444;">جرّب تاني بعد ما تحدّث الصفحة.</div>');
-      }
-    };
-  }
-  function showDenied(reason) {
+  function showSteps(reason) {
     var head = reason === "ios-install"
       ? "الإشعارات على الآيفون محتاجة الموقع يتضاف على الشاشة الرئيسية الأول:"
       : (reason === "unsupported" ? "المتصفح ده مش بيدعم الإشعارات. جرّب من كروم على أندرويد:" : "الإشعارات مقفولة من إعدادات المتصفح. تتفتح كده:");
     var card = openSheet(
-      '<div style="font-size:1.02rem; font-weight:800; margin-bottom:4px;">🔔 إزاي تشغّل الإشعارات؟</div>' +
+      '<div style="font-size:1.02rem; font-weight:800; margin-bottom:4px;">🔔 إزاي تخلّي المتصفح يسألك؟</div>' +
       '<div style="font-size:.88rem; line-height:1.85; color:#444;">' + head + '</div>' +
       stepsHtml() +
       '<div style="margin-top:16px;"><button type="button" id="am-push-close" style="width:100%; background:#111; color:#fff; border:0; border-radius:12px; padding:12px; font-weight:800; cursor:pointer;">فهمت</button></div>'
     );
     card.querySelector("#am-push-close").onclick = closeOverlay;
+  }
+  function hideBanner() {
+    var b = document.getElementById("am-push-banner");
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+  }
+  function showBanner() {
+    if (document.getElementById("am-push-banner")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "am-push-banner";
+    wrap.style.cssText = "position:fixed; bottom:14px; left:14px; right:14px; z-index:99998; max-width:420px; margin:0 auto; background:#111; color:#fff; border-radius:16px; padding:12px 14px; display:flex; align-items:center; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,.35); direction:rtl; font-family:inherit;";
+    wrap.innerHTML = '<div style="flex:1; font-size:.88rem; line-height:1.7;">🔔 فعّل إشعارات الموبايل عشان يوصلك كل جديد حتى لو الموقع مقفول.</div>' +
+      '<button type="button" id="am-push-banner-on" style="background:#10b981; color:#fff; border:0; border-radius:10px; padding:9px 14px; font-weight:800; cursor:pointer;">تشغيل</button>' +
+      '<button type="button" id="am-push-banner-x" style="background:transparent; color:#cbd5e1; border:0; font-size:1.1rem; cursor:pointer;">✕</button>';
+    document.body.appendChild(wrap);
+    /* الضغط هنا بينادي enable على طول، وأول حاجة فيها طلب إذن المتصفح */
+    wrap.querySelector("#am-push-banner-on").addEventListener("click", function () {
+      enable().then(function (res) {
+        if (!res.ok && (res.reason === "denied" || res.reason === "ios-install" || res.reason === "unsupported")) showSteps(res.reason);
+      });
+    });
+    wrap.querySelector("#am-push-banner-x").addEventListener("click", function () {
+      try { localStorage.setItem(LS_LATER, "1"); } catch (e) {}
+      hideBanner();
+    });
   }
 
   function settingsCardHtml(on, stateText, canAsk) {
@@ -6038,50 +6049,57 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
         '<div id="am-push-state" style="font-size:.8rem; color:var(--text-muted,#64748b); margin-top:4px;">' + stateText + '</div></div>' +
         '<button type="button" id="am-push-toggle" style="min-width:96px; border:0; border-radius:999px; padding:10px 14px; font-weight:800; cursor:pointer; background:' + (on ? "#10b981" : "#e2e8f0") + '; color:' + (on ? "#fff" : "#111") + ';">' + (on ? "مفعّلة" : "مقفولة") + '</button>' +
       '</div>' +
-      (canAsk ? '<button type="button" id="am-push-help" style="margin-top:10px; width:100%; background:#f1f5f9; border:0; border-radius:12px; padding:10px; font-weight:700; cursor:pointer;">إزاي أفعّلها؟</button>' : '') +
+      (canAsk ? '<button type="button" id="am-push-help" style="margin-top:10px; width:100%; background:#f1f5f9; border:0; border-radius:12px; padding:10px; font-weight:700; cursor:pointer;">المتصفح مش بيسأل؟ اضغط هنا</button>' : '') +
       '</div>';
   }
   async function refresh() {
     var host = document.querySelector(CFG.settingsSelector);
+    var session = await getSession();
+    var sub = supported() ? await currentSub() : null;
+    var perm = supported() ? Notification.permission : "unsupported";
+    var on = !!(sub && perm === "granted");
     if (host) {
-      var session = await getSession();
-      var sub = supported() ? await currentSub() : null;
-      var perm = supported() ? Notification.permission : "unsupported";
-      var on = !!(sub && perm === "granted");
       var txt = !supported() ? "المتصفح ده مش بيدعم الإشعارات."
-        : (perm === "denied" ? "الإشعارات مقفولة من إعدادات المتصفح."
+        : (perm === "denied" ? "المتصفح مانع الإشعارات. افتحها من إعدادات الموقع."
           : (on ? "مفعّلة على الجهاز ده." : (session ? "مقفولة على الجهاز ده." : "سجّل دخول الأول عشان تفعّلها.")));
       var canAsk = supported() && perm !== "granted" && !!session;
       var old = document.getElementById("am-push-settings");
       var html = settingsCardHtml(on, txt, canAsk);
       if (old) old.outerHTML = html; else host.insertAdjacentHTML("afterbegin", html);
       var toggle = document.getElementById("am-push-toggle");
-      if (toggle) toggle.onclick = async function () {
+      if (toggle) toggle.onclick = function () {
         if (!session) { if (typeof showToast === "function") { try { showToast("سجّل دخول الأول."); } catch (e) {} } return; }
-        if (on) { await disable(); } else {
-          var res = await enable();
-          if (!res.ok && (res.reason === "denied" || res.reason === "ios-install" || res.reason === "unsupported")) showDenied(res.reason);
-        }
+        if (on) { disable(); return; }
+        enable().then(function (res) {
+          if (!res.ok && (res.reason === "denied" || res.reason === "ios-install" || res.reason === "unsupported")) showSteps(res.reason);
+        });
       };
       var help = document.getElementById("am-push-help");
-      if (help) help.onclick = function () { showDenied(perm === "denied" ? "denied" : (platform() === "ios" ? "ios-install" : "denied")); };
+      if (help) help.onclick = function () { showSteps(perm === "denied" ? "denied" : (platform() === "ios" ? "ios-install" : "unsupported")); };
     }
-    if (!supported()) return;
-    var answered = null;
-    try { answered = localStorage.getItem(LS_ANSWER); } catch (e) {}
-    if (answered) return;
-    var session2 = await getSession();
-    if (!session2) return;
-    var perm2 = Notification.permission;
-    if (perm2 === "default" && platform() !== "ios") { askPrompt(); return; }
-    if (perm2 === "denied" || platform() === "ios") {
-      var seen = null;
-      try { seen = localStorage.getItem(LS_DENIED_SHOWN); } catch (e) {}
-      if (!seen) {
-        try { localStorage.setItem(LS_DENIED_SHOWN, "1"); } catch (e) {}
-        showDenied(perm2 === "denied" ? "denied" : "ios-install");
+    if (!supported() || !session) { hideBanner(); return; }
+    if (perm === "granted") { if (sub) hideBanner(); else showBanner(); return; }
+    if (perm === "denied") {
+      hideBanner();
+      var shown = null;
+      try { shown = localStorage.getItem(LS_STEPS_SHOWN); } catch (e) {}
+      if (!shown) {
+        try { localStorage.setItem(LS_STEPS_SHOWN, "1"); } catch (e) {}
+        showSteps("denied");
       }
+      return;
     }
+    /* permission = default: نسيب المتصفح يسأل بنفسه */
+    var later = null;
+    try { later = localStorage.getItem(LS_LATER); } catch (e) {}
+    if (later) { showBanner(); return; }
+    var asked = null;
+    try { asked = localStorage.getItem(LS_ASKED); } catch (e) {}
+    if (!asked) {
+      try { localStorage.setItem(LS_ASKED, "1"); } catch (e) {}
+      askNative();  /* المتصفح اللي بيسمح بالسؤال من غير ضغطة هيعرض نافذته؛ غير كده البانر تحت موجود */
+    }
+    setTimeout(function () { if (Notification.permission !== "granted") showBanner(); }, 1200);
   }
 
   window.PushNotify = {
@@ -6091,11 +6109,11 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
         supported: supported(), platform: platform(), standalone: isStandalone(),
         permission: supported() ? Notification.permission : "unsupported",
         subscribed: !!(await currentSub()), session: !!(await getSession()),
-        answer: (function () { try { return localStorage.getItem(LS_ANSWER); } catch (e) { return null; } })()
+        asked: (function () { try { return localStorage.getItem(LS_ASKED); } catch (e) { return null; } })()
       };
     }
   };
-  document.addEventListener("DOMContentLoaded", function () { setTimeout(refresh, 2000); });
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(refresh, 1500); });
   setInterval(refresh, 25000);
 })();
 
