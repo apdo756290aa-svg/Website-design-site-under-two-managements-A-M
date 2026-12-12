@@ -3785,6 +3785,33 @@
 `;
             (window.waOpenDirect || window.open)(`https://wa.me/${phoneTarget}?text=${encodeURIComponent(msg)}`, '_blank');
             toastOrderCode(orderId);
+            /* بعد ما يشوف تأكيد الطلب، الفورم بيرجع فاضي زي أول مرة */
+            setTimeout(function () { try { resetOrderFormAfterSubmit(); } catch (e) {} }, 3500);
+        }
+
+        function resetOrderFormAfterSubmit() {
+            try {
+                orderData.selectedPackage = 'الباقة الاحترافية (7,500 ج)';
+                orderData.type = 'متجر إلكتروني';
+                orderData.features = [];
+                orderData.selfieTaken = false;
+                orderData.selfieDataUrl = null;
+                orderData.username = '';
+                orderData.phone = '';
+            } catch (e) {}
+            try { var n = document.getElementById('client-notes'); if (n) n.value = ''; } catch (e) {}
+            try { document.querySelectorAll('#package-grid .chip-option-modern, #project-type-grid .chip-option-modern').forEach(function (c) { c.classList.remove('selected'); }); } catch (e) {}
+            try { document.querySelectorAll('.feature-chip.selected, .feat-chip.selected').forEach(function (c) { c.classList.remove('selected'); }); } catch (e) {}
+            try {
+                var box = document.getElementById('selfie-preview-box'); if (box) box.style.display = 'none';
+                var img = document.getElementById('captured-selfie-img'); if (img) img.src = '';
+            } catch (e) {}
+            try { uploadedImageAttached = false; uploadedImageDataUrl = null; } catch (e) {}
+            try { voiceNoteAttached = false; } catch (e) {}
+            try { var f = document.getElementById('order-file-input'); if (f) f.value = ''; } catch (e) {}
+            try { if (typeof updateOrderPrice === 'function') updateOrderPrice(); } catch (e) {}
+            try { if (typeof renderOrderSummary === 'function') renderOrderSummary(); } catch (e) {}
+            try { if (typeof updateSummary === 'function') updateSummary(); } catch (e) {}
         }
 
         /* ========== التأثيرات البصرية والجزيئات ========== */
