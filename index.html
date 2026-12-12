@@ -1875,6 +1875,7 @@
         .pf-mem-name { font-size: 1rem; font-weight: 900; margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
         .pf-mem-name-t { min-width: 0; overflow-wrap: anywhere; }
         .pf-badge-slot { display: inline-flex; align-items: center; margin-inline-start: 8px; vertical-align: middle; }
+        .pf-vtext { color: #0ea5e9; font-weight: 900; font-size: .72rem; margin-inline-start: 4px; white-space: nowrap; }
         .vf-badge { width: 19px; height: 19px; flex: 0 0 auto; display: block; filter: drop-shadow(0 1px 3px rgba(14,165,233,.45)); }
         .pf-mem-role { color: var(--accent); font-size: .78rem; font-weight: 800; margin-top: 2px; }
         .pf-mem-bio { color: var(--text-muted); font-size: .8rem; line-height: 1.85; margin-top: 6px; }
@@ -3961,7 +3962,7 @@
            ========================================================== */
         /* الملف الشخصي = حساب الزبون نفسه. مفيش أي بيانات موقع (اسم الشركة/الإيميل/المدينة) هنا */
         const PF_LS = { profile: 'ma_profile_v1', reviews: 'ma_reviews_v1', orders: 'ma_my_orders_v1' };
-        const PF_EMPTY = { name: '', phone: '', city: '', bio: '', avatar: null, cover: null };
+        const PF_EMPTY = { name: '', phone: '', city: '', bio: '', avatar: null, cover: null, verified: false };
         /* الطلبات المحفوظة على الجهاز بتتخزن لكل رقم لوحده، فمين ما بيكتبش نفس الرقم مايشوفش طلبات غيره */
         function pfOrdersKey() {
             const d = pfPhoneDigits(pfProfile.phone || localStorage.getItem('ma_phone') || '');
@@ -4083,7 +4084,7 @@
             if (_supabase) {
                 try {
                     const { data, error } = await _supabase.from('profiles')
-                        .select('name, whatsapp, city, bio, avatar_url').eq('id', u.id).maybeSingle();
+                        .select('name, whatsapp, city, bio, avatar_url, is_verified').eq('id', u.id).maybeSingle();
                     if (!error && data) {
                         pfProfile = Object.assign({}, PF_EMPTY, pfRowFrom(data));
                         pfRender();
@@ -4130,7 +4131,8 @@
                 phone: String(r.whatsapp || '').trim(),
                 city: String(r.city || '').trim(),
                 bio: String(r.bio || '').trim(),
-                avatar: String(r.avatar_url || '').trim() || null
+                avatar: String(r.avatar_url || '').trim() || null,
+                verified: !!r.is_verified
             };
         }
 
@@ -4193,7 +4195,7 @@
             const nameT = document.getElementById('pf-name-t');
             const nameBadge = document.getElementById('pf-name-badge');
             if (nameT) nameT.textContent = founder ? founder.name : pfDisplayName();
-            if (nameBadge) nameBadge.innerHTML = '';
+            if (nameBadge) nameBadge.innerHTML = (signed && p.verified) ? VERIFIED_BADGE + '<span class="pf-vtext">موثوق</span>' : '';
             const roleEl = document.getElementById('pf-role');
             if (roleEl) {
                 const role = founder ? String(founder.role || '') : '';
@@ -4494,7 +4496,7 @@
                         <div class="pf-review-av">${r.avatar ? `<img src="${esc(r.avatar)}" alt="${esc(r.name || 'عميل')}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.remove();">` : esc((r.name || '؟').trim().charAt(0))}</div>
                         <div>
                             <div class="pf-review-top">
-                                <span class="pf-review-name">${esc(r.name || 'عميل')}</span>${r.verified ? VERIFIED_BADGE : ''}
+                                <span class="pf-review-name">${esc(r.name || 'عميل')}</span>${r.verified ? VERIFIED_BADGE + '<span class="pf-vtext">موثوق</span>' : ''}
                                 <span class="pf-review-date">${esc(pfDate(r.date))}</span>
                                 ${r.local ? `<button class="pf-review-del" onclick="pfDeleteReview('${esc(r.id)}')" title="حذف الرأي" aria-label="حذف الرأي"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                             </div>
