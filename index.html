@@ -5809,4 +5809,121 @@ async function acctLogout() {
 try { pwDecorate(); } catch (e) {}
 document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); } catch (e) {} });
 </script>
+
+<script>
+/* إشعارات الموبايل (Web Push) */
+(function () {
+  var VAPID = "BN5K4CXy2KGYkt0mx2VplsWWkwgXsquJ9o9CX6W9q95yYzIyGE6oXPE7zQz5LcJW05yExWzsdpMFVCbtrQMSB3Q";
+  var SB = "https://qmvnobnkzdqgasollkzv.supabase.co";
+  var KEY = "sb_publishable_AETlvXHTGMEtQPQCQOhEKQ_Bn7tJX0K";
+  var AUDIENCE = "customer";
+  var REF = "qmvnobnkzdqgasollkzv";
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+
+  function b64ToU8(b) {
+    var pad = "=".repeat((4 - (b.length % 4)) % 4);
+    var s = (b + pad).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(s), arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+  function getSession() {
+    try {
+      var raw = localStorage.getItem("sb-" + REF + "-auth-token");
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (s && s.currentSession && s.currentSession.access_token) return s.currentSession;
+      if (s && s.access_token) return s;
+      if (typeof s === "string") { var t = JSON.parse(s); if (t && t.access_token) return t; }
+    } catch (e) {}
+    return null;
+  }
+  var btn = null, hint = null;
+  function buildUi() {
+    if (btn) return;
+    var wrap = document.createElement("div");
+    wrap.id = "push-notify-box";
+    wrap.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:99999;font-family:inherit;direction:rtl;max-width:280px";
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "🔔 فعّل الإشعارات على الموبايل";
+    btn.style.cssText = "display:block;width:100%;background:#111;color:#fff;border:0;border-radius:999px;padding:11px 16px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer";
+    hint = document.createElement("div");
+    hint.style.cssText = "margin-top:6px;background:#fff;color:#333;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.14);display:none";
+    wrap.appendChild(btn); wrap.appendChild(hint);
+    document.body.appendChild(wrap);
+    btn.addEventListener("click", enable);
+  }
+  function say(msg, ms) {
+    if (!hint) return;
+    hint.textContent = msg; hint.style.display = "block";
+    if (ms) setTimeout(function () { hint.style.display = "none"; }, ms);
+  }
+  function hideBox() { var w = document.getElementById("push-notify-box"); if (w) w.remove(); btn = null; hint = null; }
+
+  async function register() {
+    var reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    return reg;
+  }
+  async function enable() {
+    var sess = getSession();
+    if (!sess) { say("سجّل دخول الأول وبعدين فعّل الإشعارات.", 6000); return; }
+    btn.disabled = true; btn.textContent = "بنفعّل...";
+    try {
+      var perm = Notification.permission;
+      if (perm !== "granted") perm = await Notification.requestPermission();
+      if (perm !== "granted") { say("المتصفح رفض الإشعارات. فعّلها من إعدادات المتصفح للموقع ده.", 8000); btn.disabled = false; btn.textContent = "🔔 فعّل الإشعارات على الموبايل"; return; }
+      var reg = await register();
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID) });
+      var json = sub.toJSON();
+      var res = await fetch(SB + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
+        method: "POST",
+        headers: {
+          "apikey": KEY,
+          "Authorization": "Bearer " + sess.access_token,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates"
+        },
+        body: JSON.stringify({
+          endpoint: json.endpoint,
+          p256dh: json.keys.p256dh,
+          auth: json.keys.auth,
+          audience: AUDIENCE,
+          profile_id: AUDIENCE === "customer" && sess.user ? sess.user.id : null,
+          user_agent: navigator.userAgent
+        })
+      });
+      if (!res.ok) { say("حصلت مشكلة في التسجيل. جرّب تاني. (" + res.status + ")", 8000); btn.disabled = false; btn.textContent = "🔔 فعّل الإشعارات على الموبايل"; return; }
+      say("تمام ✅ هنبعتلك إشعار على الموبايل.", 9000);
+      btn.textContent = "✅ الإشعارات مفعّلة";
+      setTimeout(hideBox, 9500);
+    } catch (e) {
+      say("مش عارفين نفعّل الإشعارات: " + (e && e.message ? e.message : e), 9000);
+      btn.disabled = false; btn.textContent = "🔔 فعّل الإشعارات على الموبايل";
+    }
+  }
+
+  async function refresh() {
+    var sess = getSession();
+    if (!sess) { hideBox(); return; }
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "granted") {
+      try {
+        var reg = await navigator.serviceWorker.getRegistration();
+        var sub = reg ? await reg.pushManager.getSubscription() : null;
+        if (sub) { hideBox(); return; }
+      } catch (e) {}
+    }
+    buildUi();
+  }
+
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.type === "instinct-push") { /* ممكن نستخدمها لتحديث الصفحة */ }
+  });
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(refresh, 1500); });
+  setInterval(refresh, 20000);
+})();
+</script>
 </body>
