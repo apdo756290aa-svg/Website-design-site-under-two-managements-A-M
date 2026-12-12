@@ -5273,7 +5273,7 @@ async function refreshNotifBadge() {
     try {
         notifItems = await notifFetch(proof);
         const seen = getSeenNotifs();
-        const unread = notifItems.filter(n => !seen.includes(String(n.id))).length;
+        const unread = notifItems.filter(n => (n.is_read === false) || (n.is_read === undefined && !seen.includes(String(n.id)))).length;
         if (unread > 0) { badge.textContent = unread > 9 ? '9+' : String(unread); badge.style.display = 'flex'; }
         else { badge.style.display = 'none'; }
     } catch (e) { badge.style.display = 'none'; }
@@ -5292,7 +5292,7 @@ function renderNotifList(seen) {
         return;
     }
     list.innerHTML = notifItems.map(n => {
-        const unread = !seen.includes(String(n.id));
+        const unread = (n.is_read === false) || (n.is_read === undefined && !seen.includes(String(n.id)));
         const personal = n.personal === true;
         return '<div style="background:var(--bg-base);border:1.5px solid ' + (unread ? 'var(--accent)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px;margin-bottom:10px;">'
             + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;">'
@@ -5309,6 +5309,16 @@ async function loadNotifications() {
     const proof = getNotifProof();
     if (!proof) { notifItems = []; return; }
     try { notifItems = await notifFetch(proof); } catch (e) { notifItems = []; }
+}
+
+async function markNotifReadDb() {
+    const proof = getNotifProof();
+    if (!proof) return;
+    const unread = notifItems.filter(n => n.is_read === false).map(n => String(n.id));
+    if (!unread.length) { refreshNotifBadge(); return; }
+    try { await _supabase.rpc('my_mark_notifications_read', { p_phone: proof.phone, p_code: proof.code, p_ids: unread }); } catch (e) {}
+    try { notifItems = await notifFetch(proof); } catch (e) {}
+    refreshNotifBadge();
 }
 
 function markNotifSeen() {
@@ -5332,6 +5342,7 @@ async function toggleNotifPanel() {
     await loadNotifications();
     renderNotifList(getSeenNotifs());
     markNotifSeen();
+    markNotifReadDb();
 }
 
 function closeNotifPanel() { notifPanelOpen = false; const p = document.getElementById('notif-panel'); if (p) p.style.display = 'none'; }
