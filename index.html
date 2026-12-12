@@ -2372,6 +2372,7 @@
                         <label>كلمة السر:</label>
                         <input type="password" id="acct-login-pass" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
                     </div>
+                    <p style="text-align:left; margin:-4px 0 10px;"><a href="javascript:void(0)" onclick="acctForgotPassword()" style="font-size:.8rem; color:var(--accent); text-decoration:none; font-weight:700;">هل نسيت كلمة المرور؟</a></p>
                     <button class="btn-modern btn-primary-glow" onclick="acctLogin()" style="width:100%;"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
                     <p style="font-size:.76rem; line-height:1.9; margin-top:10px; color:var(--text-muted);">الدخول بيفضل محفوظ على الجهاز. جوه متصفح واتساب أو فيسبوك مش بيتحفظ، افتح الموقع من كروم أو سفاري.</p>
                     <p id="acct-login-msg" style="font-size:.82rem; line-height:1.8; margin-top:10px; color:var(--text-muted);"></p>
@@ -5336,6 +5337,20 @@ async function acctGuardSession() {
     toast(reason);
     return true;
 }
+/* نسيت كلمة المرور: اختار مين تكلمه وواتساب يفتح برسالة جاهزة */
+function acctForgotPassword() {
+    var name = '';
+    var phone = '';
+    try {
+        name = (document.getElementById('acct-login-name')?.value || '').trim();
+        phone = acctDigits(document.getElementById('acct-login-phone')?.value || '');
+    } catch (e) {}
+    var msg = 'السلام عليكم، نسيت كلمة السر بتاعة حسابي في موقع MA Code وعايز أغيّرها أو أرجّعها.';
+    if (name) msg += '\nالاسم: ' + name;
+    if (phone) msg += '\nرقم الواتساب: ' + phone;
+    if (typeof waChoose === 'function') waChoose(msg);
+}
+
 function acctEntry(which) {
     const e = document.getElementById('acct-entry');
     const s = document.getElementById('acct-signup');
