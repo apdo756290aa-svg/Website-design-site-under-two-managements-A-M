@@ -2012,7 +2012,6 @@
             <div class="nav-actions">
                 <button class="icon-btn-modern" id="notif-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative;"><i class="fa-solid fa-bell"></i><span id="notif-badge" style="display:none;position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;padding:0 4px;">0</span></button><i class="fa-solid fa-circle-play"></i></button>
                 <button class="icon-btn-modern" id="theme-btn" onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
-                <button class="icon-btn-modern" id="acct-btn" onclick="switchPage('account')" title="حسابي"><i class="fa-solid fa-user"></i></button>
                 <a onclick="switchPage('order')" class="btn-modern btn-primary-glow" style="padding:8px 12px; font-size:.8rem;"><i class="fa-solid fa-rocket"></i> اطلب</a>
                 <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="القائمة"><i class="fa-solid fa-bars"></i></button>
             </div>
@@ -2126,13 +2125,6 @@
                     <p style="color:var(--text-muted); font-size:.85rem; margin-top:6px;">مستعجل أسبوع، عادي أسبوعين، والمشاريع الشاملة ٣ أسابيع — بنتفق على المستوى قبل الشغل.</p>
                 </div>
             </div>
-            <div class="reveal" style="margin-top:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:14px 16px;">
-                <span style="color:var(--text-muted); font-size:.85rem; font-weight:700;"><i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> مفيش أي دفع قبل ما نتفق على التفاصيل، والسعر التقديري ثابت لمدة 7 أيام.</span>
-                <span style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <button class="btn-modern" onclick="switchPage('tracking')"><i class="fa-solid fa-magnifying-glass"></i> تتبع طلبك</button>
-                    <button class="btn-modern btn-primary-glow" onclick="switchPage('calc')"><i class="fa-solid fa-calculator"></i> احسب سعرك</button>
-                </span>
-            </div>
         </section>
     </div>
 
@@ -2168,10 +2160,6 @@
                 <p style="color:var(--text-muted); font-size:.9rem;">أدخل رقم هاتفك أو رقم الطلب لمعرفة حالة التنفيذ</p>
             </div>
             <div class="settings-card reveal" style="max-width:650px;">
-                <div class="input-group">
-                    <label>رقم الهاتف:</label>
-                    <input type="text" id="track-phone" inputmode="tel" placeholder="01xxxxxxxxx" onkeydown="if(event.key==='Enter') searchOrderStatus()">
-                </div>
                 <div class="input-group">
                     <label>رقم الطلب (مثل ORD-7K3M9Q):</label>
                     <input type="text" id="track-code" placeholder="ORD-7K3M9Q" onkeydown="if(event.key==='Enter') searchOrderStatus()">
@@ -2355,10 +2343,10 @@
                 <div id="acct-entry" class="order-main-form-card reveal" style="max-width:520px; margin:0 auto; text-align:center;">
                     <div class="order-section-title" style="justify-content:center;"><i class="fa-solid fa-circle-question"></i> عندك حساب قبل كده؟</div>
                     <p style="font-size:.86rem; color:var(--text-muted); line-height:1.9;">الطلب وأي رسالة محتاجين حساب. اختار من التلاتة وكمّل.</p>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px;">
-                        <button class="btn-modern" onclick="acctEntry('signup')" style="background:var(--primary); color:#fff; border:none;"><i class="fa-solid fa-user-plus"></i> لأ، حساب جديد</button>
-                        <button class="btn-modern btn-primary-glow" onclick="acctEntry('login')"><i class="fa-solid fa-right-to-bracket"></i> أيوه، عندي حساب</button>
-                        <button class="btn-modern" onclick="acctGuest()" style="background:transparent; border:1px solid var(--border);"><i class="fa-solid fa-eye"></i> دخول كضيف</button>
+                    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+                        <button class="btn-modern" onclick="acctEntry('signup')" style="width:100%; justify-content:center; background:rgba(255,255,255,.10); color:var(--text-main); border:1px solid rgba(255,255,255,.20);"><i class="fa-solid fa-user-plus"></i> لأ، حساب جديد</button>
+                        <button class="btn-modern" onclick="acctEntry('login')" style="width:100%; justify-content:center; background:rgba(255,255,255,.10); color:var(--text-main); border:1px solid rgba(255,255,255,.20);"><i class="fa-solid fa-right-to-bracket"></i> أيوه، عندي حساب</button>
+                        <button class="btn-modern" onclick="acctGuest()" style="width:100%; justify-content:center; background:rgba(255,255,255,.06); color:var(--text-muted); border:1px solid rgba(255,255,255,.14);"><i class="fa-solid fa-eye"></i> دخول كضيف</button>
                     </div>
                 </div>
 
@@ -3641,21 +3629,21 @@
 
         /* ========== تتبع الطلب وإرساله عبر واتساب و Supabase ========== */
         async function searchOrderStatus() {
-            const phone = (document.getElementById('track-phone')?.value || '').trim();
             const code = (document.getElementById('track-code')?.value || '').trim().toUpperCase();
             const box = document.getElementById('tracking-result-box');
             const txt = document.getElementById('track-status-text');
             box.style.display = 'block';
-            if (!phone || !code) {
-                txt.textContent = 'اكتب رقم الهاتف ورقم الطلب مع بعض عشان نلاقي طلبك.';
+            if (!code) {
+                txt.textContent = 'اكتب رقم الطلب اللي وصلك وقت الطلب عشان نلاقيه.';
                 return;
             }
             txt.textContent = 'جارٍ البحث...';
             try {
-                const { data, error } = await _supabase.rpc('track_order', { p_phone: phone, p_code: code });
+                const { data, error } = await _supabase.rpc('track_order_code', { p_code: code });
                 if (error) throw error;
                 if (data && data.length) {
-                    setNotifProof(phone, code);
+                    const savedPhone = (function () { try { return localStorage.getItem('ma_phone') || ''; } catch (e) { return ''; } })();
+                    if (savedPhone) setNotifProof(savedPhone, code);
                     refreshNotifBadge();
                     const o = data[0];
                     const photo = (o.avatar && /^data:image\//.test(o.avatar))
@@ -3667,7 +3655,7 @@
                         : '';
                     txt.innerHTML = `✅ تم العثور على الطلب!<br><b>رقم الطلب:</b> <span dir="ltr">${esc(shownCode)}</span>${copyBtn}<br><b>الحالة الحالية:</b> ${esc(o.status || 'قيد المراجعة')}<br><b>التفاصيل:</b> ${esc(o.details || '')}${photo}`;
                 } else {
-                    txt.textContent = '🔍 لم نجد طلباً بهذه البيانات. تأكد من الرقم ورقم الطلب، أو تواصل مع الدعم عبر الواتساب. ولو عندك حساب عندنا، سجّل دخول من «حسابي» وتلاقي كل طلباتك هناك.';
+                    txt.textContent = '🔍 لم نجد طلباً بالرقم ده. اتأكد من رقم الطلب، أو تواصل مع الدعم عبر الواتساب. ولو عندك حساب عندنا، سجّل دخول من «حسابي» وتلاقي كل طلباتك هناك.';
                 }
             } catch (e) {
                 txt.textContent = '🔍 تعذر الوصول للنظام حالياً، تواصل مع محمود أو عبد الرحمن عبر الواتساب لمعرفة حالة طلبك.';
