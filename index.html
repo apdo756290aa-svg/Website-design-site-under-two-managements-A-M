@@ -5286,7 +5286,7 @@ function acctPhoneEmail(v) { const d = acctDigits(v); return d ? (d + '@users.ma
 /* ===== فحص الحساب قبل الدخول ===== */
 /* جدول الحسابات المحذوفة: بيتحدد أول ما اسمه يتأكد من لوحة التحكم.
    لو فيه دالة آمنة (SECURITY DEFINER) بنستخدمها، وإلا بنقرا الجدول مباشرة. */
-const ACCT_DELETED = { rpc: '', table: '', column: 'phone' };
+const ACCT_DELETED = { rpc: 'account_deleted', table: '', column: 'phone' };
 const ACCT_MSG_BLOCKED = 'حسابك محظور ومش هينفع تدخل بيه. كلّمنا على واتساب لو حابب تستفسر.';
 const ACCT_MSG_DELETED = 'تم حذف الحساب من قبل المطورين';
 
