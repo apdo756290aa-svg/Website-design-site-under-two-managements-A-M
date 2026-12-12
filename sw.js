@@ -2,6 +2,10 @@
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 
+/* وجود معالج fetch مطلوب عشان كروم يعتبر الموقع قابل للتثبيت.
+   مش بنعدّل أي طلب: بنسيبه يمشي زي ما هو. */
+self.addEventListener('fetch', function (event) { /* network as-is */ });
+
 self.addEventListener('push', function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'إشعار', body: event.data ? event.data.text() : '' }; }
