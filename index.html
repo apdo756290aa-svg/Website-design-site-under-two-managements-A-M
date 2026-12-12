@@ -1264,6 +1264,7 @@
         }
         .pf-review-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
         .pf-review-name { font-weight: 800; font-size: .92rem; }
+        .pf-verified { color: #3b9dff; font-size: .82rem; margin-inline-start: 5px; vertical-align: middle; }
         .pf-review-date { font-size: .7rem; color: var(--text-muted); font-family: monospace; }
         .pf-review-stars { color: var(--accent); font-size: .74rem; letter-spacing: 1px; margin: 3px 0 6px; text-shadow: 0 0 10px var(--accent-glow); }
         .pf-review-text { color: var(--text-main); font-size: .88rem; line-height: 1.9; font-weight: 500; }
@@ -4504,7 +4505,7 @@
                         <div class="pf-review-av">${r.avatar ? `<img src="${esc(r.avatar)}" alt="${esc(r.name || 'عميل')}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.remove();">` : esc((r.name || '؟').trim().charAt(0))}</div>
                         <div>
                             <div class="pf-review-top">
-                                <span class="pf-review-name">${esc(r.name || 'عميل')}</span>
+                                <span class="pf-review-name">${esc(r.name || 'عميل')}</span>${r.verified ? '<span class="pf-verified" title="حساب موثق"><i class="fa-solid fa-circle-check"></i></span>' : ''}
                                 <span class="pf-review-date">${esc(pfDate(r.date))}</span>
                                 ${r.local ? `<button class="pf-review-del" onclick="pfDeleteReview('${esc(r.id)}')" title="حذف الرأي" aria-label="حذف الرأي"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                             </div>
@@ -4588,13 +4589,13 @@
                 if (data && data.length) {
                     const remote = data.map(r => ({
                         id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
-                        text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false,
+                        text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false, verified: !!r.verified,
                         avatar: (r.avatar && /^data:image\//i.test(r.avatar)) ? r.avatar : null
                     }));
                     const local = acctSignedIn() ? [] : pfReviews.filter(r => r.local);
                     const seen = new Set(remote.map(r => r.id));
                     pfReviews = remote.concat(local.filter(r => !seen.has(r.id)))
-                        .sort((a, b) => (b.date || 0) - (a.date || 0));
+                        .sort((a, b) => (Number(b.verified) - Number(a.verified)) || ((b.date || 0) - (a.date || 0)));
                     pfRenderReviews();
                 }
             } catch (e) {}
