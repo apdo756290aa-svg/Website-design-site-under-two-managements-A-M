@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تسجيل الدخول | MA Code</title>
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-base: #030305;
+            --surface: #0a0a0f;
+            --surface-hover: #13131c;
+            --primary: #990033;
+            --primary-glow: rgba(153, 0, 51, 0.45);
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(212, 175, 55, 0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(153,0,51,.18), transparent 45%),
+                radial-gradient(circle at 82% 88%, rgba(212,175,55,.14), transparent 45%),
+                var(--bg-base);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 16px;
+        }
+        .wrap { width: 100%; max-width: 440px; }
+        .brand {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-bottom: 22px; text-decoration: none; color: var(--text-main);
+        }
+        .brand-mark {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: conic-gradient(from 210deg, #22d3ee, #a855f7, #ec4899, #22d3ee);
+            border: 1.5px solid rgba(212,175,55,.5);
+            box-shadow: 0 0 22px rgba(168,85,247,.35);
+        }
+        .brand-name { font-size: 1.35rem; font-weight: 900; letter-spacing: .5px; }
+        .brand-sub { font-size: .72rem; color: var(--text-muted); font-weight: 700; }
+        .card {
+            background: linear-gradient(160deg, rgba(12,12,18,.96), rgba(6,6,10,.98));
+            border: 1.5px solid var(--border);
+            border-radius: 22px;
+            padding: 24px 20px 22px;
+            box-shadow: 0 30px 70px rgba(0,0,0,.65);
+        }
+        .card h1 { font-size: 1.15rem; text-align: center; margin-bottom: 4px; }
+        .card .lead { font-size: .82rem; color: var(--text-muted); text-align: center; line-height: 1.9; margin-bottom: 18px; }
+        .tabs { display: flex; gap: 8px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 14px; padding: 5px; margin-bottom: 18px; }
+        .tab {
+            flex: 1; padding: 10px 8px; border-radius: 10px; border: none; cursor: pointer;
+            background: transparent; color: var(--text-muted); font-size: .88rem; font-weight: 800; font-family: inherit;
+            transition: all .2s ease;
+        }
+        .tab.on { background: linear-gradient(135deg, var(--primary), #c2185b); color: #fff; box-shadow: 0 8px 20px var(--primary-glow); }
+        .field { margin-bottom: 13px; }
+        .field label { display: block; font-size: .82rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main); }
+        .field .box { position: relative; }
+        .field input {
+            width: 100%; padding: 13px 14px; border-radius: 12px; font-size: .92rem; font-family: inherit;
+            background: var(--surface-hover); color: var(--text-main);
+            border: 1.5px solid rgba(255,255,255,.10); outline: none; transition: border-color .2s ease;
+        }
+        .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,175,55,.12); }
+        .field input[dir="ltr"] { text-align: left; }
+        .eye {
+            position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+            width: 34px; height: 34px; border-radius: 9px; border: none; cursor: pointer;
+            background: rgba(255,255,255,.06); color: var(--text-muted); font-size: .85rem;
+        }
+        .eye:hover { color: var(--accent); }
+        .hint { font-size: .74rem; color: var(--text-muted); line-height: 1.8; margin-top: 6px; }
+        .btn {
+            width: 100%; padding: 14px; border-radius: 13px; border: none; cursor: pointer;
+            font-family: inherit; font-size: .95rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), #c2185b); color: #fff;
+            box-shadow: 0 10px 26px var(--primary-glow); transition: transform .18s ease;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+        .btn-ghost {
+            background: rgba(255,255,255,.08); color: var(--text-main);
+            border: 1px solid rgba(255,255,255,.18); box-shadow: none;
+        }
+        .msg { font-size: .82rem; line-height: 1.9; margin-top: 12px; min-height: 20px; text-align: center; }
+        .msg.err { color: #ff5c7a; }
+        .msg.ok { color: #4ade80; }
+        .sep { height: 1px; background: rgba(255,255,255,.08); margin: 18px 0 14px; }
+        .foot { text-align: center; font-size: .78rem; color: var(--text-muted); line-height: 1.9; }
+        .foot a { color: var(--accent); font-weight: 800; text-decoration: none; cursor: pointer; }
+        .back { display: block; text-align: center; margin-top: 16px; font-size: .82rem; color: var(--text-muted); text-decoration: none; font-weight: 700; }
+        .back:hover { color: var(--accent); }
+        .signed { text-align: center; }
+        .signed i { font-size: 2rem; color: var(--accent); margin-bottom: 10px; display: block; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a class="brand" href="index.html">
+        <span class="brand-mark"></span>
+        <span>
+            <span class="brand-name">MA Code</span><br>
+            <span class="brand-sub">نخبة التطوير والحلول البرمجية</span>
+        </span>
+    </a>
+
+    <div class="card">
+        <div id="signed-box" class="signed hidden">
+            <i class="fa-solid fa-circle-check"></i>
+            <h1>انت داخل بحسابك خلاص</h1>
+            <p class="lead">تقدر ترجع للموقع وتكمل طلبك عادي.</p>
+            <a class="btn" href="index.html"><i class="fa-solid fa-house"></i> رجوع للموقع</a>
+            <button class="btn btn-ghost" style="margin-top:10px;" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> خروج من الحساب</button>
+        </div>
+
+        <div id="auth-box">
+            <h1 id="auth-title">تسجيل الدخول</h1>
+            <p class="lead" id="auth-lead">دخول بحسابك عشان تطلب وتتابع طلباتك.</p>
+
+            <div class="tabs">
+                <button class="tab on" id="tab-login" onclick="setMode('login')"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+                <button class="tab" id="tab-signup" onclick="setMode('signup')"><i class="fa-solid fa-user-plus"></i> حساب جديد</button>
+            </div>
+
+            <form id="form-login" onsubmit="return submitLogin(event)">
+                <div class="field">
+                    <label for="login-phone">رقم الواتساب</label>
+                    <input type="tel" id="login-phone" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+                </div>
+                <div class="field">
+                    <label for="login-pass">كلمة السر</label>
+                    <div class="box">
+                        <input type="password" id="login-pass" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+                        <button type="button" class="eye" onclick="toggleEye('login-pass', this)" aria-label="إظهار كلمة السر"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="btn" type="submit" id="login-btn"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+                <p class="hint" style="text-align:center; margin-top:10px;">الدخول بيفضل محفوظ على الجهاز. جوه متصفح واتساب أو فيسبوك مش بيتحفظ، افتح الموقع من كروم أو سفاري.</p>
+                <p class="msg" id="login-msg"></p>
+                <div class="sep"></div>
+                <p class="foot">نسيت كلمة السر؟ <a onclick="forgot()">كلّمنا</a></p>
+            </form>
+
+            <form id="form-signup" class="hidden" onsubmit="return submitSignup(event)">
+                <div class="field">
+                    <label for="su-name">الاسم</label>
+                    <input type="text" id="su-name" placeholder="اسمك الكريم" autocomplete="name">
+                </div>
+                <div class="field">
+                    <label for="su-phone">رقم الواتساب</label>
+                    <input type="tel" id="su-phone" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+                </div>
+                <div class="field">
+                    <label for="su-pass">كلمة السر</label>
+                    <div class="box">
+                        <input type="password" id="su-pass" placeholder="8 حروف على الأقل" autocomplete="new-password" dir="ltr">
+                        <button type="button" class="eye" onclick="toggleEye('su-pass', this)" aria-label="إظهار كلمة السر"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <p class="hint" id="su-hint"></p>
+                </div>
+                <button class="btn" type="submit" id="signup-btn"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button>
+                <p class="msg" id="signup-msg"></p>
+                <div class="sep"></div>
+                <p class="foot">عندك حساب خلاص؟ <a onclick="setMode('login')">ادخل من هنا</a></p>
+            </form>
+        </div>
+    </div>
+
+    <a class="back" href="index.html"><i class="fa-solid fa-arrow-right"></i> رجوع للموقع من غير حساب (تفرّج كضيف)</a>
+</div>
+
+<script>
+    const SUPABASE_URL = 'https://qmvnobnkzdqgasollkzv.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_AETlvXHTGMEtQPQCQOhEKQ_Bn7tJX0K';
+    const AUTH_KEY = 'sb-qmvnobnkzdqgasollkzv-auth-token';
+    let sb = null;
+    try {
+        sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: AUTH_KEY }
+        });
+    } catch (e) { console.warn('supabase unavailable', e); }
+
+    const digits = v => String(v || '').replace(/\D/g, '');
+    const phoneEmail = v => { const d = digits(v); return d ? (d + '@users.macode.local') : ''; };
+    const params = new URLSearchParams(location.search);
+    const nextUrl = (function () {
+        const n = params.get('next');
+        if (!n) return 'index.html';
+        if (/^https?:\/\//i.test(n)) {
+            try { const u = new URL(n); if (u.origin === location.origin) return u.pathname + u.search + u.hash; } catch (e) {}
+            return 'index.html';
+        }
+        return n;
+    })();
+
+    function say(el, text, kind) {
+        const box = document.getElementById(el);
+        if (!box) return;
+        box.textContent = text || '';
+        box.className = 'msg' + (kind ? ' ' + kind : '');
+    }
+    function toggleEye(id, btn) {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+    }
+    function setMode(mode) {
+        const login = mode !== 'signup';
+        document.getElementById('tab-login').classList.toggle('on', login);
+        document.getElementById('tab-signup').classList.toggle('on', !login);
+        document.getElementById('form-login').classList.toggle('hidden', !login);
+        document.getElementById('form-signup').classList.toggle('hidden', login);
+        document.getElementById('auth-title').textContent = login ? 'تسجيل الدخول' : 'حساب جديد';
+        document.getElementById('auth-lead').textContent = login
+            ? 'دخول بحسابك عشان تطلب وتتابع طلباتك.'
+            : 'دقيقة واحدة وتقدر تطلب وتتابع كل طلباتك.';
+        say('login-msg', ''); say('signup-msg', '');
+        try { history.replaceState(null, '', 'login.html?mode=' + (login ? 'login' : 'signup')); } catch (e) {}
+    }
+    function strength() {
+        const pass = document.getElementById('su-pass').value || '';
+        const name = (document.getElementById('su-name').value || '').trim();
+        const phone = digits(document.getElementById('su-phone').value || '');
+        const hint = document.getElementById('su-hint');
+        if (!pass) { hint.textContent = ''; return { ok: false }; }
+        const problems = [];
+        if (pass.length < 8) problems.push('ناقصها طول (8 حروف على الأقل)');
+        if (!/[0-9]/.test(pass)) problems.push('ناقصها رقم');
+        if (!/[A-Za-z\u0621-\u064A]/.test(pass)) problems.push('ناقصها حرف');
+        if (name && pass.toLowerCase() === name.toLowerCase()) problems.push('دي نفس اسمك');
+        if (phone && pass.indexOf(phone) >= 0) problems.push('دي فيها رقمك');
+        hint.textContent = problems.length ? 'كلمة السر: ' + problems.join(' · ') : 'كلمة السر كويسة ✓';
+        hint.style.color = problems.length ? '#ff5c7a' : '#4ade80';
+        return { ok: !problems.length };
+    }
+    document.getElementById('su-pass').addEventListener('input', strength);
+    document.getElementById('su-name').addEventListener('input', strength);
+    document.getElementById('su-phone').addEventListener('input', strength);
+
+    async function blockReason(phone) {
+        const p = digits(phone);
+        if (!p || !sb) return '';
+        try {
+            const del = await sb.rpc('account_deleted', { p });
+            if (!del.error && del.data === true) return 'تم حذف الحساب من قبل المطورين';
+        } catch (e) {}
+        try {
+            const blk = await sb.rpc('is_phone_blocked', { p });
+            if (!blk.error && blk.data === true) return 'حسابك محظور ومش هينفع تدخل بيه. كلّمنا على واتساب لو حابب تستفسر.';
+        } catch (e) {}
+        return '';
+    }
+    function busy(btnId, on, label) {
+        const b = document.getElementById(btnId);
+        if (!b) return;
+        b.disabled = on;
+        if (on) { b.dataset.old = b.innerHTML; b.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> لحظة...'; }
+        else if (b.dataset.old) { b.innerHTML = b.dataset.old; }
+    }
+    async function submitLogin(e) {
+        e.preventDefault();
+        if (!sb) { say('login-msg', 'النظام مش متاح دلوقتي، جرّب بعد شوية.', 'err'); return false; }
+        const phone = digits(document.getElementById('login-phone').value);
+        const pass = document.getElementById('login-pass').value || '';
+        if (phone.length < 10) { say('login-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
+        if (!pass) { say('login-msg', 'اكتب كلمة السر.', 'err'); return false; }
+        busy('login-btn', true);
+        say('login-msg', 'بندخّلك...');
+        try {
+            const block = await blockReason(phone);
+            if (block) { say('login-msg', block, 'err'); busy('login-btn', false); return false; }
+            const { error } = await sb.auth.signInWithPassword({ email: phoneEmail(phone), password: pass });
+            if (error) throw error;
+            say('login-msg', 'تم الدخول، بنرجّعك للموقع...', 'ok');
+            location.href = nextUrl;
+        } catch (err) {
+            const m = String((err && err.message) || '');
+            say('login-msg', /invalid login|invalid credentials|email not confirmed/i.test(m)
+                ? 'الرقم أو كلمة السر مش مظبوطين. جرّب تاني أو اضغط «كلّمنا».'
+                : ('مش قادر أدخّلك: ' + m), 'err');
+            busy('login-btn', false);
+        }
+        return false;
+    }
+    async function submitSignup(e) {
+        e.preventDefault();
+        if (!sb) { say('signup-msg', 'النظام مش متاح دلوقتي، جرّب بعد شوية.', 'err'); return false; }
+        const name = (document.getElementById('su-name').value || '').trim();
+        const phone = digits(document.getElementById('su-phone').value);
+        const pass = document.getElementById('su-pass').value || '';
+        if (!name) { say('signup-msg', 'اكتب اسمك الأول.', 'err'); return false; }
+        if (phone.length < 10) { say('signup-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
+        if (pass.length < 8) { say('signup-msg', 'كلمة السر لازم 8 حروف على الأقل.', 'err'); return false; }
+        if (pass.toLowerCase() === name.toLowerCase()) { say('signup-msg', 'كلمة السر مش تبقى اسمك.', 'err'); return false; }
+        if (pass.indexOf(phone) >= 0) { say('signup-msg', 'كلمة السر مش تبقى رقمك.', 'err'); return false; }
+        busy('signup-btn', true);
+        say('signup-msg', 'بنعمل حسابك...');
+        try {
+            const block = await blockReason(phone);
+            if (block) { say('signup-msg', block, 'err'); busy('signup-btn', false); return false; }
+            const { data, error } = await sb.auth.signUp({
+                email: phoneEmail(phone), password: pass,
+                options: { data: { name: name, phone: phone } }
+            });
+            if (error) throw error;
+            if (data && data.session) {
+                say('signup-msg', 'تم إنشاء حسابك، بنرجّعك للموقع...', 'ok');
+                location.href = nextUrl;
+            } else {
+                say('signup-msg', 'تم إنشاء الحساب. سجّل دخول من تاب «دخول» بنفس الرقم وكلمة السر.', 'ok');
+                setMode('login');
+                document.getElementById('login-phone').value = phone;
+            }
+        } catch (err) {
+            const m = String((err && err.message) || '');
+            say('signup-msg', /already registered|already been registered|user already/i.test(m)
+                ? 'الرقم ده معمول بيه حساب قبل كده، سجّل دخول من تاب «دخول».'
+                : ('مش قادر أعمل الحساب: ' + m), 'err');
+            busy('signup-btn', false);
+        }
+        return false;
+    }
+    function forgot() {
+        const msg = encodeURIComponent('نسيت كلمة السر وعايز أغيّرها أو أرجّعها');
+        window.open('https://wa.me/201041470674?text=' + msg, '_blank');
+    }
+    async function doLogout() {
+        try { await sb.auth.signOut(); } catch (e) {}
+        try {
+            ['ma_username', 'ma_phone', 'ma_email'].forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+        location.reload();
+    }
+    (async function init() {
+        const mode = (params.get('mode') || '').toLowerCase();
+        if (mode === 'signup') setMode('signup'); else setMode('login');
+        try {
+            const { data } = await sb.auth.getSession();
+            if (data && data.session) {
+                document.getElementById('signed-box').classList.remove('hidden');
+                document.getElementById('auth-box').classList.add('hidden');
+            }
+        } catch (e) {}
+    })();
+</script>
+</body>
+</html>
