@@ -1250,6 +1250,7 @@
             width: 46px;
             height: 46px;
             border-radius: 50%;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -3021,6 +3022,7 @@
         /* ========== التشغيل عند التحميل ========== */
         window.addEventListener('DOMContentLoaded', () => {
             checkSystemStatus();
+            siteLoadPublicSettings();
             startIntroTyping();
             initParticles();
             initReveal();
@@ -3063,6 +3065,58 @@
             document.getElementById('cinematic-intro').classList.add('fade-out');
             if (!localStorage.getItem('ma_tour_done')) setTimeout(startTour, 900);
             else setTimeout(function () { if (typeof maybeShowGate === 'function') maybeShowGate(); }, 1000);
+        }
+
+        /* ========== أرقام التواصل والخدمات: من قاعدة البيانات زي ما لوحة التحكم بتحفظها ========== */
+        const SITE_CONTACTS = { p1: '01041470674', p2: '01279364446' };
+        function siteIntl(d) { return d.startsWith('20') ? d : '20' + d.replace(/^0/, ''); }
+        function siteApplyContacts(p1, p2) {
+            const norm = v => { const d = String(v || '').replace(/\D/g, ''); return d.length >= 10 ? d : ''; };
+            const d1 = norm(p1), d2 = norm(p2);
+            if (!d1 && !d2) return;
+            const old1 = SITE_CONTACTS.p1, old2 = SITE_CONTACTS.p2;
+            const pairs = [];
+            if (d1 && d1 !== old1) pairs.push([old1, d1]);
+            if (d2 && d2 !== old2) pairs.push([old2, d2]);
+            pairs.forEach(pair => {
+                const oldD = pair[0], newD = pair[1];
+                const oldI = siteIntl(oldD), newI = siteIntl(newD);
+                document.querySelectorAll('a[href*="wa.me/"]').forEach(a => {
+                    a.setAttribute('href', a.getAttribute('href').split(oldI).join(newI));
+                });
+                document.querySelectorAll('[onclick]').forEach(el => {
+                    const v = el.getAttribute('onclick');
+                    if (v && (v.indexOf(oldI) >= 0 || v.indexOf(oldD) >= 0)) {
+                        el.setAttribute('onclick', v.split(oldI).join(newI).split(oldD).join(newD));
+                    }
+                });
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                while (walker.nextNode()) nodes.push(walker.currentNode);
+                nodes.forEach(t => { if (t.nodeValue && t.nodeValue.indexOf(oldD) >= 0) t.nodeValue = t.nodeValue.split(oldD).join(newD); });
+            });
+            if (d1) { SITE_CONTACTS.p1 = d1; CAL.wa = siteIntl(d1); }
+            if (d2) SITE_CONTACTS.p2 = d2;
+        }
+        async function siteLoadServices() {
+            try {
+                const { data, error } = await _supabase.from('services').select('name,price');
+                if (error || !data || !data.length) return;
+                const grid = document.querySelector('#page-services .grid-4');
+                if (!grid) return;
+                grid.innerHTML = data.map(s => `
+                    <div class="card-modern reveal"><i class="fa-solid fa-code" style="font-size:1.8rem; color:var(--accent); margin-bottom:12px;"></i><h3>${esc(s.name || '')}</h3>${s.price ? `<p style="color:var(--accent); font-weight:700; font-size:.95rem; margin-top:6px;">${esc(s.price)}</p>` : ''}</div>`).join('');
+            } catch (e) {}
+        }
+        async function siteLoadPublicSettings() {
+            if (!_supabase) return;
+            try {
+                const { data } = await _supabase.from('settings').select('key,value').in('key', ['admin_p1', 'admin_p2']);
+                const map = {};
+                (data || []).forEach(r => { map[r.key] = r.value; });
+                siteApplyContacts(map.admin_p1, map.admin_p2);
+            } catch (e) {}
+            siteLoadServices();
         }
 
         /* ========== حالة النظام ========== */
@@ -3613,7 +3667,7 @@
                         : '';
                     txt.innerHTML = `✅ تم العثور على الطلب!<br><b>رقم الطلب:</b> <span dir="ltr">${esc(shownCode)}</span>${copyBtn}<br><b>الحالة الحالية:</b> ${esc(o.status || 'قيد المراجعة')}<br><b>التفاصيل:</b> ${esc(o.details || '')}${photo}`;
                 } else {
-                    txt.textContent = '🔍 لم نجد طلباً بهذه البيانات. تأكد من الرقم ورقم الطلب، أو تواصل مع الدعم عبر الواتساب.';
+                    txt.textContent = '🔍 لم نجد طلباً بهذه البيانات. تأكد من الرقم ورقم الطلب، أو تواصل مع الدعم عبر الواتساب. ولو عندك حساب عندنا، سجّل دخول من «حسابي» وتلاقي كل طلباتك هناك.';
                 }
             } catch (e) {
                 txt.textContent = '🔍 تعذر الوصول للنظام حالياً، تواصل مع محمود أو عبد الرحمن عبر الواتساب لمعرفة حالة طلبك.';
@@ -3647,6 +3701,23 @@
             const orderId = newOrderCode();
             const totalPrice = orderTotalPrice();
             let orderSaveError = null;
+            /* سيلفي التحقق بيتحفظ في مخزن خاص (verification) — مش نص في الجدول */
+            let selfiePath = null, selfieValue = 'https://via.placeholder.com/50';
+            if (orderData.selfieDataUrl) {
+                try {
+                    const blob = await (await fetch(orderData.selfieDataUrl)).blob();
+                    const uid = (acctUser && acctUser.id) ? acctUser.id : '';
+                    const rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2));
+                    if (uid) {
+                        const path = uid + '/' + rand + '.jpg';
+                        const up = await _supabase.storage.from('verification').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600' });
+                        if (up && !up.error) selfiePath = path;
+                        else selfieValue = orderData.selfieDataUrl;
+                    } else {
+                        selfieValue = orderData.selfieDataUrl;
+                    }
+                } catch (e) { selfieValue = orderData.selfieDataUrl; }
+            }
             try {
                 const saved = await _supabase.from('orders').insert([{
                     order_code: orderId,
@@ -3654,7 +3725,8 @@
                     phone: clientPhone,
                     desc: `${orderData.selectedPackage} | ${orderData.type} | ${orderId} | مميزات: ${orderData.features.join(', ')} | ملاحظات: ${notes}`,
                     status: 'جديد',
-                    avatar: orderData.selfieDataUrl || 'https://via.placeholder.com/50',
+                    avatar: selfieValue,
+                    selfie_path: selfiePath,
                     timestamp: Date.now()
                 }]);
                 if (saved && saved.error) orderSaveError = saved.error;
@@ -4078,13 +4150,25 @@
                 updated_at: new Date().toISOString()
             };
             /* الصورة نفسها على التخزين، والجدول بيحفظ رابطها بس */
-            const av = String(pfProfile.avatar || '');
-            if (/^https?:\/\//i.test(av)) row.avatar_url = av;
+            const av = String(pfProfile.avatar || '').trim();
+            /* مسار في المخزن الخاص أو رابط قديم — مفيش صور base64 بتتحفظ في الجدول */
+            if (/^https?:\/\//i.test(av) || /^avatars\/[0-9a-f-]{36}\.jpg$/i.test(av)) row.avatar_url = av;
             try {
                 const { error } = await _supabase.from('profiles').upsert([row], { onConflict: 'id' });
                 if (error) throw error;
                 return true;
             } catch (e) { return false; }
+        }
+
+        /* رابط مؤقت لصورة في المخزن الخاص — الرابط القديم بتاع bucket عام مش مستخدم */
+        async function pfAvatarUrl(raw) {
+            const v = String(raw || '').trim();
+            if (!v) return '';
+            if (/^(https?:\/\/|data:)/i.test(v)) return v;
+            try {
+                const { data } = await _supabase.storage.from('profile-photos').createSignedUrl(v, 3600);
+                return (data && data.signedUrl) ? data.signedUrl : '';
+            } catch (e) { return ''; }
         }
 
         /* رفع صورة الحساب على التخزين عشان تظهر على أي جهاز */
@@ -4096,10 +4180,10 @@
                 const res = await fetch(dataUrl);
                 const blob = await res.blob();
                 const path = 'avatars/' + u.id + '.jpg';
-                const { error } = await _supabase.storage.from('order-files').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+                /* المخزن الخاص للصور الشخصية: بتتفتح لصاحبها وللأدمن بس، بروابط مؤقتة */
+                const { error } = await _supabase.storage.from('profile-photos').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
                 if (error) throw error;
-                const { data } = _supabase.storage.from('order-files').getPublicUrl(path);
-                return (data && data.publicUrl) ? data.publicUrl : '';
+                return path;
             } catch (e) { return ''; }
         }
 
@@ -4136,7 +4220,10 @@
                 img.onload = function () { img.style.display = 'block'; if (initial) initial.style.display = 'none'; };
                 img.style.display = 'none';
                 if (initial) initial.style.display = 'block';
-                if (avatarSrc) img.src = avatarSrc; else img.removeAttribute('src');
+                if (avatarSrc) {
+                    if (/^(https?:\/\/|data:)/i.test(avatarSrc)) img.src = avatarSrc;
+                    else pfAvatarUrl(avatarSrc).then(function (u) { if (u) img.src = u; });
+                } else img.removeAttribute('src');
             }
 
             const cover = document.getElementById('pf-cover');
@@ -4335,6 +4422,24 @@
             f.classList.toggle('open', open);
             if (open) setTimeout(() => document.getElementById('pf-rv-name').focus(), 120);
         }
+        /* صورة مصغّرة من صورة البروفايل تتحفظ مع الرأي نفسه، فبتظهر لكل الزوار ومعاها الرأي */
+        async function pfReviewThumb() {
+            try {
+                const src = await pfAvatarUrl(pfProfile.avatar);
+                if (!src) return null;
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
+                const s = 96, c = document.createElement('canvas');
+                c.width = s; c.height = s;
+                const ctx = c.getContext('2d');
+                const side = Math.min(img.width, img.height);
+                ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, s, s);
+                const out = c.toDataURL('image/jpeg', 0.7);
+                return out.length <= 60000 ? out : null;
+            } catch (e) { return null; }
+        }
+
         function pfSubmitReview(e) {
             e.preventDefault();
             if (acctNeedsAccount('الرأي محتاج حساب. اعمل حساب الأول وبعدها اكتب رأيك')) return;
@@ -4357,12 +4462,14 @@
                 try {
                     /* الجدول الفعلي: id, client_name, client_phone, rating, comment */
                     const rvPhone = (typeof acctUser !== 'undefined' && acctUser && typeof acctPhoneOf === 'function') ? (acctPhoneOf(acctUser) || '') : '';
+                    const rvAvatar = await pfReviewThumb();
                     const { error } = await _supabase.from('reviews').insert([{
                         id: reviewId,
                         client_name: name,
                         client_phone: rvPhone || null,
                         rating: ratingValue,
-                        comment: text
+                        comment: text,
+                        avatar: rvAvatar
                     }]);
                     if (error) {
                         console.warn('review save failed:', error.message);
@@ -4396,7 +4503,7 @@
             } else {
                 box.innerHTML = pfReviews.map((r, i) => `
                     <div class="pf-review" style="--i:${i}">
-                        <div class="pf-review-av">${esc((r.name || '؟').trim().charAt(0))}</div>
+                        <div class="pf-review-av">${r.avatar ? `<img src="${esc(r.avatar)}" alt="${esc(r.name || 'عميل')}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.remove();">` : esc((r.name || '؟').trim().charAt(0))}</div>
                         <div>
                             <div class="pf-review-top">
                                 <span class="pf-review-name">${esc(r.name || 'عميل')}</span>
@@ -4483,7 +4590,8 @@
                 if (data && data.length) {
                     const remote = data.map(r => ({
                         id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
-                        text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false
+                        text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false,
+                        avatar: (r.avatar && /^data:image\//i.test(r.avatar)) ? r.avatar : null
                     }));
                     const local = acctSignedIn() ? [] : pfReviews.filter(r => r.local);
                     const seen = new Set(remote.map(r => r.id));
