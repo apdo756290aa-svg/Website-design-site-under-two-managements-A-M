@@ -5937,12 +5937,19 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
       profile_id: CFG.audience === "customer" && session.user ? session.user.id : null,
       user_agent: navigator.userAgent
     };
-    var res = await fetch(CFG.supabaseUrl + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
+    var res = await fetch(CFG.supabaseUrl + "/rest/v1/push_subscriptions", {
       method: "POST",
-      headers: Object.assign(headers(session), { "Prefer": "resolution=merge-duplicates" }),
+      headers: headers(session),
       body: JSON.stringify(body)
     });
-    if (!res.ok) return { ok: false, reason: "save-failed", status: res.status };
+    if (res.status === 409) {
+      var res2 = await fetch(CFG.supabaseUrl + "/rest/v1/push_subscriptions?endpoint=eq." + encodeURIComponent(json.endpoint), {
+        method: "PATCH",
+        headers: headers(session),
+        body: JSON.stringify({ p256dh: json.keys.p256dh, auth: json.keys.auth, audience: CFG.audience, profile_id: body.profile_id, user_agent: navigator.userAgent })
+      });
+      if (!res2.ok) return { ok: false, reason: "save-failed", status: res2.status };
+    } else if (!res.ok) return { ok: false, reason: "save-failed", status: res.status };
     try { localStorage.setItem(LS_ANSWER, "allow"); } catch (e) {}
     refresh();
     return { ok: true };
