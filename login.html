@@ -137,6 +137,7 @@
             <div class="tabs">
                 <button class="tab on" id="tab-login" onclick="setMode('login')"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
                 <button class="tab" id="tab-signup" onclick="setMode('signup')"><i class="fa-solid fa-user-plus"></i> حساب جديد</button>
+                <button class="tab" id="tab-recover" onclick="setMode('recover')"><i class="fa-solid fa-key"></i> استرجاع حساب</button>
             </div>
 
             <form id="form-login" onsubmit="return submitLogin(event)">
@@ -168,6 +169,11 @@
                     <input type="tel" id="su-phone" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
                 </div>
                 <div class="field">
+                    <label for="su-email">الإيميل</label>
+                    <input type="email" id="su-email" placeholder="name@example.com" autocomplete="email" dir="ltr">
+                    <p class="hint">محتاجينه لاسترجاع الحساب لو نسيت كلمة السر.</p>
+                </div>
+                <div class="field">
                     <label for="su-pass">كلمة السر</label>
                     <div class="box">
                         <input type="password" id="su-pass" placeholder="8 حروف على الأقل" autocomplete="new-password" dir="ltr">
@@ -179,6 +185,29 @@
                 <p class="msg" id="signup-msg"></p>
                 <div class="sep"></div>
                 <p class="foot">عندك حساب خلاص؟ <a onclick="setMode('login')">ادخل من هنا</a></p>
+            </form>
+
+            <form id="form-recover" class="hidden" onsubmit="return submitRecover(event)">
+                <div class="field">
+                    <label for="rc-phone">رقم الواتساب</label>
+                    <input type="tel" id="rc-phone" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+                </div>
+                <div class="field">
+                    <label for="rc-email">الإيميل اللي على حسابك</label>
+                    <input type="email" id="rc-email" placeholder="name@example.com" autocomplete="email" dir="ltr">
+                </div>
+                <div class="field">
+                    <label for="rc-pass">كلمة السر الجديدة</label>
+                    <div class="box">
+                        <input type="password" id="rc-pass" placeholder="8 حروف على الأقل" autocomplete="new-password" dir="ltr">
+                        <button type="button" class="eye" onclick="toggleEye('rc-pass', this)" aria-label="إظهار كلمة السر"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <p class="hint">لازم الرقم والإيميل يطابقوا الحساب بالظبط، وبعدها بتدخل بكلمة السر الجديدة.</p>
+                </div>
+                <button class="btn" type="submit" id="recover-btn"><i class="fa-solid fa-key"></i> غيّر كلمة السر</button>
+                <p class="msg" id="recover-msg"></p>
+                <div class="sep"></div>
+                <p class="foot">مش فاكر بياناتك؟ <a onclick="forgot()">كلّمنا على واتساب</a></p>
             </form>
         </div>
     </div>
@@ -224,17 +253,19 @@
         btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
     }
     function setMode(mode) {
-        const login = mode !== 'signup';
-        document.getElementById('tab-login').classList.toggle('on', login);
-        document.getElementById('tab-signup').classList.toggle('on', !login);
-        document.getElementById('form-login').classList.toggle('hidden', !login);
-        document.getElementById('form-signup').classList.toggle('hidden', login);
-        document.getElementById('auth-title').textContent = login ? 'تسجيل الدخول' : 'حساب جديد';
-        document.getElementById('auth-lead').textContent = login
+        const m = (mode === 'signup' || mode === 'recover') ? mode : 'login';
+        document.getElementById('tab-login').classList.toggle('on', m === 'login');
+        document.getElementById('tab-signup').classList.toggle('on', m === 'signup');
+        document.getElementById('tab-recover').classList.toggle('on', m === 'recover');
+        document.getElementById('form-login').classList.toggle('hidden', m !== 'login');
+        document.getElementById('form-signup').classList.toggle('hidden', m !== 'signup');
+        document.getElementById('form-recover').classList.toggle('hidden', m !== 'recover');
+        document.getElementById('auth-title').textContent = m === 'login' ? 'تسجيل الدخول' : (m === 'signup' ? 'حساب جديد' : 'استرجاع حساب');
+        document.getElementById('auth-lead').textContent = m === 'login'
             ? 'دخول بحسابك عشان تطلب وتتابع طلباتك.'
-            : 'دقيقة واحدة وتقدر تطلب وتتابع كل طلباتك.';
-        say('login-msg', ''); say('signup-msg', '');
-        try { history.replaceState(null, '', 'login.html?mode=' + (login ? 'login' : 'signup')); } catch (e) {}
+            : (m === 'signup' ? 'دقيقة واحدة وتقدر تطلب وتتابع كل طلباتك.' : 'اكتب رقمك والإيميل اللي على حسابك، وحط كلمة سر جديدة.');
+        say('login-msg', ''); say('signup-msg', ''); say('recover-msg', '');
+        try { history.replaceState(null, '', 'login.html?mode=' + m); } catch (e) {}
     }
     function strength() {
         const pass = document.getElementById('su-pass').value || '';
@@ -306,9 +337,11 @@
         if (!sb) { say('signup-msg', 'النظام مش متاح دلوقتي، جرّب بعد شوية.', 'err'); return false; }
         const name = (document.getElementById('su-name').value || '').trim();
         const phone = digits(document.getElementById('su-phone').value);
+        const email = (document.getElementById('su-email').value || '').trim();
         const pass = document.getElementById('su-pass').value || '';
         if (!name) { say('signup-msg', 'اكتب اسمك الأول.', 'err'); return false; }
         if (phone.length < 10) { say('signup-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('signup-msg', 'اكتب إيميل صح — محتاجينه لاسترجاع الحساب.', 'err'); return false; }
         if (pass.length < 8) { say('signup-msg', 'كلمة السر لازم 8 حروف على الأقل.', 'err'); return false; }
         if (pass.toLowerCase() === name.toLowerCase()) { say('signup-msg', 'كلمة السر مش تبقى اسمك.', 'err'); return false; }
         if (pass.indexOf(phone) >= 0) { say('signup-msg', 'كلمة السر مش تبقى رقمك.', 'err'); return false; }
@@ -319,10 +352,12 @@
             if (block) { say('signup-msg', block, 'err'); busy('signup-btn', false); return false; }
             const { data, error } = await sb.auth.signUp({
                 email: phoneEmail(phone), password: pass,
-                options: { data: { name: name, phone: phone } }
+                options: { data: { name: name, phone: phone, email: email } }
             });
             if (error) throw error;
             if (data && data.session) {
+                /* الإيميل بيتحفظ على البروفايل عشان استرجاع الحساب */
+                try { await sb.from('profiles').update({ email: email }).eq('id', data.user.id); } catch (e) {}
                 say('signup-msg', 'تم إنشاء حسابك، بنرجّعك للموقع...', 'ok');
                 location.href = nextUrl;
             } else {
@@ -339,6 +374,35 @@
         }
         return false;
     }
+    async function submitRecover(e) {
+        e.preventDefault();
+        if (!sb) { say('recover-msg', 'النظام مش متاح دلوقتي، جرّب بعد شوية.', 'err'); return false; }
+        const phone = digits(document.getElementById('rc-phone').value);
+        const email = (document.getElementById('rc-email').value || '').trim();
+        const pass = document.getElementById('rc-pass').value || '';
+        if (phone.length < 10) { say('recover-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('recover-msg', 'اكتب إيميل صح.', 'err'); return false; }
+        if (pass.length < 8) { say('recover-msg', 'كلمة السر الجديدة لازم 8 حروف على الأقل.', 'err'); return false; }
+        busy('recover-btn', true);
+        say('recover-msg', 'بنتأكد من بياناتك...');
+        try {
+            const { data, error } = await sb.rpc('recover_account', { p_phone: phone, p_email: email, p_password: pass });
+            if (error) throw error;
+            const res = data || {};
+            if (res.ok) {
+                say('recover-msg', res.message || 'تم تغيير كلمة السر.', 'ok');
+                document.getElementById('login-phone').value = phone;
+                document.getElementById('login-pass').value = '';
+                setTimeout(function () { setMode('login'); }, 1800);
+            } else {
+                say('recover-msg', res.message || 'مش قادر أرجّع الحساب.', 'err');
+            }
+        } catch (err) {
+            say('recover-msg', 'مش قادر أرجّع الحساب دلوقتي. جرّب تاني أو كلّمنا على واتساب.', 'err');
+        }
+        busy('recover-btn', false);
+        return false;
+    }
     function forgot() {
         const msg = encodeURIComponent('نسيت كلمة السر وعايز أغيّرها أو أرجّعها');
         window.open('https://wa.me/201041470674?text=' + msg, '_blank');
@@ -352,7 +416,7 @@
     }
     (async function init() {
         const mode = (params.get('mode') || '').toLowerCase();
-        if (mode === 'signup') setMode('signup'); else setMode('login');
+        if (mode === 'signup') setMode('signup'); else if (mode === 'recover') setMode('recover'); else setMode('login');
         try {
             const { data } = await sb.auth.getSession();
             if (data && data.session) {
