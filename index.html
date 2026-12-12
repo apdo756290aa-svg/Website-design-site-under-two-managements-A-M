@@ -2349,8 +2349,8 @@
                     <div class="order-section-title" style="justify-content:center;"><i class="fa-solid fa-circle-question"></i> عندك حساب قبل كده؟</div>
                     <p style="font-size:.86rem; color:var(--text-muted); line-height:1.9;">الطلب وأي رسالة محتاجين حساب. اختار من التلاتة وكمّل.</p>
                     <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
-                        <button class="btn-modern" onclick="acctEntry('signup')" style="width:100%; justify-content:center; background:rgba(255,255,255,.10); color:var(--text-main); border:1px solid rgba(255,255,255,.20);"><i class="fa-solid fa-user-plus"></i> لأ، حساب جديد</button>
-                        <button class="btn-modern" onclick="acctEntry('login')" style="width:100%; justify-content:center; background:rgba(255,255,255,.10); color:var(--text-main); border:1px solid rgba(255,255,255,.20);"><i class="fa-solid fa-right-to-bracket"></i> أيوه، عندي حساب</button>
+                        <button class="btn-modern" onclick="goAuth('signup')" style="width:100%; justify-content:center; background:rgba(255,255,255,.10); color:var(--text-main); border:1px solid rgba(255,255,255,.20);"><i class="fa-solid fa-user-plus"></i> لأ، حساب جديد</button>
+                        <button class="btn-modern" onclick="goAuth('login')" style="width:100%; justify-content:center; background:rgba(255,255,255,.10); color:var(--text-main); border:1px solid rgba(255,255,255,.20);"><i class="fa-solid fa-right-to-bracket"></i> أيوه، عندي حساب</button>
                         <button class="btn-modern" onclick="acctGuest()" style="width:100%; justify-content:center; background:rgba(255,255,255,.06); color:var(--text-muted); border:1px solid rgba(255,255,255,.14);"><i class="fa-solid fa-eye"></i> دخول كضيف</button>
                     </div>
                 </div>
@@ -3135,7 +3135,17 @@
         }
 
         /* ========== التنقل بين الصفحات والإضاءة ========== */
+        /* صفحة الدخول بقت صفحة مستقلة بره الموقع */
+        function goAuth(mode) {
+            const m = (mode === 'signup') ? 'signup' : 'login';
+            location.href = 'login.html?mode=' + m + '&next=' + encodeURIComponent('index.html');
+        }
         function switchPage(pageId) {
+            /* الزائر اللي بيفتح «حسابي»: بنوديه صفحة الدخول المستقلة */
+            if (pageId === 'account' && typeof acctSignedIn === 'function' && !acctSignedIn() && !(typeof tourActive !== 'undefined' && tourActive)) {
+                goAuth('login');
+                return;
+            }
             /* الزائر اللي بيدوس «اطلب»: بنقوله إن الطلب محتاج حساب، ومش بننقله غصب عنه */
             if (pageId === 'order' && typeof acctSignedIn === 'function' && !acctSignedIn() && !(typeof tourActive !== 'undefined' && tourActive)) {
                 toast('الطلب محتاج حساب — من «حسابي» فوق اعمل حسابك في دقيقة، وبعدها اطلب.');
@@ -5586,8 +5596,7 @@ function gateClose() {
 function gateGo(which) {
     gateClose();
     if (which === 'guest') { acctGuest(); return; }
-    switchPage('account');
-    acctEntry(which === 'signup' ? 'signup' : 'login');
+    goAuth(which === 'signup' ? 'signup' : 'login');
 }
 
 function acctStrength() {
