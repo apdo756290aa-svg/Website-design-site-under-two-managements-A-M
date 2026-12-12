@@ -2010,7 +2010,7 @@
                 <li><a id="nav-protection" onclick="switchPage('protection')">الأمان</a></li>
             </ul>
             <div class="nav-actions">
-                <button class="icon-btn-modern" id="notif-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative;"><i class="fa-solid fa-bell"></i><span id="notif-badge" style="display:none;position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;padding:0 4px;">0</span></button><i class="fa-solid fa-circle-play"></i></button>
+                <button class="icon-btn-modern" id="notif-btn" onclick="toggleNotifPanel()" title="الإشعارات" style="position:relative;"><i class="fa-solid fa-bell"></i><span id="notif-badge" style="display:none;position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:800;align-items:center;justify-content:center;padding:0 4px;">0</span></button><button class="icon-btn-modern" id="tour-btn" onclick="startTour()" title="جولة الشرح"><i class="fa-solid fa-circle-play"></i></button>
                 <button class="icon-btn-modern" id="theme-btn" onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
                 <a onclick="switchPage('order')" class="btn-modern btn-primary-glow" style="padding:8px 12px; font-size:.8rem;"><i class="fa-solid fa-rocket"></i> اطلب</a>
                 <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="القائمة"><i class="fa-solid fa-bars"></i></button>
@@ -2290,6 +2290,12 @@
                     <a href="https://wa.me/201041470674" target="_blank" rel="noopener" class="btn-modern btn-primary-glow" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> ابعت سكرين شوت التحويل</a>
                 </div>
                 <p style="margin-top:12px; font-size:.82rem; color:var(--text-muted); line-height:1.9;">بعد التحويل ابعت سكرين شوت التحويل أو رقم عملية التحويل على واتساب، وأول ما نتأكد بنأكد الطلب ونبدأ الشغل.</p>
+                <div style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;">
+                    <div style="color:var(--text-muted); font-size:.86rem; line-height:1.9;">
+                        <b style="color:var(--text-main);">لو مش عارف تحوّل، كلّمنا.</b> تقدر تقابلنا وتدفع كاش في إيدنا، أو نقعد معاك خطوة بخطوة على التحويل.
+                    </div>
+                    <button type="button" class="btn-modern" onclick="waChoose('مش عارف أحوّل على فودافون كاش، وعايز أدفع كاش وأقابلكم')" style="background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.20); color:var(--text-main);"><i class="fa-brands fa-whatsapp"></i> كلّمنا على واتساب</button>
+                </div>
             </div>
         </div>
     </div>
@@ -3131,6 +3137,11 @@
 
         /* ========== التنقل بين الصفحات والإضاءة ========== */
         function switchPage(pageId) {
+            /* الزائر اللي بيدوس «اطلب»: بنقوله إن الطلب محتاج حساب، ومش بننقله غصب عنه */
+            if (pageId === 'order' && typeof acctSignedIn === 'function' && !acctSignedIn() && !(typeof tourActive !== 'undefined' && tourActive)) {
+                toast('الطلب محتاج حساب — من «حسابي» فوق اعمل حسابك في دقيقة، وبعدها اطلب.');
+                return;
+            }
             document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-page'));
             document.querySelectorAll('.nav-links a, .mobile-dropdown a').forEach(a => a.classList.remove('active-link'));
             /* أي تنقل بيقفل قائمة الموبايل ويرجّع تمرير الصفحة */
@@ -3139,16 +3150,6 @@
             document.body.classList.remove('menu-open');
             const page = document.getElementById(`page-${pageId}`);
             if (!page) return;
-            if (pageId === 'order' && !acctSignedIn() && !(typeof tourActive !== 'undefined' && tourActive)) {
-                /* الزائر يتفرج بس؛ الطلب محتاج حساب */
-                toast('يجب عليك إنشاء حساب');
-                const accPage = document.getElementById('page-account');
-                if (accPage) accPage.classList.add('active-page');
-                ['nav-', 'm-nav-'].forEach(p => { const a = document.getElementById(p + 'account'); if (a) a.classList.add('active-link'); });
-                if (typeof acctRender === 'function') acctRender();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-            }
             if (pageId === 'order' && systemStatus === 'closed' && !(typeof tourActive !== 'undefined' && tourActive)) {
                 toast('🔴 استقبال الطلبات متوقف مؤقتاً. نعتذر، سنعود قريباً!');
                 document.getElementById('page-home')?.classList.add('active-page');
