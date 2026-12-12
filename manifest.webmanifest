@@ -1,0 +1,33 @@
+{
+  "name": "A&M Code — تصميم وبرمجة",
+  "short_name": "A&M Code",
+  "description": "موقع A&M Code للتصميم وتنفيذ المواقع، ولوحة إدارة الطلبات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0f",
+  "theme_color": "#990033",
+  "icons": [
+    {
+      "src": "https://qmvnobnkzdqgasollkzv.supabase.co/storage/v1/object/public/brand/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://qmvnobnkzdqgasollkzv.supabase.co/storage/v1/object/public/brand/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "https://qmvnobnkzdqgasollkzv.supabase.co/storage/v1/object/public/brand/logo-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
