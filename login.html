@@ -202,9 +202,9 @@
                         <input type="password" id="rc-pass" placeholder="8 حروف على الأقل" autocomplete="new-password" dir="ltr">
                         <button type="button" class="eye" onclick="toggleEye('rc-pass', this)" aria-label="إظهار كلمة السر"><i class="fa-solid fa-eye"></i></button>
                     </div>
-                    <p class="hint">لازم الرقم والإيميل يطابقوا الحساب بالظبط، وبعدها بتدخل بكلمة السر الجديدة.</p>
+                    <p class="hint">الطلب بيروح للإدارة، وهي اللي بتغيّر كلمة السر بعد المراجعة. اكتب رقمك والإيميل اللي على حسابك بالظبط.</p>
                 </div>
-                <button class="btn" type="submit" id="recover-btn"><i class="fa-solid fa-key"></i> غيّر كلمة السر</button>
+                <button class="btn" type="submit" id="recover-btn"><i class="fa-solid fa-paper-plane"></i> ابعت طلب الاسترجاع</button>
                 <p class="msg" id="recover-msg"></p>
                 <div class="sep"></div>
                 <p class="foot">مش فاكر بياناتك؟ <a onclick="forgot()">كلّمنا على واتساب</a></p>
@@ -384,18 +384,16 @@
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('recover-msg', 'اكتب إيميل صح.', 'err'); return false; }
         if (pass.length < 8) { say('recover-msg', 'كلمة السر الجديدة لازم 8 حروف على الأقل.', 'err'); return false; }
         busy('recover-btn', true);
-        say('recover-msg', 'بنتأكد من بياناتك...');
+        say('recover-msg', 'بنبعت طلبك للإدارة...');
         try {
-            const { data, error } = await sb.rpc('recover_account', { p_phone: phone, p_email: email, p_password: pass });
+            const { data, error } = await sb.rpc('request_password_reset', { p_phone: phone, p_email: email, p_password: pass, p_name: '' });
             if (error) throw error;
             const res = data || {};
             if (res.ok) {
-                say('recover-msg', res.message || 'تم تغيير كلمة السر.', 'ok');
-                document.getElementById('login-phone').value = phone;
-                document.getElementById('login-pass').value = '';
-                setTimeout(function () { setMode('login'); }, 1800);
+                say('recover-msg', res.message || 'تم إرسال طلب الاسترجاع.', 'ok');
+                document.getElementById('rc-pass').value = '';
             } else {
-                say('recover-msg', res.message || 'مش قادر أرجّع الحساب.', 'err');
+                say('recover-msg', res.message || 'مش قادر أبعت الطلب دلوقتي.', 'err');
             }
         } catch (err) {
             say('recover-msg', 'مش قادر أرجّع الحساب دلوقتي. جرّب تاني أو كلّمنا على واتساب.', 'err');
