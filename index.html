@@ -1264,7 +1264,6 @@
         }
         .pf-review-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
         .pf-review-name { font-weight: 800; font-size: .92rem; }
-        .pf-verified { color: #3b9dff; font-size: .82rem; margin-inline-start: 5px; vertical-align: middle; }
         .pf-review-date { font-size: .7rem; color: var(--text-muted); font-family: monospace; }
         .pf-review-stars { color: var(--accent); font-size: .74rem; letter-spacing: 1px; margin: 3px 0 6px; text-shadow: 0 0 10px var(--accent-glow); }
         .pf-review-text { color: var(--text-main); font-size: .88rem; line-height: 1.9; font-weight: 500; }
@@ -4258,20 +4257,8 @@
         /* ========== الفريق (يُقرأ من لوحة التحكم) ========== */
         const VERIFIED_BADGE = '<svg class="vf-badge" viewBox="0 0 24 24" role="img" title="موثّق" aria-label="موثّق" focusable="false"><path fill="url(#vfGrad)" d="M12.00 1.15 L13.22 2.73 L14.03 4.42 L15.58 3.36 L17.42 2.60 L17.69 4.58 L17.55 6.45 L19.42 6.31 L21.40 6.57 L20.64 8.42 L19.58 9.97 L21.27 10.78 L22.85 12.00 L21.27 13.22 L19.58 14.03 L20.64 15.58 L21.40 17.42 L19.42 17.69 L17.55 17.55 L17.69 19.42 L17.42 21.40 L15.58 20.64 L14.03 19.58 L13.22 21.27 L12.00 22.85 L10.78 21.27 L9.97 19.58 L8.42 20.64 L6.58 21.40 L6.31 19.42 L6.45 17.55 L4.58 17.69 L2.60 17.43 L3.36 15.58 L4.42 14.03 L2.73 13.22 L1.15 12.00 L2.73 10.78 L4.42 9.97 L3.36 8.42 L2.60 6.57 L4.58 6.31 L6.45 6.45 L6.31 4.58 L6.57 2.60 L8.42 3.36 L9.97 4.42 L10.78 2.73 Z"/><path d="M7.3 12.6l2.3 2.3 4.9-5.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const PF_DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80';
-        const TEAM_FALLBACK = [
-            {
-                name: 'محمود عماد',
-                role: 'مؤسس MA Code — مطور مواقع ومتاجر',
-                bio: 'بيبني الموقع من الصفر بـ HTML وCSS وJavaScript، وبيفضل مع العميل لحد التسليم.',
-                photo: PF_DEFAULT_AVATAR, whatsapp: '01279364446', email: '', social: '', verified: true
-            },
-            {
-                name: 'عبد الرحمن',
-                role: 'مؤسس MA Code — مطور مواقع ومتاجر',
-                bio: 'مسؤول المتابعة والتسليم، وبيتابع كل طلب من أول رسالة لحد ما الموقع يشتغل.',
-                photo: '', whatsapp: '01041470674', email: '', social: '', verified: true  /* photo مقصود: مفيش صورة لسه، فالكارت بيعرض الحرف الأول */
-            }
-        ];
+        /* مفيش أي كارت مكتوب بالكود: الفريق كله بيتقرأ من جدول team في قاعدة البيانات (لوحة التحكم) */
+        const TEAM_FALLBACK = [];
         let teamItems = [];
 
         function teamNorm(r) {
@@ -4328,7 +4315,9 @@
             teamItems = Array.isArray(list) ? list.filter(Boolean) : [];
             const grid = document.getElementById('pf-team-grid');
             if (!grid) return;
-            if (!teamItems.length) { grid.innerHTML = ''; return; }
+            const sec = grid.closest('.pf-team');
+            if (!teamItems.length) { grid.innerHTML = ''; if (sec) sec.style.display = 'none'; return; }
+            if (sec) sec.style.display = '';
             grid.innerHTML = teamItems.map(teamCard).join('');
         }
 
@@ -4505,7 +4494,7 @@
                         <div class="pf-review-av">${r.avatar ? `<img src="${esc(r.avatar)}" alt="${esc(r.name || 'عميل')}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.remove();">` : esc((r.name || '؟').trim().charAt(0))}</div>
                         <div>
                             <div class="pf-review-top">
-                                <span class="pf-review-name">${esc(r.name || 'عميل')}</span>${r.verified ? '<span class="pf-verified" title="حساب موثق"><i class="fa-solid fa-circle-check"></i></span>' : ''}
+                                <span class="pf-review-name">${esc(r.name || 'عميل')}</span>${r.verified ? VERIFIED_BADGE : ''}
                                 <span class="pf-review-date">${esc(pfDate(r.date))}</span>
                                 ${r.local ? `<button class="pf-review-del" onclick="pfDeleteReview('${esc(r.id)}')" title="حذف الرأي" aria-label="حذف الرأي"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                             </div>
