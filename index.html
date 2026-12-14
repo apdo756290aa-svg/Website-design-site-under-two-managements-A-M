@@ -1552,7 +1552,6 @@
         .cal-stepper button:hover { background: var(--accent); color: #111; }
         .cal-stepper button:disabled { opacity: .3; cursor: not-allowed; }
         .cal-stepper b { min-width: 26px; text-align: center; font-family: monospace; font-size: 1rem; color: var(--text-main); }
-
         /* الإضافات */
         .cal-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 6px; }
         .cal-opt {
@@ -2945,6 +2944,43 @@
             });
         } catch (e) { console.warn('Supabase unavailable', e); }
 
+        /* ========== تحليلات الزيارات (مجهولة تماماً) ========== */
+        /* بنسجّل كل مشاهدة صفحة عشان تبويب «التحليلات» في لوحة التحكم.
+           مفيش أي بيانات شخصية: معرّف عشوائي في sessionStorage بس، وبيتبدّل مع كل زيارة جديدة. */
+        const ANALYTICS_SESSION_KEY = 'mac_visit_session';
+        let analyticsLastPage = '';
+        let analyticsLastAt = 0;
+        function analyticsSessionId() {
+            try {
+                let sid = sessionStorage.getItem(ANALYTICS_SESSION_KEY);
+                if (!sid) {
+                    sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+                        : ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+                    sessionStorage.setItem(ANALYTICS_SESSION_KEY, sid);
+                }
+                return sid;
+            } catch (e) { return ''; }
+        }
+        function trackPageView(pageName) {
+            try {
+                const page = String(pageName || 'home').toLowerCase();
+                const now = Date.now();
+                /* نفس الصفحة مرتين ورا بعض في أقل من ثانيتين = نفس المشاهدة */
+                if (page === analyticsLastPage && (now - analyticsLastAt) < 2000) return;
+                analyticsLastPage = page;
+                analyticsLastAt = now;
+                const sid = analyticsSessionId();
+                if (!sid) return;
+                fetch(SUPABASE_URL + '/rest/v1/rpc/track_page_view', {
+                    method: 'POST',
+                    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ p_page: page, p_session: sid }),
+                    keepalive: true
+                }).catch(function () {});
+            } catch (e) {}
+        }
+        trackPageView('home');
+
         /* ========== متغيرات الحالة ========== */
         const orderData = {
             selectedPackage: 'الباقة الاحترافية (7,500 ج)',
@@ -3071,7 +3107,6 @@
             if (!localStorage.getItem('ma_tour_done')) setTimeout(startTour, 900);
             else setTimeout(function () { if (typeof maybeShowGate === 'function') maybeShowGate(); }, 1000);
         }
-
         /* ========== أرقام التواصل والخدمات: من قاعدة البيانات زي ما لوحة التحكم بتحفظها ========== */
         const SITE_CONTACTS = { p1: '01041470674', p2: '01279364446' };
         function siteIntl(d) { return d.startsWith('20') ? d : '20' + d.replace(/^0/, ''); }
@@ -3177,6 +3212,7 @@
                 return;
             }
             page.classList.add('active-page');
+            trackPageView(pageId);
             ['nav-', 'm-nav-'].forEach(p => {
                 const a = document.getElementById(p + pageId);
                 if (a) a.classList.add('active-link');
@@ -4624,8 +4660,7 @@
                     const remote = data.map(r => ({
                         id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
                         text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false, verified: !!r.verified,
-                        avatar: (r.avatar && /^data:image\//i.test(r.avatar)) ? r.avatar : null
-                    }));
+                        avatar: (r.avatar && /^data:image\//i.test(r.avatar)) ? r.avatar : null                    }));
                     const local = acctSignedIn() ? [] : pfReviews.filter(r => r.local);
                     const seen = new Set(remote.map(r => r.id));
                     pfReviews = remote.concat(local.filter(r => !seen.has(r.id)))
