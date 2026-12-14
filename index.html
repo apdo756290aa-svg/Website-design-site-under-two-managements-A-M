@@ -1552,6 +1552,7 @@
         .cal-stepper button:hover { background: var(--accent); color: #111; }
         .cal-stepper button:disabled { opacity: .3; cursor: not-allowed; }
         .cal-stepper b { min-width: 26px; text-align: center; font-family: monospace; font-size: 1rem; color: var(--text-main); }
+
         /* الإضافات */
         .cal-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 6px; }
         .cal-opt {
@@ -3107,6 +3108,7 @@
             if (!localStorage.getItem('ma_tour_done')) setTimeout(startTour, 900);
             else setTimeout(function () { if (typeof maybeShowGate === 'function') maybeShowGate(); }, 1000);
         }
+
         /* ========== أرقام التواصل والخدمات: من قاعدة البيانات زي ما لوحة التحكم بتحفظها ========== */
         const SITE_CONTACTS = { p1: '01041470674', p2: '01279364446' };
         function siteIntl(d) { return d.startsWith('20') ? d : '20' + d.replace(/^0/, ''); }
@@ -4660,7 +4662,8 @@
                     const remote = data.map(r => ({
                         id: String(r.id), name: r.client_name || 'عميل', stars: r.rating || 5,
                         text: r.comment || '', date: r.created_at ? Date.parse(r.created_at) : Date.now(), local: false, verified: !!r.verified,
-                        avatar: (r.avatar && /^data:image\//i.test(r.avatar)) ? r.avatar : null                    }));
+                        avatar: (r.avatar && /^data:image\//i.test(r.avatar)) ? r.avatar : null
+                    }));
                     const local = acctSignedIn() ? [] : pfReviews.filter(r => r.local);
                     const seen = new Set(remote.map(r => r.id));
                     pfReviews = remote.concat(local.filter(r => !seen.has(r.id)))
