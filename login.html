@@ -226,6 +226,25 @@
         });
     } catch (e) { console.warn('supabase unavailable', e); }
 
+    /* تحليلات مجهولة: بنسجّل إن صفحة الدخول اتفتحت بس */
+    (function () {
+        try {
+            const KEY = 'mac_visit_session';
+            let sid = sessionStorage.getItem(KEY);
+            if (!sid) {
+                sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+                    : ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+                sessionStorage.setItem(KEY, sid);
+            }
+            fetch(SUPABASE_URL + '/rest/v1/rpc/track_page_view', {
+                method: 'POST',
+                headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_page: 'login', p_session: sid }),
+                keepalive: true
+            }).catch(function () {});
+        } catch (e) {}
+    })();
+
     const digits = v => String(v || '').replace(/\D/g, '');
     const phoneEmail = v => { const d = digits(v); return d ? (d + '@users.macode.local') : ''; };
     const params = new URLSearchParams(location.search);
