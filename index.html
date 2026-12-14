@@ -2366,26 +2366,6 @@
                     </div>
                 </div>
 
-                <div id="acct-signup" class="order-main-form-card reveal" style="display:none; max-width:520px; margin:0 auto;">
-                    <div class="order-section-title"><i class="fa-solid fa-user-plus"></i> حساب جديد</div>
-                    <div class="input-group">
-                        <label>الاسم:</label>
-                        <input type="text" id="acct-name" placeholder="اسمك الكريم" autocomplete="name">
-                    </div>
-                    <div class="input-group">
-                        <label>رقم الواتساب:</label>
-                        <input type="tel" id="acct-phone" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" oninput="acctStrength()">
-                    </div>
-                    <div class="input-group">
-                        <label>كلمة السر:</label>
-                        <input type="password" id="acct-pass" placeholder="8 حروف على الأقل" autocomplete="new-password" dir="ltr" oninput="acctStrength()">
-                        <p id="acct-strength" style="font-size:.8rem; line-height:1.8; margin-top:6px; color:var(--text-muted);"></p>
-                    </div>
-                    <button class="btn-modern btn-primary-glow" id="acct-signup-btn" onclick="acctSignup()" style="width:100%;"><i class="fa-solid fa-user-plus"></i> إنشاء الحساب</button>
-                    <p id="acct-signup-msg" style="font-size:.82rem; line-height:1.8; margin-top:10px; color:var(--text-muted);"></p>
-                    <button class="btn-modern" onclick="acctEntry('entry')" style="background:none; border:none; color:var(--text-muted); font-size:.8rem; margin-top:8px; width:100%;"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
-                </div>
-
                 <div id="acct-login" class="order-main-form-card reveal" style="display:none; max-width:520px; margin:0 auto;">
                     <div class="order-section-title"><i class="fa-solid fa-right-to-bracket"></i> دخول بحسابك</div>
                     <div class="input-group">
@@ -5636,11 +5616,11 @@ function acctForgotPassword() {
 }
 
 function acctEntry(which) {
+    /* فورم التسجيل بقى واحد بس في الموقع كله: صفحة login.html */
+    if (which === 'signup') { goAuth('signup'); return; }
     const e = document.getElementById('acct-entry');
-    const s = document.getElementById('acct-signup');
     const l = document.getElementById('acct-login');
     if (e) e.style.display = (which === 'entry') ? 'block' : 'none';
-    if (s) s.style.display = (which === 'signup') ? 'block' : 'none';
     if (l) l.style.display = (which === 'login') ? 'block' : 'none';
 }
 
@@ -5709,42 +5689,8 @@ function acctStrength() {
     return { ok: false, weak: true };
 }
 
-async function acctSignup() {
-    const msg = document.getElementById('acct-signup-msg');
-    const say = (t, color) => { if (msg) { msg.textContent = t; msg.style.color = color || 'var(--text-muted)'; } };
-    const name = (document.getElementById('acct-name')?.value || '').trim();
-    const phone = acctDigits(document.getElementById('acct-phone')?.value || '');
-    const pass = document.getElementById('acct-pass')?.value || '';
-    if (!name) { say('اكتب اسمك الأول.', '#ff3366'); return; }
-    if (phone.length < 10) { say('اكتب رقم واتساب صح (11 رقم).', '#ff3366'); return; }
-    if (pass.length < 8) { say('كلمة السر لازم 8 حروف على الأقل.', '#ff3366'); acctStrength(); return; }
-    if (pass.toLowerCase() === name.toLowerCase()) { say('كلمة السر مش تبقى اسمك.', '#ff3366'); acctStrength(); return; }
-    if (pass.indexOf(phone) >= 0) { say('كلمة السر مش تبقى رقمك.', '#ff3366'); acctStrength(); return; }
-    if (!_supabase) { say('النظام مش متاح دلوقتي، جرّب بعد شوية.', '#ff3366'); return; }
-    say('بنعمل حسابك...');
-    const signupBlock = await acctSignInBlockReason(phone);
-    if (signupBlock) { say(signupBlock, '#ff3366'); return; }
-    try {
-        const { data, error } = await _supabase.auth.signUp({
-            email: acctPhoneEmail(phone),
-            password: pass,
-            options: { data: { name: name, phone: phone } }
-        });
-        if (error) throw error;
-        if (data && data.session) {
-            acctUser = data.session.user;
-            acctRender();
-            toast('✅ تم إنشاء حسابك، أهلاً بيك');
-            switchPage('order');
-        } else {
-            say('تم إنشاء الحساب. جرّب تسجّل دخول من "أيوه، عندي حساب".', 'var(--accent)');
-        }
-    } catch (err) {
-        const m = String((err && err.message) || '');
-        if (/already registered|already been registered|user already/i.test(m)) say('الرقم ده معمول بيه حساب قبل كده، سجّل دخول.', '#ff3366');
-        else say('مش قادر أعمل الحساب: ' + m, '#ff3366');
-    }
-}
+/* التسجيل بقى في صفحة واحدة بس (login.html) — أي نداء قديم بيحوّل عليها */
+function acctSignup() { goAuth('signup'); }
 
 async function acctLogin() {
     const msg = document.getElementById('acct-login-msg');

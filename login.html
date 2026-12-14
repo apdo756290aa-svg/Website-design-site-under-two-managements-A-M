@@ -247,6 +247,22 @@
 
     const digits = v => String(v || '').replace(/\D/g, '');
     const phoneEmail = v => { const d = digits(v); return d ? (d + '@users.macode.local') : ''; };
+
+    /* إيميل حقيقي إجباري: شكل صح + رفض الدومينات الوهمية/التجريبية */
+    const FAKE_EMAIL_DOMAINS = ['test.com','test.test','example.com','example.org','example.net','example.edu',
+        'localhost','invalid','mailinator.com','yopmail.com','guerrillamail.com','10minutemail.com','tempmail.com',
+        'temp-mail.org','throwawaymail.com','dispostable.com','fakeinbox.com','sharklasers.com','maildrop.cc',
+        'getnada.com','trashmail.com','users.macode.local','amcode.local'];
+    function emailProblem(v) {
+        const email = String(v || '').trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return 'اكتب إيميل صح — مثال: name@gmail.com';
+        const domain = email.split('@')[1] || '';
+        if (domain.indexOf('.') < 0) return 'الدومين مش مظبوط.';
+        const tld = domain.split('.').pop();
+        if (tld.length < 2) return 'آخر جزء في الدومين لازم يكون حرفين على الأقل.';
+        if (FAKE_EMAIL_DOMAINS.indexOf(domain) >= 0) return 'الإيميل ده من دومين تجريبي/وهمي. اكتب إيميل حقيقي بتستخدمه.';
+        return '';
+    }
     const params = new URLSearchParams(location.search);
     const nextUrl = (function () {
         const n = params.get('next');
@@ -360,7 +376,8 @@
         const pass = document.getElementById('su-pass').value || '';
         if (!name) { say('signup-msg', 'اكتب اسمك الأول.', 'err'); return false; }
         if (phone.length < 10) { say('signup-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('signup-msg', 'اكتب إيميل صح — محتاجينه لاسترجاع الحساب.', 'err'); return false; }
+        const emailErr = emailProblem(email);
+        if (emailErr) { say('signup-msg', emailErr, 'err'); return false; }
         if (pass.length < 8) { say('signup-msg', 'كلمة السر لازم 8 حروف على الأقل.', 'err'); return false; }
         if (pass.toLowerCase() === name.toLowerCase()) { say('signup-msg', 'كلمة السر مش تبقى اسمك.', 'err'); return false; }
         if (pass.indexOf(phone) >= 0) { say('signup-msg', 'كلمة السر مش تبقى رقمك.', 'err'); return false; }
@@ -400,7 +417,8 @@
         const email = (document.getElementById('rc-email').value || '').trim();
         const pass = document.getElementById('rc-pass').value || '';
         if (phone.length < 10) { say('recover-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('recover-msg', 'اكتب إيميل صح.', 'err'); return false; }
+        const emailErr2 = emailProblem(email);
+        if (emailErr2) { say('recover-msg', emailErr2, 'err'); return false; }
         if (pass.length < 8) { say('recover-msg', 'كلمة السر الجديدة لازم 8 حروف على الأقل.', 'err'); return false; }
         busy('recover-btn', true);
         say('recover-msg', 'بنبعت طلبك للإدارة...');
