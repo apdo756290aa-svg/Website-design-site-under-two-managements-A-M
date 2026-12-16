@@ -3726,6 +3726,12 @@
                 toast('يرجى إدخال الاسم ورقم الهاتف لإرسال الطلب!');
                 return;
             }
+            /* السيلفي إجباري: مفيش طلب من غير صورة تحقق */
+            if (!orderData.selfieDataUrl) {
+                toast('📸 لازم تاخد سيلفي التحقق الأول قبل إرسال الطلب.');
+                try { openCamera(); } catch (e) {}
+                return;
+            }
             const orderId = newOrderCode();
             const totalPrice = orderTotalPrice();
             let orderSaveError = null;
@@ -5262,7 +5268,8 @@ const NOTIF_PROOF_KEY = 'ma_notif_proof';
 function getNotifProof() {
     try {
         const p = JSON.parse(localStorage.getItem(NOTIF_PROOF_KEY) || 'null');
-        if (p && p.phone && p.code) return p;
+        /* رقم الحساب لوحده كفاية: الإشعارات بقت مربوطة بالحساب مش لازم يكون فيه طلب */
+        if (p && p.phone) return p;
         /* جهاز عليه طلب قديم: بنكمّل رقمه وكود طلبه من غير ما يكتب حاجة */
         const lastCode = localStorage.getItem('ma_last_order') || '';
         const lastPhone = localStorage.getItem('ma_phone') || '';
@@ -5324,9 +5331,21 @@ async function notifAutoProof(force) {
             try { const rows = await notifFetch(saved); if (rows && rows.length) return saved; } catch (e) {}
         }
         const phones = notifPhones();
+        if (!phones.length) return saved;
+        /* العميل مسجّل دخول؟ إشعاراته بتوصل برقم حسابه حتى لو ماعملش أي طلب */
+        if (typeof acctUser !== 'undefined' && acctUser && acctUser.id) {
+            for (let k = 0; k < phones.length && k < 3; k++) {
+                try {
+                    const { data, error } = await _supabase.rpc('my_notifications', { p_phone: phones[k], p_code: '' });
+                    if (error) continue;
+                    setNotifProof(phones[k], '');
+                    if (data && data.length) return { phone: phones[k], code: '' };
+                } catch (e) {}
+            }
+        }
         const codes = (await notifAccountCodes()).concat(notifDeviceCodes());
         const uniqCodes = [...new Set(codes)].filter(Boolean).slice(0, 6);
-        if (!phones.length || !uniqCodes.length) return saved;
+        if (!uniqCodes.length) return getNotifProof() || saved;
         for (let i = 0; i < phones.length && i < 2; i++) {
             for (let j = 0; j < uniqCodes.length; j++) {
                 try {
