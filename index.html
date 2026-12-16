@@ -5275,6 +5275,73 @@ function getSeenNotifs() { try { return JSON.parse(localStorage.getItem('ma_noti
 function getHiddenNotifs() { try { return JSON.parse(localStorage.getItem('ma_notif_hidden') || '[]'); } catch (e) { return []; } }
 let notifItems = [], notifPanelOpen = false;
 
+/* ===== رقم العميل وكود طلبه: من بياناته هو بس (حسابه لو مسجّل، وإلا اللي على الجهاز) ===== */
+let notifAutoBusy = false, notifAutoAt = 0;
+function notifDigits(v) {
+    let d = String(v || '').replace(/\D/g, '');
+    if (d.indexOf('0020') === 0) d = d.slice(4);
+    else if (d.indexOf('20') === 0 && d.length > 10) d = d.slice(2);
+    if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
+    return d;
+}
+function notifPhones() {
+    const out = [];
+    const add = v => { const d = notifDigits(v); if (d && !out.includes(d)) out.push(d); };
+    try { if (typeof acctUser !== 'undefined' && acctUser && typeof acctPhoneOf === 'function') add(acctPhoneOf(acctUser)); } catch (e) {}
+    try { if (typeof pfProfile !== 'undefined' && pfProfile) add(pfProfile.phone); } catch (e) {}
+    try { add(localStorage.getItem('ma_phone') || ''); } catch (e) {}
+    return out;
+}
+function notifDeviceCodes() {
+    const out = [];
+    const add = v => { const c = String(v || '').trim().toUpperCase(); if (c && !out.includes(c)) out.push(c); };
+    try { add(localStorage.getItem('ma_last_order') || ''); } catch (e) {}
+    try {
+        const list = JSON.parse(localStorage.getItem('ma_my_orders_v1') || '[]');
+        if (Array.isArray(list)) list.forEach(o => add(o && o.id));
+    } catch (e) {}
+    return out;
+}
+async function notifAccountCodes() {
+    try {
+        if (!_supabase || typeof acctUser === 'undefined' || !acctUser || !acctUser.id) return [];
+        const { data, error } = await _supabase.from('customer_orders')
+            .select('code, created_at').order('created_at', { ascending: false }).limit(5);
+        if (error) return [];
+        return (data || []).map(r => String(r.code || '').trim().toUpperCase()).filter(Boolean);
+    } catch (e) { return []; }
+}
+/* بيتأكد إن رقم العميل وكود طلبه اللي على الجهاز لسه شغالين، ولو مش شغالين بيدوّر على كود تاني من طلباته هو */
+async function notifAutoProof(force) {
+    if (!_supabase) return null;
+    const saved = getNotifProof();
+    if (notifAutoBusy) return saved;
+    const now = Date.now();
+    if (!force && notifAutoAt && (now - notifAutoAt) < 20000) return saved;
+    notifAutoBusy = true; notifAutoAt = now;
+    try {
+        if (saved) {
+            try { const rows = await notifFetch(saved); if (rows && rows.length) return saved; } catch (e) {}
+        }
+        const phones = notifPhones();
+        const codes = (await notifAccountCodes()).concat(notifDeviceCodes());
+        const uniqCodes = [...new Set(codes)].filter(Boolean).slice(0, 6);
+        if (!phones.length || !uniqCodes.length) return saved;
+        for (let i = 0; i < phones.length && i < 2; i++) {
+            for (let j = 0; j < uniqCodes.length; j++) {
+                try {
+                    const { data, error } = await _supabase.rpc('my_notifications', { p_phone: phones[i], p_code: uniqCodes[j] });
+                    if (error) continue;
+                    if (data && data.length) { setNotifProof(phones[i], uniqCodes[j]); return { phone: phones[i], code: uniqCodes[j] }; }
+                } catch (e) {}
+            }
+        }
+        /* مفيش إشعارات دلوقتي، بس رقمه وكود طلبه معروفين: بنحفظهم عشان القسم يفضل جاهز بعد التحديث */
+        if (!saved) { setNotifProof(phones[0], uniqCodes[0]); return { phone: phones[0], code: uniqCodes[0] }; }
+        return saved;
+    } finally { notifAutoBusy = false; }
+}
+
 async function notifFetch(proof) {
     if (!proof || !_supabase) return [];
     const { data, error } = await _supabase.rpc('my_notifications', { p_phone: proof.phone, p_code: proof.code });
@@ -5353,7 +5420,8 @@ async function toggleNotifPanel() {
     if (notifPanelOpen) { closeNotifPanel(); return; }
     notifPanelOpen = true;
     panel.style.display = 'block';
-    const proof = getNotifProof();
+    let proof = getNotifProof();
+    try { proof = (await notifAutoProof(true)) || proof; } catch (e) {}
     const list = document.getElementById('notif-list');
     if (list) list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:18px;">جارٍ التحميل...</div>';
     if (!proof) { renderNotifList([]); return; }
@@ -5389,7 +5457,12 @@ async function removeNotif(btn) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    try { refreshNotifBadge(); setInterval(refreshNotifBadge, 60000); } catch (e) {}
+    /* أول ما الصفحة تفتح: بنظبّط رقم العميل وكود طلبه من بياناته هو، وبعدها نجيب الإشعارات */
+    try {
+        Promise.resolve(notifAutoProof()).then(function () { try { refreshNotifBadge(); } catch (e) {} })
+            .catch(function () { try { refreshNotifBadge(); } catch (e) {} });
+    } catch (e) { try { refreshNotifBadge(); } catch (e2) {} }
+    try { setInterval(refreshNotifBadge, 60000); } catch (e) {}
 });
 </script>
 <script>
@@ -5444,6 +5517,12 @@ function acctRender() {
     const n = document.getElementById('client-name'); if (n && !n.value.trim()) n.value = acctNameOf(acctUser) || '';
     const ph = document.getElementById('client-phone'); if (ph && !ph.value.trim()) ph.value = acctPhoneOf(acctUser) || '';
     acctLoadOrders();
+    /* الإشعارات بتتابع الحساب: أول ما الجلسة تتأكد، بنجيب رقمه وكود طلبه من حسابه هو */
+    try {
+        if (typeof notifAutoProof === 'function') {
+            Promise.resolve(notifAutoProof()).then(function () { try { refreshNotifBadge(); } catch (e) {} }).catch(function () {});
+        }
+    } catch (e) {}
 }
 
 async function acctLoadOrders() {
