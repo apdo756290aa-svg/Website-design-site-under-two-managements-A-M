@@ -1903,6 +1903,96 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="A&M Code">
+
+    <style>
+        @media screen and (min-width: 901px) { .ma-phone-feature { display:none!important; } }
+        @media screen and (max-width: 900px) {
+        #ma-work-tools, #ma-print-actions { margin-top:16px; }
+        #ma-work-tools .input-group { margin-bottom:0; }
+        #ma-work-dialog[open] { display:flex; animation:fadeUp .3s var(--ease-cinematic); margin:0; width:100%; height:100%; max-width:none; max-height:none; border:0; color:var(--text-main); }
+        #ma-work-dialog::backdrop { background:transparent; }
+        /* MA Code: أدوات إضافية مع نفس مكونات الموقع */
+        #ma-work-filter, #ma-share-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+        #ma-work-filter { margin-bottom:10px; }
+        #ma-work-filter[hidden], #ma-work-feedback[hidden], .ma-work-entry[hidden], #pf-grid > .dm-card[hidden] { display:none; }
+        #ma-work-feedback { text-align:right; margin:0 0 14px; }
+        #ma-work-filter .mn-cat { min-height:36px; }
+        .ma-work-entry { display:grid; grid-template-rows:1fr auto; gap:8px; min-width:0; }
+        .ma-work-entry > .btn-modern { justify-self:start; max-width:100%; }
+        #ma-work-dialog .ma-work-images { display:grid; gap:10px; margin-top:12px; }
+        #ma-work-dialog .ma-work-images img { width:100%; height:auto; max-height:320px; object-fit:contain; border-radius:14px; }
+        #ma-work-dialog > .dm-shell { max-width:560px; }
+        #ma-package-compare { margin-top:18px; }
+        #ma-package-compare > summary { cursor:pointer; color:var(--accent); font-weight:800; }
+        #ma-package-compare table { width:100%; table-layout:fixed; border-collapse:collapse; margin-top:10px; font-size:.76rem; }
+        #ma-package-compare th, #ma-package-compare td { padding:8px 4px; border-bottom:1px solid var(--border); text-align:right; overflow-wrap:anywhere; vertical-align:top; }
+        #ma-package-compare thead th { color:var(--accent); }
+        #ma-package-compare small { color:var(--text-muted); }
+        #ma-share-actions { margin-top:16px; }
+        }
+        #ma-quote-sheet { display:none; }
+        @media print {
+            html.ma-printing, html.ma-printing body#body-theme { display:block!important; position:static!important; overflow:visible!important; width:auto!important; height:auto!important; min-height:0!important; margin:0!important; color:#111!important; background:white!important; }
+            html.ma-printing body::before, html.ma-printing body::after, html.ma-printing body > :not(#ma-quote-sheet) { display:none!important; }
+            html.ma-printing body > #ma-quote-sheet { display:block!important; border:1px solid #bbb; border-top:4px solid #986718; padding:20px; font-family:Cairo,Arial,sans-serif; direction:rtl; line-height:1.8; break-inside:avoid; }
+            #ma-quote-sheet h1 { color:#111; font-size:22pt; margin:0; }
+            #ma-quote-sheet dl { margin:14px 0; }
+            #ma-quote-sheet dl > div { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #ddd; padding:5px 0; }
+            #ma-quote-sheet dd { font-weight:700; margin:0; }
+            #ma-quote-sheet p { margin:5px 0; }
+        }
+    </style>
+
+    <style>
+        #ma-phone-dock, #ma-dock-footroom { display:none; }
+        @media screen and (max-width:900px) {
+            #ma-phone-dock {
+                position:fixed; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;
+                z-index:997; left:50%; transform:translateX(-50%);
+                bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 66px);
+                width:min(392px,calc(100% - 24px)); padding:5px;
+                border:1px solid var(--border); border-radius:999px;
+                background:linear-gradient(155deg, rgba(57,39,51,.59), rgba(8,7,13,.92) 64%);
+                -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
+                box-shadow:inset 0 1px 0 rgba(244,218,164,.23),0 10px 28px rgba(0,0,0,.58);
+            }
+            #ma-phone-dock button {
+                display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+                min-width:0; min-height:47px; padding:4px 2px; border:1px solid transparent; border-radius:999px;
+                background:transparent; color:#ded4cc; font:700 .66rem/1.12 Cairo, sans-serif;
+                white-space:nowrap; cursor:pointer;
+            }
+            #ma-phone-dock button i { font-size:.90rem; }
+            #ma-phone-dock button[aria-current="page"] {
+                border-color:rgba(255,232,160,.85); background:linear-gradient(160deg,#f0d77d,#c49631);
+                color:#25190c; box-shadow:0 2px 12px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.44);
+            }
+            #ma-phone-dock button:focus-visible { outline:2px solid #f1d582; outline-offset:-2px; }
+            #ma-dock-footroom { display:block; height:calc(max(20px,env(safe-area-inset-bottom,0px)) + 129px); }
+            body.menu-open #ma-phone-dock, body.scroll-locked #ma-phone-dock, body:has(#support-menu.active) #ma-phone-dock { display:none; }
+            html { scroll-padding-bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 126px); }
+        }
+    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gulzar&amp;family=Pinyon+Script&amp;display=swap">
+    <style>
+        .hero-title, .section-title, #page-profile .pf-name {
+            font-family:"Pinyon Script", Gulzar, Cairo, sans-serif;
+            font-weight:400; letter-spacing:0;
+        }
+        @media screen and (width > 900px) {
+            nav .logo > span { position:relative; color:transparent; }
+            nav .logo > span::after {
+                content:"MA Code" / ""; position:absolute; inset:0; color:var(--text-main);
+                display:flex; align-items:center; justify-content:center; text-align:center;
+                font-family:"Pinyon Script", Cairo, sans-serif; font-weight:400; letter-spacing:0;
+            }
+        }
+        @media screen and (max-width:900px) {
+            .hero-title { line-height:1.55; }
+            .section-title, #page-profile .pf-name { line-height:1.5; }
+            nav .logo > span { font-family:"Pinyon Script", Cairo, sans-serif; font-weight:400; letter-spacing:0; font-size:1.35rem; line-height:1.1; }
+        }
+    </style>
 </head>
 <body id="body-theme">
 <div id="iab-bar" role="region" aria-label="فتح الموقع في المتصفح">
@@ -2159,6 +2249,11 @@
                     نحن مؤسسان شابان (عمرنا <b>18 عاماً</b>)، بدأنا رحلتنا الاحترافية في التطوير والبرمجة منذ سنة ثانية بكالوريا (<b>2026</b>) ومستمرون بشغف وإصرار لنقدم لعملائنا أفضل الحلول الرقمية بمعايير عالمية.
                 </p>
             </div>
+            <div class="ma-phone-feature" id="ma-share-actions" aria-label="مشاركة الموقع">
+                <button type="button" class="btn-modern" id="ma-share"><i class="fa-solid fa-share-nodes"></i> شارك الموقع</button>
+                <button type="button" class="btn-modern" id="ma-copy"><i class="fa-solid fa-link"></i> انسخ الرابط</button>
+                <div class="input-group" hidden><label for="ma-manual-link">رابط الموقع</label><input readonly type="url" dir="ltr" id="ma-manual-link"></div>
+            </div>
         </div>
     </div>
 
@@ -2307,6 +2402,9 @@
                     <button type="button" class="btn-modern" onclick="waChoose('مش عارف أحوّل على فودافون كاش، وعايز أدفع كاش وأقابلكم')" style="background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.20); color:var(--text-main);"><i class="fa-brands fa-whatsapp"></i> كلّمنا على واتساب</button>
                 </div>
             </div>
+            <details class="card-modern ma-phone-feature" id="ma-package-compare" hidden>
+                <summary><i class="fa-solid fa-layer-group"></i> قارن الباقات</summary>
+            </details>
         </div>
     </div>
 
@@ -2843,6 +2941,9 @@
                     </div>
                 </aside>
             </div>
+            <div class="ma-phone-feature" id="ma-print-actions">
+                <button type="button" class="btn-modern" id="ma-print-quote"><i class="fa-solid fa-file-pdf"></i> احفظ عرض السعر PDF</button>
+            </div>
         </div>
     </div>
 
@@ -2866,6 +2967,20 @@
             </div>
 
             <p class="dm-note">النماذج دي بتتبني بنفس الستايل اللي بيوصلك — تقدر تطلب نفس الفكرة باسمك ولوجو وألوانك.</p>
+            <div class="settings-card ma-phone-feature" id="ma-work-tools" hidden>
+                <div id="ma-work-filter" role="group" aria-label="فلترة الأعمال حسب النوع">
+                    <button type="button" class="mn-cat on" data-ma-category="all" aria-pressed="true">الكل</button>
+                    <button type="button" class="mn-cat" data-ma-category="store" aria-pressed="false">متجر</button>
+                    <button type="button" class="mn-cat" data-ma-category="site" aria-pressed="false">موقع تعريفي</button>
+                    <button type="button" class="mn-cat" data-ma-category="menu" aria-pressed="false">منيو تفاعلي</button>
+                </div>
+                <p id="ma-work-feedback" class="dm-note" role="status" hidden></p>
+                <div class="input-group" id="ma-work-pick" hidden>
+                    <label for="ma-work-select">اختار عمل عشان تشوف تفاصيله</label>
+                    <select id="ma-work-select"></select>
+                    <button type="button" class="btn-modern" id="ma-work-open" style="margin-top:8px"><i class="fa-solid fa-circle-info"></i> تفاصيل المشروع</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -3724,12 +3839,6 @@
 
             if (!name || !clientPhone) {
                 toast('يرجى إدخال الاسم ورقم الهاتف لإرسال الطلب!');
-                return;
-            }
-            /* السيلفي إجباري: مفيش طلب من غير صورة تحقق */
-            if (!orderData.selfieDataUrl) {
-                toast('📸 لازم تاخد سيلفي التحقق الأول قبل إرسال الطلب.');
-                try { openCamera(); } catch (e) {}
                 return;
             }
             const orderId = newOrderCode();
@@ -5059,6 +5168,9 @@
                 demo_url: r.demo_url || r.link || '',
                 tags: tags,
                 sort: (typeof r.sort === 'number') ? r.sort : null,
+                category: typeof r.category === 'string' ? r.category : '',
+                starting_price: r.starting_price ?? r.start_price ?? null,
+                image_urls: Array.isArray(r.image_urls) ? r.image_urls : [],
                 created_at: r.created_at || ''
             };
         }
@@ -5268,8 +5380,7 @@ const NOTIF_PROOF_KEY = 'ma_notif_proof';
 function getNotifProof() {
     try {
         const p = JSON.parse(localStorage.getItem(NOTIF_PROOF_KEY) || 'null');
-        /* رقم الحساب لوحده كفاية: الإشعارات بقت مربوطة بالحساب مش لازم يكون فيه طلب */
-        if (p && p.phone) return p;
+        if (p && p.phone && p.code) return p;
         /* جهاز عليه طلب قديم: بنكمّل رقمه وكود طلبه من غير ما يكتب حاجة */
         const lastCode = localStorage.getItem('ma_last_order') || '';
         const lastPhone = localStorage.getItem('ma_phone') || '';
@@ -5331,21 +5442,9 @@ async function notifAutoProof(force) {
             try { const rows = await notifFetch(saved); if (rows && rows.length) return saved; } catch (e) {}
         }
         const phones = notifPhones();
-        if (!phones.length) return saved;
-        /* العميل مسجّل دخول؟ إشعاراته بتوصل برقم حسابه حتى لو ماعملش أي طلب */
-        if (typeof acctUser !== 'undefined' && acctUser && acctUser.id) {
-            for (let k = 0; k < phones.length && k < 3; k++) {
-                try {
-                    const { data, error } = await _supabase.rpc('my_notifications', { p_phone: phones[k], p_code: '' });
-                    if (error) continue;
-                    setNotifProof(phones[k], '');
-                    if (data && data.length) return { phone: phones[k], code: '' };
-                } catch (e) {}
-            }
-        }
         const codes = (await notifAccountCodes()).concat(notifDeviceCodes());
         const uniqCodes = [...new Set(codes)].filter(Boolean).slice(0, 6);
-        if (!uniqCodes.length) return getNotifProof() || saved;
+        if (!phones.length || !uniqCodes.length) return saved;
         for (let i = 0; i < phones.length && i < 2; i++) {
             for (let j = 0; j < uniqCodes.length; j++) {
                 try {
@@ -6257,4 +6356,245 @@ document.addEventListener('DOMContentLoaded', function () { try { pwDecorate(); 
 })();
 
 </script>
+    <dialog class="dm-modal ma-phone-feature" id="ma-work-dialog" aria-labelledby="ma-work-title">
+        <div class="dm-shell">
+            <div class="dm-bar">
+                <span class="dm-dot"></span><span class="dm-dot"></span><span class="dm-dot"></span>
+                <span id="ma-work-title" style="flex:1; color:var(--accent); font-weight:800;"></span>
+                <button type="button" class="dm-close" id="ma-work-close" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="dm-body" id="ma-work-details"></div>
+        </div>
+    </dialog>
+    <section id="ma-quote-sheet" aria-label="ملخص عرض السعر للطباعة"></section>
+    <script>
+/* MA Code: إضافات مستقلة عن العرض الأساسي */
+(() => {
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const node = (tag, text, cls) => {
+        const el = document.createElement(tag);
+        if (text) el.textContent = text;
+        if (cls) el.className = cls;
+        return el;
+    };
+    const txt = el => el ? el.textContent.trim().replace(/\s+/g, ' ') : '';
+    const categories = {
+        store: /(?:^|\s)(?:e\s?commerce|online store|store|shop|متجر|المتجر|متاجر)(?=$|\s)/i,
+        menu: /(?:^|\s)(?:منيو|المنيو|قائمة الطعام|menu)(?=$|\s)/i,
+        site: /(?:^|\s)(?:موقع تعريفي|مواقع تعريفية|موقع شركة|صفحة تعريفية|landing page|corporate site|business site|website|site)(?=$|\s)/i
+    };
+    const normalize = val => String(val || '').toLowerCase().replace(/[\u064b-\u065f\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    function worksCategory(item) {
+        if (item.video) return new Set();
+        const primary = [item.category, ...(item.tags || []), item.title].map(normalize).filter(Boolean);
+        const matches = inputs => Object.entries(categories).filter(([, re]) => inputs.some(s => re.test(s))).map(([key]) => key);
+        const specific = vals => vals.includes('store') || vals.includes('menu') ? vals.filter(k => k !== 'site') : vals;
+        const tagged = matches(primary);
+        return new Set(specific(tagged.length ? tagged : matches([normalize(item.description)])));
+    }
+    const grid = byId('pf-grid'), filter = byId('ma-work-filter'), feedback = byId('ma-work-feedback');
+    const dialog = byId('ma-work-dialog'), details = byId('ma-work-details');
+    const phone = matchMedia('(max-width: 900px)');
+    const tools = byId('ma-work-tools'), select = byId('ma-work-select'), pick = byId('ma-work-pick');
+    const detailBtn = byId('ma-work-open');
+    let category = 'all', focusBeforeDialog = null;
+    detailBtn.addEventListener('click', () => {
+        if (phone.matches && select.value !== '') showWork(Number(select.value), detailBtn);
+    });
+    filter.addEventListener('click', e => {
+        const b = e.target.closest('button[data-ma-category]');
+        if (!b) return;
+        category = b.dataset.maCategory;
+        applyFilter();
+    });
+    function applyFilter() {
+        const enabled = phone.matches;
+        let count = 0;
+        const selection = select.value;
+        select.replaceChildren();
+        Array.from(grid.children).forEach((el, i) => {
+            const it = pfItems[i];
+            const show = !enabled || category === 'all' || (it && worksCategory(it).has(category));
+            el.hidden = !show;
+            if (!show) return;
+            count++;
+            if (enabled && it && !it.video) {
+                const option = node('option', it.title || 'عمل من أعمالنا');
+                option.value = String(i);
+                select.append(option);
+            }
+        });
+        if ([...select.options].some(o => o.value === selection)) select.value = selection;
+        pick.hidden = !select.options.length;
+        tools.hidden = !enabled || !grid.children.length;
+        filter.querySelectorAll('button').forEach(button => {
+            const active = button.dataset.maCategory === category;
+            button.classList.toggle('on', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+        feedback.hidden = !grid.children.length || category === 'all';
+        feedback.textContent = count ? `بيظهر ${count.toLocaleString('ar-EG')} من ${grid.children.length.toLocaleString('ar-EG')}` : 'مفيش أعمال مصنّفة بالنوع ده دلوقتي.';
+    }
+    function showWork(index, opener) {
+        const item = pfItems[index];
+        if (!item) return;
+        const title = item.title || 'عمل من أعمالنا';
+        byId('ma-work-title').textContent = title;
+        const body = node('div', '', 'card-modern');
+        if (item.description) body.append(node('p', item.description));
+        const price = Number(item.starting_price);
+        const hasPrice = Number.isFinite(price) && price > 0;
+        const priceLine = node('p', hasPrice ? `السعر بيبدأ من ${money(price)} جنيه` : 'السعر حسب تفاصيل مشروعك.');
+        priceLine.style.color = 'var(--accent)';
+        body.append(priceLine);
+        const pictures = [...new Set([item.cover_url, ...(item.image_urls || [])])].filter(s => typeof s === 'string' && (/^https?:\/\//i.test(s) || /^data:image\/(?:jpeg|png|webp|avif);base64,/i.test(s))).slice(0, 6);
+        if (pictures.length) {
+            const gallery = node('div', '', 'ma-work-images');
+            pictures.forEach((src, i) => {
+                const img = node('img');
+                img.alt = `${title}، صورة ${i + 1}`;
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.addEventListener('error', () => img.remove(), { once:true });
+                img.src = src;
+                gallery.append(img);
+            });
+            body.append(gallery);
+        }
+        details.replaceChildren(body);
+        focusBeforeDialog = opener;
+        dialog.showModal();
+        lockScroll();
+    }
+    byId('ma-work-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+        unlockScroll();
+        details.replaceChildren();
+        if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus();
+    });
+    new MutationObserver(applyFilter).observe(grid, { childList:true });
+    phone.addEventListener('change', () => {
+        if (!phone.matches && dialog.open) dialog.close();
+        applyFilter();
+    });
+    applyFilter();
+
+    // المقارنة تعتمد على الأسعار والوصف والمزايا المكتوبة في الباقات الأصلية.
+    const compare = byId('ma-package-compare');
+    const cards = Array.from(document.querySelectorAll('#page-pricing .grid-3 > .card-modern'));
+    if (cards.length) {
+        const table = node('table');
+        const head = table.createTHead().insertRow();
+        const rows = ['السعر', 'مناسبة لـ', 'المزايا'].map(label => {
+            const row = node('tr');
+            const title = node('th', label); title.scope = 'row';
+            row.append(title); return row;
+        });
+        const label = node('th', 'البند'); label.scope = 'col'; head.append(label);
+        cards.forEach(card => {
+            const h = node('th', txt(card.querySelector('h3')).replace(/^الباقة /, '')); h.scope = 'col'; head.append(h);
+            const ps = card.querySelectorAll('p');
+            rows[0].insertCell().textContent = txt(ps[0]);
+            rows[1].insertCell().textContent = txt(ps[1]);
+            const ul = node('ul'); ul.style.listStyle = 'none';
+            Array.from(card.querySelectorAll('li')).forEach(li => ul.append(node('li', txt(li))));
+            rows[2].insertCell().append(ul);
+        });
+        table.createTBody().append(...rows);
+        compare.append(table);
+        compare.hidden = false;
+    }
+
+    const siteUrl = 'https://apdo756290aa-svg.github.io/Website-design-site-under-two-managements-A-M/';
+    function revealLink() {
+        const input = byId('ma-manual-link');
+        input.parentElement.hidden = false;
+        input.value = siteUrl;
+        input.focus();
+        input.select();
+    }
+    async function copySite() {
+        try {
+            if (!navigator.clipboard?.writeText) throw new Error('clipboard');
+            await navigator.clipboard.writeText(siteUrl);
+            toast('رابط الموقع اتنسخ');
+        } catch (_) {
+            revealLink();
+            try {
+                if (document.execCommand('copy')) {
+                    byId('ma-manual-link').parentElement.hidden = true;
+                    byId('ma-copy').focus();
+                    toast('رابط الموقع اتنسخ');
+                    return;
+                }
+            } catch (_) {}
+            toast('لو النسخ التلقائي مش متاح، انسخ الرابط من الخانة');
+        }
+    }
+    byId('ma-copy').addEventListener('click', copySite);
+    byId('ma-share').addEventListener('click', async () => {
+        if (typeof navigator.share === 'function') {
+            try { await navigator.share({ title:'MA Code', url:siteUrl }); return; }
+            catch (e) { if (e?.name === 'AbortError') return; }
+        }
+        await copySite();
+    });
+
+    const printSheet = byId('ma-quote-sheet');
+    function buildQuote() {
+        const t = calTotals();
+        const title = node('h1', 'MA Code'); title.dir = 'ltr'; title.style.textAlign = 'right';
+        const items = node('dl');
+        const line = (label, value) => {
+            const row = node('div');
+            row.append(node('dt', label), node('dd', value));
+            items.append(row);
+        };
+        line('الباقة', t.p.name);
+        line('عدد الصفحات', byId('cal-pages-val').textContent);
+        line('الإضافات', t.opts.length ? t.opts.map(o => o.label).join('، ') : 'من غير إضافات');
+        line('التسليم', t.delivery);
+        line('السعر التقديري', `${money(t.total)} جنيه`);
+        printSheet.replaceChildren(title, node('p', 'عرض سعر تقديري'), node('p', new Intl.DateTimeFormat('ar-EG', { dateStyle:'long', timeZone:'Africa/Cairo' }).format(new Date())), items, node('p', txt(document.querySelector('#page-calc .cal-note'))));
+    }
+    byId('ma-print-quote').addEventListener('click', () => {
+        if (!phone.matches) return;
+        buildQuote();
+        document.documentElement.classList.add('ma-printing');
+        try { window.print(); } catch (_) { document.documentElement.classList.remove('ma-printing'); }
+    });
+    window.addEventListener('afterprint', () => document.documentElement.classList.remove('ma-printing'));
+})();
+    </script>
+
+    <div id="ma-dock-footroom" aria-hidden="true"></div>
+    <div id="ma-phone-dock" role="navigation" aria-label="التنقل السريع">
+        <button type="button" data-ma-page="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></button>
+        <button type="button" data-ma-page="services"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>الخدمات</span></button>
+        <button type="button" data-ma-page="calc"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>احسب</span></button>
+        <button type="button" data-ma-page="demos"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>الديمو</span></button>
+        <button type="button" data-ma-page="tracking"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>تتبّع</span></button>
+    </div>
+    <script>
+        (() => {
+            const dock = document.getElementById('ma-phone-dock');
+            const pages = document.querySelectorAll('.page-view');
+            function updateDock() {
+                const name = document.querySelector('.page-view.active-page')?.id.slice(5);
+                dock.querySelectorAll('button').forEach(button => {
+                    if (button.dataset.maPage === name) button.setAttribute('aria-current','page');
+                    else button.removeAttribute('aria-current');
+                });
+            }
+            dock.addEventListener('click', e => {
+                const button = e.target.closest('button[data-ma-page]');
+                if (button) switchPage(button.dataset.maPage);
+            });
+            const observer = new MutationObserver(updateDock);
+            pages.forEach(page => observer.observe(page, { attributes:true, attributeFilter:['class'] }));
+            updateDock();
+        })();
+    </script>
 </body>
