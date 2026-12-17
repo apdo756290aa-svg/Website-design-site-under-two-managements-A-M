@@ -1946,28 +1946,47 @@
     <style>
         #ma-phone-dock, #ma-dock-footroom { display:none; }
         @media screen and (max-width:900px) {
+            :root { --ma-dock-h: 59px; --ma-dock-bottom: calc(max(20px,env(safe-area-inset-bottom,0px)) + 66px); }
             #ma-phone-dock {
                 position:fixed; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;
-                z-index:997; left:50%; transform:translateX(-50%);
-                bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 66px);
-                width:min(392px,calc(100% - 24px)); padding:5px;
-                border:1px solid var(--border); border-radius:999px;
-                background:linear-gradient(155deg, rgba(57,39,51,.59), rgba(8,7,13,.92) 64%);
-                -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
-                box-shadow:inset 0 1px 0 rgba(244,218,164,.23),0 10px 28px rgba(0,0,0,.58);
+                align-items:center;
+                z-index:997; left:12px; right:calc(12px + 54px + 10px);
+                bottom:var(--ma-dock-bottom);
+                padding:5px;
+                border:1px solid rgba(255,255,255,.16); border-radius:999px;
+                background:linear-gradient(155deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 58%, rgba(255,255,255,.02));
+                -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
+                box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 12px 30px rgba(0,0,0,.46);
+            }
+            body.light-mode #ma-phone-dock {
+                border-color:rgba(15,23,42,.10);
+                background:linear-gradient(155deg, rgba(255,255,255,.86), rgba(255,255,255,.62) 58%, rgba(255,255,255,.50));
+                box-shadow:inset 0 1px 0 rgba(255,255,255,.90), 0 12px 30px rgba(15,23,42,.16);
             }
             #ma-phone-dock button {
                 display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
                 min-width:0; min-height:47px; padding:4px 2px; border:1px solid transparent; border-radius:999px;
-                background:transparent; color:#ded4cc; font:700 .66rem/1.12 Cairo, sans-serif;
+                background:transparent; color:rgba(248,250,252,.74); font:700 .66rem/1.12 Cairo, sans-serif;
                 white-space:nowrap; cursor:pointer;
+                transition:background .25s var(--ease-cinematic), border-color .25s var(--ease-cinematic), color .25s var(--ease-cinematic);
             }
+            body.light-mode #ma-phone-dock button { color:#475569; }
             #ma-phone-dock button i { font-size:.90rem; }
             #ma-phone-dock button[aria-current="page"] {
-                border-color:rgba(255,232,160,.85); background:linear-gradient(160deg,#f0d77d,#c49631);
-                color:#25190c; box-shadow:0 2px 12px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.44);
+                border-color:rgba(255,255,255,.26);
+                background:linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.07));
+                color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 4px 16px rgba(0,0,0,.38);
             }
-            #ma-phone-dock button:focus-visible { outline:2px solid #f1d582; outline-offset:-2px; }
+            #ma-phone-dock button[aria-current="page"] i { color:var(--accent); filter:drop-shadow(0 0 8px rgba(212,175,55,.45)); }
+            body.light-mode #ma-phone-dock button[aria-current="page"] {
+                border-color:rgba(15,23,42,.12);
+                background:linear-gradient(160deg, rgba(255,255,255,.98), rgba(241,245,249,.90));
+                color:#0f172a; box-shadow:inset 0 1px 0 #fff, 0 4px 14px rgba(15,23,42,.14);
+            }
+            body.light-mode #ma-phone-dock button[aria-current="page"] i { filter:none; }
+            #ma-phone-dock button:focus-visible { outline:2px solid rgba(255,255,255,.65); outline-offset:-2px; }
+            /* زر الواتساب العائم فوق شريط التنقل بمسافة كافية — مفيش تراكب */
+            .floating-support-container { bottom:calc(var(--ma-dock-bottom) + (var(--ma-dock-h) - 54px) / 2); right:12px; }
             #ma-dock-footroom { display:block; height:calc(max(20px,env(safe-area-inset-bottom,0px)) + 129px); }
             body.menu-open #ma-phone-dock, body.scroll-locked #ma-phone-dock, body:has(#support-menu.active) #ma-phone-dock { display:none; }
             html { scroll-padding-bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 126px); }
