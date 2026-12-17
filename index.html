@@ -1993,6 +1993,50 @@
             html { scroll-padding-bottom:calc(max(0px,env(safe-area-inset-bottom,0px)) + 84px); }
         }
     </style>
+    <style>
+        /* ===== شريط الكتابة (خانة فكرة الموقع): بوكس مستطيل شفاف بلمسة نبيتي/ذهبي + أزرار دائرية ===== */
+        .search-container-glow {
+            border-radius: 12px;
+            padding: 0;
+            background: none;
+            box-shadow: none;
+        }
+        .search-container-glow::before, .search-container-glow::after { display: none; }
+        .search-box-modern {
+            border-radius: 10.5px;
+            background: linear-gradient(135deg, rgba(153,0,51,.22), rgba(153,0,51,.07) 58%, rgba(212,175,55,.09));
+            border: 1px solid rgba(212,175,55,.32);
+            padding: 9px 12px;
+            box-shadow: 0 10px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+        }
+        .search-box-modern:focus-within {
+            box-shadow: 0 0 0 1px rgba(212,175,55,.30), 0 12px 30px rgba(153,0,51,.24);
+            transform: none;
+        }
+        .gemini-action-btn {
+            border-radius: 50%;
+            background: rgba(153,0,51,.22);
+            border: 1px solid rgba(212,175,55,.30);
+            color: #f2d9a0;
+        }
+        .gemini-action-btn:hover {
+            background: rgba(153,0,51,.36);
+            color: #fff;
+            border-color: rgba(212,175,55,.60);
+            box-shadow: 0 0 14px rgba(212,175,55,.28);
+        }
+        .gemini-action-btn.recording { border-radius: 50%; }
+        body.light-mode .search-box-modern {
+            background: linear-gradient(135deg, rgba(153,0,51,.10), rgba(153,0,51,.04) 58%, rgba(212,175,55,.10));
+            border-color: rgba(153,0,51,.18);
+        }
+        body.light-mode .gemini-action-btn {
+            background: rgba(153,0,51,.10);
+            border-color: rgba(153,0,51,.22);
+            color: #990033;
+        }
+        body.light-mode .gemini-action-btn:hover { background: rgba(153,0,51,.18); color: #7a0028; }
+    </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gulzar&amp;family=Pinyon+Script&amp;display=swap">
     <style>
         .hero-title, .section-title, #page-profile .pf-name {
