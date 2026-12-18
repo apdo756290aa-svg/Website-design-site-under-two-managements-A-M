@@ -792,7 +792,7 @@
         /* ===== نافذة الكاميرا والتحقق ===== */
         .camera-modal { position: fixed; inset: 0; background: rgba(0,0,0,.88); backdrop-filter: blur(12px); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 15px; padding: 15px; }
         .camera-modal.active { display: flex; animation: fadeUp .35s var(--ease-cinematic); }
-        video, canvas { width: 100%; max-width: 380px; border-radius: 16px; border: 2px solid var(--accent); }
+        video, canvas:not(#particles){ width: 100%; max-width: 380px; border-radius: 16px; border: 2px solid var(--accent); }
         .verification-box { background: var(--bg-base); border: 1.5px dashed var(--border); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 18px; }
         .selfie-preview-container { margin-top: 12px; display: none; align-items: center; justify-content: center; gap: 12px; background: var(--surface); padding: 8px; border-radius: 12px; border: 1px solid var(--accent); }
         .selfie-preview-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--accent); }
