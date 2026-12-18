@@ -2058,6 +2058,29 @@
             nav .logo > span { font-family:"Pinyon Script", Cairo, sans-serif; font-weight:400; letter-spacing:0; font-size:1.35rem; line-height:1.1; }
         }
     </style>
+    <style>
+        /* ===== شيل خطوط الحروف الذهبية: عناوين بخط الموقع العادي ولون عادي ===== */
+        .hero-title, .section-title, #page-profile .pf-name {
+            font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+            font-weight: 800 !important;
+            letter-spacing: 0 !important;
+            line-height: 1.45 !important;
+        }
+        .hero-title, #page-profile .pf-name {
+            background: none !important;
+            background-image: none !important;
+            -webkit-background-clip: border-box !important;
+            background-clip: border-box !important;
+            -webkit-text-fill-color: currentColor !important;
+            color: var(--text-main) !important;
+            animation: none !important;
+        }
+        body.light-mode .hero-title, body.light-mode #page-profile .pf-name {
+            background: none !important;
+            background-image: none !important;
+            color: #0f172a !important;
+        }
+    </style>
 </head>
 <body id="body-theme">
 <div id="iab-bar" role="region" aria-label="فتح الموقع في المتصفح">
