@@ -2553,8 +2553,8 @@
                         <input type="text" id="acct-login-name" placeholder="اسمك" autocomplete="name">
                     </div>
                     <div class="input-group">
-                        <label>رقم الواتساب:</label>
-                        <input type="tel" id="acct-login-phone" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel">
+                        <label>رقم الواتساب أو الإيميل:</label>
+                        <input type="text" id="acct-login-phone" placeholder="01XXXXXXXXX أو your@email.com" autocomplete="username" dir="auto">
                     </div>
                     <div class="input-group">
                         <label>كلمة السر:</label>
@@ -5975,17 +5975,22 @@ async function acctLogin() {
     const msg = document.getElementById('acct-login-msg');
     const say = (t, color) => { if (msg) { msg.textContent = t; msg.style.color = color || 'var(--text-muted)'; } };
     const name = (document.getElementById('acct-login-name')?.value || '').trim();
-    const phone = acctDigits(document.getElementById('acct-login-phone')?.value || '');
+    const idRaw = (document.getElementById('acct-login-phone')?.value || '').trim();
+    const isEmailId = idRaw.indexOf('@') > 0;
+    const phone = acctDigits(idRaw);
     const pass = document.getElementById('acct-login-pass')?.value || '';
     if (!name) { say('اكتب اسمك.', '#ff3366'); return; }
-    if (phone.length < 10) { say('اكتب رقمك صح (11 رقم).', '#ff3366'); return; }
+    if (!isEmailId && phone.length < 10) { say('اكتب رقمك صح (11 رقم)، أو إيميلك لو حسابك مسجل بإيميل.', '#ff3366'); return; }
     if (!pass) { say('اكتب كلمة السر.', '#ff3366'); return; }
     if (!_supabase) { say('النظام مش متاح دلوقتي، جرّب بعد شوية.', '#ff3366'); return; }
     say('بندخل...');
-    const blockReason = await acctSignInBlockReason(phone);
-    if (blockReason) { say(blockReason, '#ff3366'); return; }
+    if (!isEmailId) {
+        const blockReason = await acctSignInBlockReason(phone);
+        if (blockReason) { say(blockReason, '#ff3366'); return; }
+    }
     try {
-        const { data, error } = await _supabase.auth.signInWithPassword({ email: acctPhoneEmail(phone), password: pass });
+        const loginEmail = isEmailId ? idRaw.toLowerCase() : acctPhoneEmail(phone);
+        const { data, error } = await _supabase.auth.signInWithPassword({ email: loginEmail, password: pass });
         if (error) throw error;
         acctUser = (data && data.session) ? data.session.user : null;
         say('');
@@ -5997,7 +6002,7 @@ async function acctLogin() {
         if (acctSignedIn()) { toast('✅ دخلت على حسابك'); switchPage('order'); }
     } catch (err) {
         const m = String((err && err.message) || '');
-        if (/invalid login credentials/i.test(m)) say('الرقم أو كلمة السر غلط. لو الحساب قديم بالإيميل استخدم "حساب قديم بالإيميل".', '#ff3366');
+        if (/invalid login credentials/i.test(m)) say('الرقم أو كلمة السر غلط. لو حسابك مسجّل بإيميل، اكتب الإيميل مكان الرقم في نفس الخانة.', '#ff3366');
         else say('مش قادر أدخل: ' + m, '#ff3366');
     }
 }
