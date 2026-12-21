@@ -361,6 +361,16 @@
             const loginEmail = asEmail ? idRaw.toLowerCase() : phoneEmail(phone);
             const { error } = await sb.auth.signInWithPassword({ email: loginEmail, password: pass });
             if (error) throw error;
+            /* حساب الإدارة بيدخل من لوحة التحكم بس */
+            try {
+                const adm = await sb.rpc('is_admin');
+                if (adm && adm.data === true) {
+                    await sb.auth.signOut();
+                    say('login-msg', 'حساب الإدارة بيدخل من لوحة التحكم بس، مش من الموقع.', 'err');
+                    busy('login-btn', false);
+                    return false;
+                }
+            } catch (e) {}
             say('login-msg', 'تم الدخول، بنرجّعك للموقع...', 'ok');
             location.href = nextUrl;
         } catch (err) {
