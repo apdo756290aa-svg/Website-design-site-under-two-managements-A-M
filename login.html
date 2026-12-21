@@ -142,8 +142,8 @@
 
             <form id="form-login" onsubmit="return submitLogin(event)">
                 <div class="field">
-                    <label for="login-phone">رقم الواتساب</label>
-                    <input type="tel" id="login-phone" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+                    <label for="login-phone">رقم الواتساب أو الإيميل</label>
+                    <input type="text" id="login-phone" placeholder="01XXXXXXXXX أو إيميلك" autocomplete="username" dir="auto">
                 </div>
                 <div class="field">
                     <label for="login-pass">كلمة السر</label>
@@ -345,23 +345,28 @@
     async function submitLogin(e) {
         e.preventDefault();
         if (!sb) { say('login-msg', 'النظام مش متاح دلوقتي، جرّب بعد شوية.', 'err'); return false; }
-        const phone = digits(document.getElementById('login-phone').value);
+        const idRaw = String(document.getElementById('login-phone').value || '').trim();
+        const asEmail = idRaw.indexOf('@') > 0;
+        const phone = digits(idRaw);
         const pass = document.getElementById('login-pass').value || '';
-        if (phone.length < 10) { say('login-msg', 'اكتب رقم واتساب صح (11 رقم).', 'err'); return false; }
+        if (!asEmail && phone.length < 10) { say('login-msg', 'اكتب رقم واتساب صح (11 رقم)، أو إيميلك لو حسابك مسجّل بإيميل.', 'err'); return false; }
         if (!pass) { say('login-msg', 'اكتب كلمة السر.', 'err'); return false; }
         busy('login-btn', true);
         say('login-msg', 'بندخّلك...');
         try {
-            const block = await blockReason(phone);
-            if (block) { say('login-msg', block, 'err'); busy('login-btn', false); return false; }
-            const { error } = await sb.auth.signInWithPassword({ email: phoneEmail(phone), password: pass });
+            if (!asEmail) {
+                const block = await blockReason(phone);
+                if (block) { say('login-msg', block, 'err'); busy('login-btn', false); return false; }
+            }
+            const loginEmail = asEmail ? idRaw.toLowerCase() : phoneEmail(phone);
+            const { error } = await sb.auth.signInWithPassword({ email: loginEmail, password: pass });
             if (error) throw error;
             say('login-msg', 'تم الدخول، بنرجّعك للموقع...', 'ok');
             location.href = nextUrl;
         } catch (err) {
             const m = String((err && err.message) || '');
             say('login-msg', /invalid login|invalid credentials|email not confirmed/i.test(m)
-                ? 'الرقم أو كلمة السر مش مظبوطين. جرّب تاني أو اضغط «كلّمنا».'
+                ? 'الرقم أو كلمة السر مش مظبوطين. لو حسابك مسجّل بإيميل، اكتب الإيميل مكان الرقم في نفس الخانة.'
                 : ('مش قادر أدخّلك: ' + m), 'err');
             busy('login-btn', false);
         }
