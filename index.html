@@ -5803,18 +5803,7 @@ async function acctSignInBlockReason(phone) {
 /* لو الحساب اتفعّل عليه حظر وهو داخل خلاص: بنخرجه فوراً */
 async function acctGuardSession() {
     if (!acctUser) return false;
-    /* حساب الإدارة بيدخل من لوحة التحكم بس */
-    try {
-        const _adm = await _supabase.rpc('is_admin');
-        if (_adm && _adm.data === true) {
-            try { await _supabase.auth.signOut(); } catch (e) {}
-            acctUser = null;
-            try { if (typeof pfPurgeCustomerCache === 'function') pfPurgeCustomerCache(); } catch (e) {}
-            acctRender();
-            toast('حساب الإدارة بيدخل من لوحة التحكم بس، مش من الموقع.');
-            return true;
-        }
-    } catch (e) {}
+    /* حساب الأدمن مسموح يدخل الموقع كزبون عادي — المنع اتجاه واحد بس (الزبون مايدخلش اللوحة) */
     const ph = acctPhoneOf(acctUser) || '';
     if (!ph) return false;
     const reason = await acctSignInBlockReason(ph);
