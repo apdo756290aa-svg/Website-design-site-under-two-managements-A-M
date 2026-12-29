@@ -1,33 +1,17 @@
 {
   "name": "A&M Code — تصميم وبرمجة",
   "short_name": "A&M Code",
-  "description": "موقع A&M Code للتصميم وتنفيذ المواقع، ولوحة إدارة الطلبات.",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "MA Code | نخبة التطوير والحلول البرمجية (محمود وعبد الرحمن)",
+  "start_url": "/Website-design-site-under-two-managements-A-M/",
+  "scope": "/Website-design-site-under-two-managements-A-M/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0a0f",
+  "background_color": "#07060b",
   "theme_color": "#990033",
+  "lang": "ar",
+  "dir": "rtl",
   "icons": [
-    {
-      "src": "https://qmvnobnkzdqgasollkzv.supabase.co/storage/v1/object/public/brand/logo-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://qmvnobnkzdqgasollkzv.supabase.co/storage/v1/object/public/brand/logo-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "https://qmvnobnkzdqgasollkzv.supabase.co/storage/v1/object/public/brand/logo-96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "/Website-design-site-under-two-managements-A-M/icons/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Website-design-site-under-two-managements-A-M/icons/logo-96.png", "sizes": "96x96", "type": "image/png" }
   ]
 }
