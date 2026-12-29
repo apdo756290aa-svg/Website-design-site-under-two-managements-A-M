@@ -4,3 +4,16 @@
    Force a solid text fill instead of the clipped gradient. */
 .hero-title{background:none !important;-webkit-text-fill-color:var(--text) !important;color:var(--text) !important}
 .hero-title .word{color:var(--text)}
+
+/* 2) MA Code logo in the header: the real logo file, on a light medallion with a
+   thin gold ring so the dark artwork reads on the dark header. */
+.brand-mark{
+  width:42px!important;height:42px!important;border-radius:50%!important;
+  background-image:url("/Website-design-site-under-two-managements-A-M/icons/logo-192.png"),radial-gradient(circle at 50% 32%,#fdfaf3 0%,#efe7d6 62%,#dccfb2 100%)!important;
+  background-size:86%,100%!important;background-position:center,center!important;
+  background-repeat:no-repeat,no-repeat!important;background-color:#efe7d6!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  border:2px solid rgba(212,175,55,.92)!important;
+  box-shadow:0 0 0 1px rgba(0,0,0,.35),0 4px 14px -6px rgba(212,175,55,.6)!important;
+}
+.brand:hover .brand-mark{box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 0 3px rgba(212,175,55,.35),0 6px 18px -6px rgba(212,175,55,.8)!important}
